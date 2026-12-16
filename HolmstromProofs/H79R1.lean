@@ -19,16 +19,18 @@ Structure (each piece is a separate declaration):
   — proved, new: a sufficient condition on `A` that is easy to check.
 * `gap_farActions`           — bounded payoff, `RouteF` false: proved by cases on the cliff
   (`H79R1Cliff.lean`); above `c`, by cases on a safe informative band (`H79R1Band.lean`), with
-  the debt left in `gap_noSafeBand` — OPEN (`sorry`).
+  then by cases on an unattractive high action (`H79R1HighAction.lean`), with the debt left
+  in `gap_highActionsAttractive` — OPEN (`sorry`).
 * `gap_unboundedPayoff`      — OPEN (`sorry`): unbounded payoff.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_noSafeBand` and `gap_unboundedPayoff`.
+  its only debt is `gap_highActionsAttractive` and `gap_unboundedPayoff`.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
 import Papers.Holmstrom1979.NonseparableValueOfInformation
 import HolmstromProofs.H79R1Cliff
 import HolmstromProofs.H79R1Band
+import HolmstromProofs.H79R1HighAction
 
 open MeasureTheory Set Filter Topology
 
@@ -137,12 +139,32 @@ Both lemmas below carry **all** the hypotheses of R1 (the same as
 `GeneralSignalModel.valuable_of_informative`) plus the case hypothesis. Neither is known to be
 false; see the README for why the reference's route (`RouteE/F/I`) does not close them. -/
 
-/-- **OPEN — far actions, no safe informative band.** Bounded payoff, `RouteF` fails, the cliff
-is above `c`, and there is no measurable set of states on which (16) fails and whose pay stays in
-a band where `RouteF` holds (`SafeInformativeBand`). Informativeness then shows up only at pay
-levels where `∂H/∂w` explodes along the far actions, or only together with a marginal rate of
-substitution constant on the band but not globally. See `notas/H79R1-gap-farActions.md`,
-section 9. -/
+/-- **OPEN — far actions, attractive high actions.** Bounded payoff, `RouteF` fails, the cliff
+is above `c`, there is no safe informative band, and **every** high action stays attractive: for
+every bound `X` of the payoff and every action `B ≥ a`, some pay in `[c, d + X]` gives the agent
+at least `EU_s(a)` at `B`. The example of `H79R1RouteF.lean` is **not** in this case
+(`exH_highActionUnattractive`). See `notas/H79R1-gap-farActions.md`, section 10. -/
+theorem gap_highActionsAttractive (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
+    (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a)
+    (hHU : ¬ ∃ X : ℝ, (∀ᵐ p ∂M.ν, |p.1| ≤ X) ∧ M.HighActionUnattractive s a X) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **Far actions, no safe informative band**, proved by cases: with an unattractive high action
+it is closed by `of_boundedPayoff_of_highActionUnattractive` (`H79R1HighAction.lean`); otherwise
+it rests on `gap_highActionsAttractive`. -/
 theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
@@ -158,7 +180,12 @@ theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hcl : ¬ CliffAtOrBelowMinPay M a)
     (hSB : ¬ M.SafeInformativeBand s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hHU : ∃ X : ℝ, (∀ᵐ p ∂M.ν, |p.1| ≤ X) ∧ M.HighActionUnattractive s a X
+  · obtain ⟨X, hX', hHU⟩ := hHU
+    exact of_boundedPayoff_of_highActionUnattractive M hdens hderiv hFa h21 hGconc s a hsb
+      hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX' hHU
+  · exact gap_highActionsAttractive M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
+      hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl hSB hHU
 
 /-- **Far actions, cliff above the minimum pay**, proved by cases: with a safe informative band
 it is closed by `of_boundedPayoff_of_safeBand` (`H79R1Band.lean`); without one it rests on

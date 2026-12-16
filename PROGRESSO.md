@@ -178,3 +178,20 @@ adaptar `far_excluded`/`best_response`/`dominates_caseA/C` (centenas de linhas).
 
 **Próximo passo:** `gap_noSafeBand` exige uma tricotomia em cone (perturbação `η ≤ 0` nos estados
 do penhasco), ou então atacar `gap_unboundedPayoff`.
+
+## 2026-12-16 20:38 — Sem faixa segura: ação alta pouco atraente provada
+
+- Em vez da tricotomia em cone, uma condição mais simples. Se alguma ação `B ≥ a` dá menos que
+  `EU_s(a)` em todo pagamento de `[c, d + X]`, as ações `≥ B` ficam excluídas para qualquer
+  contrato, e em `[a, B]` a derivada é limitada. Isso vale sem `RouteF` e com a tricotomia
+  original.
+- Novo `HolmstromProofs/H79R1HighAction.lean` [verificado com `lake build`, sem `sorryAx`]:
+  `HighActionUnattractive`, `lch_far_excluded`, `lch_dominates`,
+  `of_boundedPayoff_of_highActionUnattractive` (**proposta alternativa**) e
+  `exH_highActionUnattractive` (o exemplo inteiro fica coberto). Compilou de primeira.
+- `H79R1.lean`: `gap_noSafeBand` provado por casos; a dívida ficou em
+  `gap_highActionsAttractive` (toda ação alta continua atraente em algum pagamento).
+- Nota, seção 10.
+
+**Próximo passo:** `gap_highActionsAttractive` (tricotomia em cone, ou um contraexemplo do tipo
+"tangente + raiz") ou `gap_unboundedPayoff`.

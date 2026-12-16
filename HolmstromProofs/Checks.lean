@@ -8,10 +8,12 @@ Expected:
   `H_shift_le`, `routeF_of_farUtilityBoundedBelow`, `not_farUtilityBoundedBelow_of_not_routeF`,
   `of_boundedPayoff_of_farUtilityBoundedBelow`, `lc_dominates_of_routeFAbove`,
   `routeFAbove_of_cliff`, `of_boundedPayoff_of_cliff`, `lc_dominates_of_safeBand`,
-  `of_boundedPayoff_of_safeBand` and `exModel_routeFOn`:
+  `of_boundedPayoff_of_safeBand`, `exModel_routeFOn`, `lch_dominates`,
+  `of_boundedPayoff_of_highActionUnattractive` and `exH_highActionUnattractive`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
-* `valuable_of_informative_candidate`, `gap_farActions` and `gap_cliffAboveMinPay`: also
-  `sorryAx`, coming only from `gap_noSafeBand` and `gap_unboundedPayoff`.
+* `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay` and
+  `gap_noSafeBand`: also `sorryAx`, coming only from `gap_highActionsAttractive` and
+  `gap_unboundedPayoff`.
 -/
 import HolmstromProofs
 
@@ -33,3 +35,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_safeBand
 #print axioms HolmstromProofs.H79R1.exModel_routeFOn
 #print axioms HolmstromProofs.H79R1.gap_cliffAboveMinPay
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lch_dominates
+#print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_highActionUnattractive
+#print axioms HolmstromProofs.H79R1.exH_highActionUnattractive
+#print axioms HolmstromProofs.H79R1.gap_noSafeBand

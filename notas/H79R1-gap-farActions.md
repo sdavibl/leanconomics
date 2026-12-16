@@ -196,3 +196,38 @@ faixa segura informativa. Isso acontece em dois casos:
 O caso (a) é o da seção 7.5, o do sinal errado: só uma perturbação com `η ≤ 0` nesses estados
 (Farkas) evitaria o problema, e isso exige reescrever a tricotomia para um cone em vez de um
 espaço linear.
+
+## 10. Sem faixa segura: ação alta pouco atraente [provado em Lean, 20:38]
+
+**Rota mais simples que o cone.** Com payoff limitado (`|x| ≤ X`), todo contrato da classe paga em
+`[c, d + X]`. Suponha que exista uma ação `B ≥ a` tão custosa que nem o melhor pagamento dessa
+faixa dê ao agente `EU_s(a)` (`HighActionUnattractive`). Então:
+
+- **Ações `b ≥ B`:** para qualquer contrato perto de `s`, `EU_σ(b) ≤ max_w H(w, B) < EU_s(a)`,
+  porque `H` cai com a ação e `f(·, b)` integra 1.
+- **Ações `b ∈ [a + ρ, B)`:** `H(·, b)` fica entre `H(·, B)` e `H(·, a)`, logo é limitada nos
+  intervalos limitados de riqueza, e a derivada fica limitada (`deriv_bounds`). Aí vale a cota
+  de `delta_abs_le` da própria referência.
+
+Não é preciso `RouteF`, nem saber onde o sinal é informativo: a tricotomia original da referência
+serve sem restrição (`lch_far_excluded`, `lch_dominates`,
+`of_boundedPayoff_of_highActionUnattractive`, **proposta alternativa**).
+
+**O exemplo inteiro fica coberto.** Em `H(w,b) = −exp(b(1−w)) − b` vale `H(w, B) ≤ −B`, então
+qualquer `B > −EU_s(a)` serve (`exH_highActionUnattractive`, provado). O caso (a) da seção 9, com
+informatividade só em `s ≤ 1`, deixa de ser problema nesse exemplo.
+
+**Resíduo (`gap_highActionsAttractive`).** Payoff limitado e `¬RouteF`, com o penhasco acima de
+`c` e sem faixa segura informativa. Além disso, **toda** ação alta continua atraente com algum
+pagamento da faixa: `max_{w ∈ [c, d+X]} H(w, b) ≥ EU_s(a)` para toda `b ≥ a`. Então, no
+limite `b → sup A`:
+
+- **(i)** a utilidade nos pagamentos altos não cai abaixo de `EU_s(a)`, ou seja, o esforço fica
+  quase sem custo para quem ganha bem;
+- **(ii)** `∂H/∂w` explode em algum pagamento `≥ c`.
+
+Um modelo assim existe no papel: é a família "tangente + raiz quadrada" da seção 7, em que
+`H(·, b)` converge a uma função côncava finita só à direita de um ponto. Ali, uma perturbação que
+aumenta o pagamento perto do penhasco pode atrair ações cada vez mais altas. Fechar esse caso
+exige a tricotomia em cone, isto é, perturbações com sinal restrito nos estados de penhasco. Se
+nem isso bastar, é aí que mora um eventual contraexemplo a R1.

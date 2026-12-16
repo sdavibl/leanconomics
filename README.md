@@ -23,6 +23,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/Concave.lean` | lemas de análise real: função com `φ'' < 0` fica abaixo da tangente |
 | `HolmstromProofs/H79R1Cliff.lean` | caso "penhasco em `c` ou abaixo" de `gap_farActions`, provado; inclui cópias adaptadas de lemas da referência (duplicação sinalizada) |
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
+| `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento limitado; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
@@ -117,12 +118,13 @@ geral exige argumentos novos:
 | `of_boundedPayoff_of_isClosed_of_bddAbove` | **proposta alternativa** (hipóteses `hX`, `hAc`, `hAb` que **não** estão no artigo) | provada, sem `sorry` |
 | `gap_farActions` | payoff limitado e `¬ RouteF` | provada por casos sobre o penhasco; a dívida ficou em `gap_cliffAboveMinPay` |
 | `gap_cliffAboveMinPay` | payoff limitado, `¬ RouteF` e penhasco acima de `c` | provada por casos sobre a faixa segura informativa; a dívida ficou em `gap_noSafeBand` |
-| `gap_noSafeBand` | o anterior, sem faixa segura informativa | **`sorry` — dívida aberta** |
+| `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
+| `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento | **`sorry` — dívida aberta** |
 | `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noSafeBand` e `gap_unboundedPayoff` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_highActionsAttractive` e `gap_unboundedPayoff` |
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
-("ações distantes sem faixa segura informativa" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
+("ações distantes com ações altas sempre atraentes" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -176,12 +178,25 @@ toda faixa `w ≥ 3/2` (`exModel_routeFOn`).
 | `of_boundedPayoff_of_safeBand` | **proposta alternativa** (hipóteses `hX`, `hSB`, que não estão no artigo) | provada, sem `sorry` |
 | `exModel_routeFOn` | no exemplo, `RouteF` vale em `[3/2, hi]` | provada, sem `sorry` |
 
+### Sem faixa segura: ação alta pouco atraente (`HolmstromProofs/H79R1HighAction.lean`)
+
+Com payoff limitado, todo contrato paga em `[c, d + X]`. Se alguma ação `B ≥ a` dá ao agente menos
+que `EU_s(a)` em todos esses pagamentos, as ações acima de `B` ficam excluídas para qualquer
+contrato. Entre `a` e `B`, `H` fica presa entre `H(·, B)` e `H(·, a)`, o que limita a derivada.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `HighActionUnattractive` | existe `B ≥ a` com `H(w, B) < EU_s(a)` para todo `w ∈ [c, d + X]` | definição |
+| `lch_far_excluded`, `lch_dominates` | exclusão das ações distantes e R1, sem `RouteF` e com a tricotomia original | provadas, sem `sorry` |
+| `of_boundedPayoff_of_highActionUnattractive` | **proposta alternativa** (hipótese `hHU`, que não está no artigo) | provada, sem `sorry` |
+| `exH_highActionUnattractive` | o exemplo `−exp(b(1−w)) − b` satisfaz a condição (`H(w, B) ≤ −B`) | provada, sem `sorry` |
+
 ### Verificação
 
-`lake build` passa (8587 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8588 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
-`valuable_of_informative_candidate`, `gap_farActions` e `gap_cliffAboveMinPay` dependem de
-`sorryAx`, e isso vem apenas de `gap_noSafeBand` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
+`valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
+isso vem apenas de `gap_highActionsAttractive` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação
