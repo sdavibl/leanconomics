@@ -17,14 +17,16 @@ Structure (each piece is a separate declaration):
 * `of_boundedPayoff_of_compactUpperSlices` — proved: the reference's bounded regime.
 * `isCompact_inter_Ici_of_isClosed_of_bddAbove`, `of_boundedPayoff_of_isClosed_of_bddAbove`
   — proved, new: a sufficient condition on `A` that is easy to check.
-* `gap_farActions`           — OPEN (`sorry`): bounded payoff, `RouteF` false.
+* `gap_farActions`           — bounded payoff, `RouteF` false: proved by cases on the cliff
+  (`H79R1Cliff.lean`), with the debt left in `gap_cliffAboveMinPay` — OPEN (`sorry`).
 * `gap_unboundedPayoff`      — OPEN (`sorry`): unbounded payoff.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is the two `gap_*` lemmas.
+  its only debt is `gap_cliffAboveMinPay` and `gap_unboundedPayoff`.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
 import Papers.Holmstrom1979.NonseparableValueOfInformation
+import HolmstromProofs.H79R1Cliff
 
 open MeasureTheory Set Filter Topology
 
@@ -133,11 +135,30 @@ Both lemmas below carry **all** the hypotheses of R1 (the same as
 `GeneralSignalModel.valuable_of_informative`) plus the case hypothesis. Neither is known to be
 false; see the README for why the reference's route (`RouteE/F/I`) does not close them. -/
 
-/-- **OPEN — far actions.** Bounded payoff, but `RouteF` fails: the agent's marginal utility of
-wealth is not uniformly bounded on the actions `b ≥ a + ρ` (possible only if `A` is not bounded
-above; example in `H79R1RouteF.lean`). Needs a new way to rule out deviations to far actions
-(e.g. use `hsep` together with a refined `RouteF` restricted to the wealth levels of the good set
-of the perturbation). -/
+/-- **OPEN — far actions, cliff above the minimum pay.** Bounded payoff, `RouteF` fails, and
+the cliff is above `c`: at some wealth `w > c` the agent's utility goes to `−∞` along the actions
+`b ≥ a` (as in the example of `H79R1RouteF.lean`, cliff at `w = 1 > c = 0`). The perturbation of
+the reference can then make a far action a best response; see `notas/H79R1-gap-farActions.md`,
+section 7.4, for the sub-cases that a sign-restricted perturbation would close. -/
+theorem gap_cliffAboveMinPay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
+    (hcl : ¬ CliffAtOrBelowMinPay M a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **Far actions** (bounded payoff, `RouteF` false), proved by cases on the position of the
+cliff: at or below the minimum pay `c` it is closed by `of_boundedPayoff_of_cliff`
+(`H79R1Cliff.lean`); above `c` it rests on `gap_cliffAboveMinPay`. -/
 theorem gap_farActions (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
@@ -151,7 +172,11 @@ theorem gap_farActions (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hinf : IsInformative M.A M.ν M.f)
     (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hcl : CliffAtOrBelowMinPay M a
+  · exact of_boundedPayoff_of_cliff M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hcl
+  · exact gap_cliffAboveMinPay M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG
+      hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl
 
 /-- **OPEN — unbounded payoff.** With an unbounded payoff, none of the three route facts comes
 for free: `RouteE` (upper semicontinuity of the agent's expected utility near `a`) can fail

@@ -6,10 +6,11 @@ Expected:
 * `of_routeFacts`, `of_boundedPayoff_of_routeF`, `of_boundedPayoff_of_compactUpperSlices`,
   `of_boundedPayoff_of_isClosed_of_bddAbove`, `routeF_not_implied_by_utility_hypotheses`,
   `H_shift_le`, `routeF_of_farUtilityBoundedBelow`, `not_farUtilityBoundedBelow_of_not_routeF`
-  and `of_boundedPayoff_of_farUtilityBoundedBelow`:
+  `of_boundedPayoff_of_farUtilityBoundedBelow`, `lc_dominates_of_routeFAbove`,
+  `routeFAbove_of_cliff` and `of_boundedPayoff_of_cliff`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
-* `valuable_of_informative_candidate`: also `sorryAx`, coming only from `gap_farActions` and
-  `gap_unboundedPayoff`.
+* `valuable_of_informative_candidate` and `gap_farActions`: also `sorryAx`, coming only from
+  `gap_cliffAboveMinPay` and `gap_unboundedPayoff`.
 -/
 import HolmstromProofs
 
@@ -23,3 +24,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.routeF_of_farUtilityBoundedBelow
 #print axioms HolmstromProofs.H79R1.not_farUtilityBoundedBelow_of_not_routeF
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_farUtilityBoundedBelow
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lc_dominates_of_routeFAbove
+#print axioms HolmstromProofs.H79R1.routeFAbove_of_cliff
+#print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_cliff
+#print axioms HolmstromProofs.H79R1.gap_farActions

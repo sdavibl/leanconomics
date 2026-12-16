@@ -148,6 +148,10 @@ contraexemplo teria de excluir **todo** contrato dominante, não só esta famíl
 
 ## 8. Plano de formalização
 
+**Status (20:00):** os itens 2–4 estão provados em `HolmstromProofs/H79R1Cliff.lean`
+[verificado com `lake build`]. O item 1 não foi necessário. Resta o caso "penhasco acima de `c`"
+(`gap_cliffAboveMinPay`).
+
 1. `routeF_of_boundedRange`: o item 7.1 em Lean (fácil, reaproveita `deriv_bounds`).
 2. `CliffAtOrBelowMinPay M := ∀ w > M.c, ∃ B, ∀ b ∈ M.A, B ≤ M.H w b`, e a cota de derivada
    em `[c + γ, m]` para ações distantes (fácil).

@@ -138,3 +138,25 @@ procurar o contraexemplo no caso `inf_b P_b(s ≤ w*−δ) = 0`.
 
 **Próximo passo:** formalizar a seção 8 da nota. Os itens 1–2 são curtos. O item 3 exige copiar e
 adaptar `far_excluded`/`best_response`/`dominates_caseA/C` (centenas de linhas).
+
+## 2026-12-16 20:00 — Caso "penhasco em `c` ou abaixo" provado
+
+- Novo `HolmstromProofs/H79R1Cliff.lean` [verificado com `lake build`, sem `sorryAx` no
+  `#print axioms`]:
+  - `lcRouteFAbove` (`RouteF` só para `w ≥ c + γ`); `lc_pert_diff_bound`, `lc_delta_abs_le`,
+    `lc_far_excluded` adaptados para precisar só dela (o pagamento perturbado fica em
+    `[c + 1/(2K), d + K + 1]`);
+  - `lc_best_response`, `lc_dominates_caseA`, `lc_dominates_caseC`: cópias literais da referência,
+    extraídas com `sed`, com `hRF` trocado por `hfar : lcFarExcl M s a η` (**duplicação
+    sinalizada**);
+  - `lc_dominates_of_routeFAbove`, `CliffAtOrBelowMinPay`, `routeFAbove_of_cliff` (concavidade dá a
+    cota inferior entre os extremos, monotonicidade na ação dá a superior, e a tangente dá a
+    derivada), `of_boundedPayoff_of_cliff` (**proposta alternativa**).
+- `HolmstromProofs/Concave.lean`: `tangent_le` e `deriv_bounds` saíram de `H79R1FarActions.lean`
+  para quebrar o ciclo de importação.
+- `H79R1.lean`: `gap_farActions` agora é provado por casos; a dívida foi para o lema mais estreito
+  `gap_cliffAboveMinPay` (penhasco acima de `c`).
+- Único erro de compilação: faltava `0 ≤ |c|` para um `linarith`.
+
+**Próximo passo:** `gap_cliffAboveMinPay` (nota, seção 7.4: perturbação de sinal restrito) ou
+`gap_unboundedPayoff`.

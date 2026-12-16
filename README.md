@@ -20,6 +20,8 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs.lean` | raiz da biblioteca |
 | `HolmstromProofs/H79R1.lean` | ataque ao `H79-R1`: reduções provadas, enunciado completo e a dívida em lemas nomeados |
 | `HolmstromProofs/H79R1RouteF.lean` | modelo concreto que mostra que a rota `RouteF` não decorre das hipóteses sobre `H` |
+| `HolmstromProofs/Concave.lean` | lemas de análise real: função com `φ'' < 0` fica abaixo da tangente |
+| `HolmstromProofs/H79R1Cliff.lean` | caso "penhasco em `c` ou abaixo" de `gap_farActions`, provado; inclui cópias adaptadas de lemas da referência (duplicação sinalizada) |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
@@ -112,12 +114,13 @@ geral exige argumentos novos:
 | `of_boundedPayoff_of_compactUpperSlices` | regime limitado da referência, rederivado | provada, sem `sorry` |
 | `isCompact_inter_Ici_of_isClosed_of_bddAbove` | **novo**: `A` fechado e limitado acima ⇒ fatias superiores compactas | provada, sem `sorry` |
 | `of_boundedPayoff_of_isClosed_of_bddAbove` | **proposta alternativa** (hipóteses `hX`, `hAc`, `hAb` que **não** estão no artigo) | provada, sem `sorry` |
-| `gap_farActions` | payoff limitado e `¬ RouteF` | **`sorry` — dívida aberta** |
+| `gap_farActions` | payoff limitado e `¬ RouteF` | provada por casos sobre o penhasco; a dívida ficou em `gap_cliffAboveMinPay` |
+| `gap_cliffAboveMinPay` | payoff limitado, `¬ RouteF` e penhasco acima de `c` | **`sorry` — dívida aberta** |
 | `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só nos dois `gap_*` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_cliffAboveMinPay` e `gap_unboundedPayoff` |
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
-("ações distantes" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
+("ações distantes com penhasco acima de `c`" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -137,11 +140,31 @@ ações distantes sem `RouteF`. Ele vale quando a perturbação só aumenta o pa
 pagamento alto e as ações distantes mantêm probabilidade positiva nos estados de pagamento
 baixo. O caso em que essa probabilidade vai a zero é onde procurar um contraexemplo.
 
+### O caso "penhasco em `c` ou abaixo" (`HolmstromProofs/H79R1Cliff.lean`)
+
+Na prova da referência, `RouteF` só serve para limitar `∂H/∂w` nas ações distantes. Só
+importam as riquezas que o contrato perturbado de fato paga, e elas ficam em
+`[c + 1/(2K), d + K + 1]`, nunca em `c` exatamente.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `lcRouteFAbove` | `RouteF` restrita às riquezas `w ≥ c + γ`, para todo `γ > 0` | definição |
+| `lc_pert_diff_bound`, `lc_delta_abs_le`, `lc_far_excluded` | versões dos lemas da referência que só pedem `lcRouteFAbove` | provadas, sem `sorry` |
+| `lc_best_response`, `lc_dominates_caseA`, `lc_dominates_caseC` | **cópias literais** da referência, com `hRF` trocado pela conclusão de `far_excluded` (**duplicação sinalizada**: os lemas originais pedem `hRF` explicitamente) | provadas, sem `sorry` |
+| `lc_dominates_of_routeFAbove` | R1 a partir de `RouteE`, `lcRouteFAbove` e `RouteI` | provada, sem `sorry` |
+| `CliffAtOrBelowMinPay`, `routeFAbove_of_cliff` | em toda riqueza `w > c`, a utilidade fica limitada inferiormente nas ações `b ≥ a` ⇒ `lcRouteFAbove` | provada, sem `sorry` |
+| `of_boundedPayoff_of_cliff` | **proposta alternativa** (hipóteses `hX`, `hcl`, que não estão no artigo): R1 com payoff limitado e penhasco em `c` ou abaixo | provada, sem `sorry` |
+
+As declarações `lc_*` ficam no namespace da referência
+(`Papers.Holmstrom1979.GeneralSignalModel`) para que as provas copiadas mantenham a notação de
+ponto. Nenhum arquivo da referência foi editado.
+
 ### Verificação
 
-`lake build` passa (2947 jobs). `lake env lean HolmstromProofs/Checks.lean` mostra que só
-`valuable_of_informative_candidate` depende de `sorryAx`, e isso vem apenas de `gap_farActions`
-e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
+`lake build` passa (8586 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
+`valuable_of_informative_candidate` e `gap_farActions` dependem de `sorryAx`, e isso vem apenas
+de `gap_cliffAboveMinPay` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação
