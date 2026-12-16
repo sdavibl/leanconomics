@@ -83,9 +83,77 @@ massa nos estados de pagamento baixo que absorve o ganho da perturbação.
   literalmente `s + tη`. Antes de formalizar, conferir a forma exata em
   `NonseparableBestResponse.lean`.
 
-## 5. Próximos passos
+## 5. Próximos passos (versão de 19:29, substituída pela seção 8)
 
 1. Ler `auxGenPert` / `auxR1Shadow` e o conjunto bom para decidir (a) e (c).
 2. Se (a) vale em geral: formalizar o passo 4 como `far_excluded'` e copiar a cadeia
    `best_response` → `dominates_caseA/C` → `of_routeFacts'`.
 3. Se não vale: tentar montar o contraexemplo de (b) em Lean, como em `H79R1RouteF.lean`.
+
+## 6. Como a referência perturba o contrato [lido no código]
+
+- **Perturbação em utilidade.** `auxGenPert` (`SharingRulePerturbation.lean:41`) define
+  `σ_t(x,y) = H(·,a)⁻¹(H(s(x),a) + t·η(x,y))`. Ou seja, a perturbação é feita em utilidade na
+  ação `a`, não em dinheiro. Isso resolve o ponto (c) da seção 4.
+- **Conjunto bom `n`** (`auxGenGood`, com `K = n+1`): `|x| ≤ K`, `s(x) ≥ c + 1/K`,
+  `s(x) + 1/K ≤ d + x`, `∂H/∂w (s + 1/K, a) ≥ 1/K`, além de controles da taxa marginal de
+  substituição e da expansão de `f`. Fora dele, `η = 0` e `σ_t = s`. Dentro dele,
+  `|σ_t − s| ≤ K·|t|·C` (`pert_diff_bound`).
+- **Origem de `η`.** Vem de `trichotomy` (`NonseparableTrichotomy.lean:134`): é limitada, tem
+  suporte no conjunto bom e satisfaz três condições lineares (utilidade em `a` > 0, condição de
+  primeira ordem = 0, custo do principal < 0). Essas condições saem de `¬(16)`, isto é, da
+  informatividade.
+- **Por que só as ações acima precisam de `RouteF`.** `far_below` já usa uma cota pela queda
+  de utilidade, `EU_s(a) − H(c,a)`: para `b < a` vale `H(·,b) ≥ H(·,a) ≥ H(c,a)`. Para `b > a`
+  não existe essa cota inferior, e é só nesse lado que `RouteF` faz falta.
+- **Contratos ficam na faixa `[c, d+x]`** (`InClass`). Os valores de `H` abaixo de `c` nunca
+  entram na utilidade esperada.
+
+## 7. Caracterização refinada: o "penhasco" [hipótese, partes fáceis de formalizar]
+
+1. **Ações distantes num intervalo limitado não dão problema.** Se `¬RouteF`, `A` não tem
+   máximo. Para `b ∈ [a+ρ, B]` existe `B' ∈ A` com `B' ≥ B`, e então `H(w,b) ≥ H(w,B')`. A
+   utilidade fica limitada inferiormente e, pelo argumento de `routeF_of_farUtilityBoundedBelow`,
+   as derivadas ficam limitadas. O problema está só em `b → sup A`.
+2. **Limite.** `H_∞(w) = lim_{b → sup A} H(w,b) ∈ [−∞, ∞)` existe por monotonicidade e é
+   côncava onde é finita. Como `H` cresce em `w`, o domínio onde `H_∞` é finita é um intervalo
+   `[w_∞, ∞)` ou `(w_∞, ∞)`; `w_∞` é o **penhasco**. Em todo compacto dentro de `(w_∞, ∞)` vale
+   `H(·,b) ≥ H_∞ > −∞`, logo as derivadas ficam uniformemente limitadas (mesmo lema, com passo
+   `γ` no lugar de `1`).
+3. **Penhasco em `c` ou abaixo dele: o caso fecha.** Os pagamentos perturbados no conjunto bom
+   ficam em `[c + 1/(2K), d + K + 1]` para `t` pequeno. Se `H_∞(w) > −∞` para todo `w > c`, a
+   cota de derivada de que `far_excluded` precisa vale nesse intervalo (não precisa valer em
+   `[c, …]`, como pede `RouteF`). Então `far_excluded` passa sem `RouteF`. Condição econômica:
+   **para cada riqueza acima do pagamento mínimo `c`, a utilidade do agente fica limitada
+   inferiormente em todas as ações.** No exemplo `−exp(b(1−w)) − b`, com `c = 0`, o penhasco
+   está em `w = 1 > c`, e por isso o exemplo escapa.
+4. **Penhasco acima de `c`.** Dividimos os estados do conjunto bom em seguros
+   (`s ≥ w_∞ + γ`) e de penhasco (`s < w_∞ + γ`).
+   - **(i) A informatividade aparece nos estados seguros** (`(16)` falha restrita a eles). A
+     tricotomia roda com `η` suportada nos estados seguros e o item 3 se aplica.
+   - **(ii) A informatividade só aparece nos estados de penhasco.** Basta `η ≤ 0` ali (cortar
+     pagamento nesses estados nunca atrai uma ação distante). Pelo lema de Farkas, isso só falha
+     se uma versão **unilateral** de `(16)` valer nos estados de penhasco.
+   - **(iii) Todo pagamento abaixo do penhasco** (`sup s < w_∞`). Então
+     `EU_σ(b) ≤ H(sup s + τ, b) → −∞`, e as ações distantes são excluídas trivialmente.
+5. **Por que o sinal importa (mecanismo de falha).** Uma ação distante `b` põe massa `ε_b`
+   num estado de penhasco cuja utilidade é `≈ −1/ε_b`. Se `η > 0` ali, deslocar a riqueza em
+   `τ` multiplica essa utilidade por `e^{−bτ}` (no tipo exponencial). Com isso a ação recupera
+   quase toda a perda e pode virar melhor resposta para todo `t > 0`. É exatamente o que impede
+   `RouteF` de valer.
+
+**Resíduo verdadeiramente aberto:** o penhasco fica acima de `c`, a informatividade só aparece
+em estados de penhasco e só com o sinal errado (item 4-ii). Mesmo aí isso não refuta R1: um
+contraexemplo teria de excluir **todo** contrato dominante, não só esta família de perturbações.
+
+## 8. Plano de formalização
+
+1. `routeF_of_boundedRange`: o item 7.1 em Lean (fácil, reaproveita `deriv_bounds`).
+2. `CliffAtOrBelowMinPay M := ∀ w > M.c, ∃ B, ∀ b ∈ M.A, B ≤ M.H w b`, e a cota de derivada
+   em `[c + γ, m]` para ações distantes (fácil).
+3. Variantes de `pert_diff_bound`/`delta_abs_le`/`far_excluded` com a cota só em
+   `[c + 1/(2K), d + K + 1]`, e cópias de `best_response`, `dominates_caseA/C` e `of_routeFacts`
+   que recebem essa cota no lugar de `hRF`. **Custo:** são longas (`dominates_caseA` tem cerca de
+   400 linhas). A cópia com alteração é duplicação necessária e deve ser sinalizada assim.
+4. Com isso, `gap_farActions` fica dividido em "penhasco ≤ `c`" (provado) e "penhasco > `c`"
+   (o resíduo da seção 7.4).

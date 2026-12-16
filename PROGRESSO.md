@@ -121,3 +121,20 @@ de `RouteF` restrita às riquezas do conjunto bom da perturbação.
 **Próximo passo:** ler `auxGenPert`/`auxR1Shadow` e o conjunto bom para ver se a perturbação de R1
 pode ser localizada em estados de pagamento alto. Se sim, formalizar `far_excluded'`; se não,
 procurar o contraexemplo no caso `inf_b P_b(s ≤ w*−δ) = 0`.
+
+## 2026-12-16 19:40 — Perturbação da referência e o "penhasco"
+
+- Commit `cc34b62` (análise de 19:29) na branch `holmstrom-r1`.
+- Lidos `auxGenPert`, `auxGenGood`, `auxR1Shadow`, `trichotomy`, `dominates_caseA/C`,
+  `InClass` [lido no código]: a perturbação é em utilidade na ação `a`; no conjunto bom
+  `|σ_t − s| ≤ K|t|C` e `s ≥ c + 1/K`; `η` vem de três condições lineares obtidas de `¬(16)`;
+  contratos ficam em `[c, d+x]`.
+- Conclusão (notas, seções 6–8) [hipótese]: `RouteF` só é necessária em `[c + 1/(2K), …]`, não
+  em `[c, …]`. Com `H_∞ = lim_{b→sup A} H(·,b)`, se `H_∞ > −∞` acima de `c` ("penhasco em `c` ou
+  abaixo"), `far_excluded` passa sem `RouteF`. Se o penhasco fica acima de `c`, o caso se divide
+  conforme a informatividade apareça nos estados seguros (fecha), só nos de penhasco com `η ≤ 0`
+  possível (fecha), ou só com o sinal errado (resíduo aberto, que não refuta R1).
+- Nada novo em Lean nesta entrada.
+
+**Próximo passo:** formalizar a seção 8 da nota. Os itens 1–2 são curtos. O item 3 exige copiar e
+adaptar `far_excluded`/`best_response`/`dominates_caseA/C` (centenas de linhas).
