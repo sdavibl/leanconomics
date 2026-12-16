@@ -20,6 +20,8 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs.lean` | raiz da biblioteca |
 | `HolmstromProofs/H79R1.lean` | ataque ao `H79-R1`: reduções provadas, enunciado completo e a dívida em lemas nomeados |
 | `HolmstromProofs/H79R1RouteF.lean` | modelo concreto que mostra que a rota `RouteF` não decorre das hipóteses sobre `H` |
+| `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
+| `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
 
 ## Como compilar
@@ -116,12 +118,28 @@ geral exige argumentos novos:
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
 ("ações distantes" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
-definição da referência foi alterada e nenhuma hipótese foi removida. A única versão com
-hipóteses extras está marcada como **proposta alternativa**.
+definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
+hipóteses extras estão marcadas como **proposta alternativa**.
+
+### O caso `gap_farActions` (`HolmstromProofs/H79R1FarActions.lean`)
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `tangent_le`, `deriv_bounds` | função com `φ'' < 0` fica abaixo da tangente; a derivada fica entre diferenças unitárias | provadas, sem `sorry` |
+| `H_shift_le` | **lema do envelope**: `H(w+τ, b) ≤ H(w, b') + ε·\|∂H/∂w (w, b')\|` para `b' ≤ b`, `\|τ\| ≤ ε` | provada, sem `sorry` |
+| `routeF_of_farUtilityBoundedBelow` | **caracterização**: `H` limitada inferiormente nas ações distantes ⇒ `RouteF` | provada, sem `sorry` |
+| `not_farUtilityBoundedBelow_of_not_routeF` | no caso aberto, a utilidade vai a `−∞` nas ações distantes | provada, sem `sorry` |
+| `of_boundedPayoff_of_farUtilityBoundedBelow` | **proposta alternativa** (hipóteses `hX`, `hlb` que **não** estão no artigo); cobre, por exemplo, `A` ilimitado com `H = U(w) − V(b)` e `V` limitado | provada, sem `sorry` |
+
+Com isso, `gap_farActions` fica reduzido ao caso em que a utilidade do agente vai a `−∞` nas
+ações altas. Na [nota](notas/H79R1-gap-farActions.md) há um esboço **[hipótese]** que exclui as
+ações distantes sem `RouteF`. Ele vale quando a perturbação só aumenta o pagamento em estados de
+pagamento alto e as ações distantes mantêm probabilidade positiva nos estados de pagamento
+baixo. O caso em que essa probabilidade vai a zero é onde procurar um contraexemplo.
 
 ### Verificação
 
-`lake build` passa (2946 jobs). `lake env lean HolmstromProofs/Checks.lean` mostra que só
+`lake build` passa (2947 jobs). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` depende de `sorryAx`, e isso vem apenas de `gap_farActions`
 e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.

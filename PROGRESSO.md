@@ -98,3 +98,26 @@ Próximo passo: ler os registros de R1, R3-conc e R4-P-conc no ledger e decidir 
 
 **Próximo passo:** atacar `gap_farActions` (payoff limitado, `A` ilimitado acima) com uma versão
 de `RouteF` restrita às riquezas do conjunto bom da perturbação.
+
+## 2026-12-16 19:29 — Análise de `gap_farActions`
+
+- `RouteF` só entra em `far_excluded`, no ramo `b ≥ a+ρ`, como limite de `∂H/∂w` nas ações
+  distantes; `best_response` e `dominates_caseA/C` recebem `hRF` explicitamente. [lido no código]
+- Novo `HolmstromProofs/H79R1FarActions.lean` [verificado com `lake build`, 2947 jobs, sem
+  `sorryAx` no `#print axioms`]:
+  - `tangent_le`, `deriv_bounds`: concavidade ⇒ tangente acima e derivada entre diferenças;
+  - `H_shift_le`: lema do envelope (ganho de deslocar a riqueza numa ação distante controlado por
+    uma ação fixa `b' ≤ b`);
+  - `routeF_of_farUtilityBoundedBelow` e a contrapositiva: `¬RouteF` ⇒ utilidade → `−∞` nas
+    ações distantes, numa riqueza limitada;
+  - `of_boundedPayoff_of_farUtilityBoundedBelow`: R1 com payoff limitado e utilidade das ações
+    distantes limitada inferiormente (**proposta alternativa**, hipóteses fora do artigo).
+- Esboço no papel (`notas/H79R1-gap-farActions.md`, seção 4): com a parte positiva da perturbação
+  só em estados `s ≥ w*` e `inf_b P_b(s ≤ w*−δ) > 0`, a concavidade dá
+  `EU_{s+tη}(b) ≤ (1 − tC/p)·EU_s(b) + tC·T·(1+1/p)`, uniforme em `b`; isso exclui as ações
+  distantes sem `RouteF`. [hipótese]
+- Compilou de primeira; nenhum nome de lema precisou de ajuste.
+
+**Próximo passo:** ler `auxGenPert`/`auxR1Shadow` e o conjunto bom para ver se a perturbação de R1
+pode ser localizada em estados de pagamento alto. Se sim, formalizar `far_excluded'`; se não,
+procurar o contraexemplo no caso `inf_b P_b(s ≤ w*−δ) = 0`.

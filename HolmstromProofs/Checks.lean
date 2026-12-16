@@ -4,7 +4,9 @@ Mechanical checks. Not imported by the library; run with
 
 Expected:
 * `of_routeFacts`, `of_boundedPayoff_of_routeF`, `of_boundedPayoff_of_compactUpperSlices`,
-  `of_boundedPayoff_of_isClosed_of_bddAbove` and `routeF_not_implied_by_utility_hypotheses`:
+  `of_boundedPayoff_of_isClosed_of_bddAbove`, `routeF_not_implied_by_utility_hypotheses`,
+  `H_shift_le`, `routeF_of_farUtilityBoundedBelow`, `not_farUtilityBoundedBelow_of_not_routeF`
+  and `of_boundedPayoff_of_farUtilityBoundedBelow`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`: also `sorryAx`, coming only from `gap_farActions` and
   `gap_unboundedPayoff`.
@@ -17,3 +19,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_isClosed_of_bddAbove
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_candidate
 #print axioms HolmstromProofs.H79R1RouteF.routeF_not_implied_by_utility_hypotheses
+#print axioms HolmstromProofs.H79R1.H_shift_le
+#print axioms HolmstromProofs.H79R1.routeF_of_farUtilityBoundedBelow
+#print axioms HolmstromProofs.H79R1.not_farUtilityBoundedBelow_of_not_routeF
+#print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_farUtilityBoundedBelow
