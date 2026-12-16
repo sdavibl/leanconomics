@@ -1,2 +1,158 @@
-# leanconomics
-Apenas um repositório de testes para tentar achar alguma descoberta em Economia para Lean
+# leanconomics — itens em aberto de Holmström (1979)
+
+Repositório de testes para tentar achar alguma descoberta em Economia com Lean.
+
+Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979),
+*"Moral Hazard and Observability"*, *Bell Journal of Economics* 10(1), formalizados no módulo
+`Papers.Holmstrom1979` do projeto de referência
+[`formal-economics`](https://github.com/formal-economics/formal-economics).
+
+- A referência é usada **somente para leitura**, como dependência Lake local (`../formal-economics`).
+  Nada nela é editado. As definições são importadas, não copiadas.
+- O registro cronológico do trabalho, com data e hora, está em [PROGRESSO.md](PROGRESSO.md).
+
+## Estrutura
+
+| Arquivo | Conteúdo |
+|---|---|
+| `lean-toolchain` | `leanprover/lean4:v4.31.0`, a mesma versão da referência |
+| `lakefile.toml` | pacote `leanconomics`, que requer `FormalEconomics` em `../formal-economics`; o Mathlib `v4.31.0` vem por transitividade |
+| `HolmstromProofs.lean` | raiz da biblioteca |
+| `HolmstromProofs/H79R1.lean` | ataque ao `H79-R1`: reduções provadas, enunciado completo e a dívida em lemas nomeados |
+| `HolmstromProofs/H79R1RouteF.lean` | modelo concreto que mostra que a rota `RouteF` não decorre das hipóteses sobre `H` |
+| `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
+
+## Como compilar
+
+Pré-requisitos: `elan` instalado e `formal-economics` clonado como pasta irmã deste repositório.
+
+```powershell
+git clone https://github.com/formal-economics/formal-economics.git ../formal-economics
+```
+
+```powershell
+lake update
+```
+
+```powershell
+lake exe cache get
+```
+
+```powershell
+lake build
+```
+
+```powershell
+lake env lean HolmstromProofs/Checks.lean
+```
+
+- `lake update` resolve as dependências e gera o `lake-manifest.json`.
+- `lake exe cache get` baixa o Mathlib já compilado.
+- O `lake build` compila os módulos `Papers.Holmstrom1979.*` de que precisamos. Os artefatos
+  desses módulos ficam em `../formal-economics/.lake/`, que é pasta de build e não código-fonte.
+
+## Etapa 1 — Os quatro itens
+
+Os IDs são os do ledger da referência. O "companion" é a versão corrigida, com hipóteses
+extras, ao lado do registro literal do artigo (`-book`, ou `H79-R3` / `H79-R4-P`).
+
+| Item | O que o companion afirma | Hipóteses além do artigo | O que já existe | O que bloqueia |
+|---|---|---|---|---|
+| **H79-P3** `SignalModel.valuable_iff_informative` | Com o sinal `y` observável, existe contrato `s(x,y)` que domina estritamente (Pareto) o second-best `s(x)` **se e somente se** `y` é informativo, isto é, (17) é falsa | 9 acrescentadas (`hband`, `hG`, `hA`, `hU`, `hsep`, `hquad`, `hquadlb`, `hreg`, `hzf`), cada uma com contraexemplo no ledger, mais as hipóteses-padrão importadas (`Standing`, `hV`, `hFa`, `hFa'`, `h21`) | Quase tudo. A versão com sinal finitamente suportado (`H79-P3-fin`) está DONE | Um único `sorry`: `aux_gen_ce_integrable_residual_unconfined` (`CertaintyEquivalentRule.lean:2912`). É o último caso residual da direção "não informativo ⇒ não valioso": integrabilidade de `G(x − t(x))·f(·,a')` para a regra de equivalente-certeza `t` quando a cauda superior é pesada, depois de quatro estratégias de truncamento falharem |
+| **H79-R1** `GeneralSignalModel.valuable_of_informative` | Com utilidade **não separável** `H(w,a)`: informativo ⇒ valioso | 12 acrescentadas (`hband`, `hG`, `hA`, `hconc`, `hH2`, `hH1`, `hH1d`, `hsep`, `hquad`, `hquadlb`, `hreg`, `hzf`) mais 5 importadas | `aux_r1_dominates_of_routeFacts` (R1 a partir de três fatos `RouteE/F/I`) e `aux_r1_dominates_of_bounded` (payoff limitado e `A ∩ [a+ρ,∞)` compacto), ambos provados. O cone de importação **não** passa pelo `sorry` de P3/R4 | O teorema inteiro está em `sorry`. Falta o caso geral, em que os três fatos de rota não vêm de graça |
+| **H79-R3-conc** `exists_dichotomousContract_of_valuable_of_riskAverse_of_concave` | Se `y` é valioso, um contrato **dicotômico** `(s(x,Y₀), s(x,Y₀ᶜ))` já domina `s(x)` | 10 acrescentadas (`hriskAverse`, `hconcave`, `hdensity`, `hsupport`, `hV`, `hFa`, `hA`, `hU`, `h21`, `hband`), mais `hcont`, do artigo | Nenhuma infraestrutura específica | O teorema inteiro está em `sorry`. Ele depende da direção de necessidade de P3 (que tem o `sorry` residual) e de uma perturbação local dicotômica **sem** `hsep`, `hquad`, `hquadlb`, `hreg`, `hzf`, `hG`, `hFa'` |
+| **H79-R4-P-conc** `valuable_given_iff_informative_given_of_riskAverse` | Versão condicional de P3: o sinal `y₂` vale a pena, dado `y₁`, se e somente se é informativo dado `y₁` | 16 hipóteses no total, as mesmas de P3 na forma "dado `y₁`" | O corpo da prova está pronto | Um único `sorry`: `AdditionalSignalCertaintyEquivalent.lean:2699`, o análogo exato do residual de P3 para `Y₁ × Y₂` |
+
+### Escolha: **H79-R1**
+
+Os critérios foram menor árvore de dependências e menor risco técnico.
+
+1. **Dependências isoladas.** O cone de importação de R1 (`NonseparableSignalModel` →
+   `InformativeSignalDominance` → `SharingRulePerturbation` → …) não contém nenhum `sorry`. Ele
+   não depende do lema residual que trava P3 e R4. R3-conc, ao contrário, depende desse residual
+   **e** de mais trabalho.
+2. **A lacuna já está recortada.** O regime limitado está provado, e a prova geral se reduz a
+   três proposições explícitas (`auxR1RouteE/F/I`). P3 e R4 têm um `sorry` só cada, mas é o
+   último caso de uma análise de casos de cerca de 3.000 linhas, e não está claro que seja
+   verdadeiro sem uma hipótese extra de integrabilidade.
+3. **R3-conc é o de maior risco.** O ledger traz contraexemplos que compilam em que
+   "valioso via salto global de ação" não implica "valioso via contrato dicotômico". O companion
+   não tem as hipóteses de regularidade local (`hsep`, `hquad`, …) que, em P3, são as que permitem
+   a perturbação local. Não encontrei um contraexemplo para R3-conc, mas também não há rota de
+   prova. **[hipótese]**
+
+## Etapa 2 — Viabilidade de R1
+
+**Enunciado.** Não encontrei contraexemplo para `valuable_of_informative` sob as hipóteses exatas
+formalizadas. Ele continua sendo tratado como verdadeiro.
+
+**A rota da referência não fecha o caso geral.** Os três fatos usados pela prova do regime
+limitado **não** decorrem das hipóteses de R1:
+
+| Fato | O que diz | Por que pode falhar | Status |
+|---|---|---|---|
+| `RouteF` | `∂H/∂w (w,b)` é uniformemente limitada para `w ∈ [c,m]` e `b ≥ a+ρ` | Com `A` ilimitado acima, `H(w,b) = −exp(b(1−w)) − b` é estritamente côncava em `w`, estritamente decrescente em `b` e tem `∂H/∂w(1,b) = b → ∞` | **Provado em Lean** (`H79R1RouteF.lean`, sem `sorry`) |
+| `RouteE` | `b ↦ E_b[H(s(x),b)]` é semicontínua superiormente em todo `b ≠ a` perto de `a` | Com payoff ilimitado, uma massa `ε_k` que escapa para `x → ∞` quando `b → b_k` cria "buracos" (o valor em `b_k` fica abaixo do limsup). Com `ε_k ≪ k(b_k − a)²`, isso é compatível com `hquad`/`hquadlb` | esboço **[hipótese]** |
+| `RouteI` | `G(x − s(x))·f(·,·,b)` é integrável para `b` perto de `a` (no caso degenerado) | Exemplo: `f(·,·,b)` contém a componente `(b − a)²·h(x)`, com `∫h = 1` e `∫x·h = ∞`, e `G(w) = w`. Então o integrando não é integrável para todo `b ≠ a`; como a integral de Bochner de uma função não integrável vale `0` no Mathlib, `hreg` continua consistente | esboço **[hipótese]** |
+
+Nenhum desses fatos é refutação de R1, porque cada um é só uma técnica de prova. Mas o caso
+geral exige argumentos novos:
+- reformular `RouteF` restrita às riquezas do "conjunto bom" da perturbação;
+- escolher o tamanho `t` da perturbação fora dos buracos de semicontinuidade;
+- truncar o contrato na cauda superior.
+
+## Etapa 3 — Decomposição em Lean (`HolmstromProofs/H79R1.lean`)
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `of_routeFacts` | R1 a partir de `RouteE/F/I` | provada, sem `sorry` (envolve a referência) |
+| `of_boundedPayoff_of_routeF` | **novo**: com payoff limitado, `RouteE` e `RouteI` saem de graça e só falta `RouteF` | provada, sem `sorry` |
+| `of_boundedPayoff_of_compactUpperSlices` | regime limitado da referência, rederivado | provada, sem `sorry` |
+| `isCompact_inter_Ici_of_isClosed_of_bddAbove` | **novo**: `A` fechado e limitado acima ⇒ fatias superiores compactas | provada, sem `sorry` |
+| `of_boundedPayoff_of_isClosed_of_bddAbove` | **proposta alternativa** (hipóteses `hX`, `hAc`, `hAb` que **não** estão no artigo) | provada, sem `sorry` |
+| `gap_farActions` | payoff limitado e `¬ RouteF` | **`sorry` — dívida aberta** |
+| `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só nos dois `gap_*` |
+
+Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
+("ações distantes" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
+definição da referência foi alterada e nenhuma hipótese foi removida. A única versão com
+hipóteses extras está marcada como **proposta alternativa**.
+
+### Verificação
+
+`lake build` passa (2946 jobs). `lake env lean HolmstromProofs/Checks.lean` mostra que só
+`valuable_of_informative_candidate` depende de `sorryAx`, e isso vem apenas de `gap_farActions`
+e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
+`Classical.choice` e `Quot.sound`.
+
+### Histórico: riscos previstos antes da primeira compilação
+
+O código foi escrito sem compilador. No primeiro `lake build`, o único ajuste necessário foi
+trocar `le_or_lt` (que não existe nesta versão do Mathlib) por `le_or_gt`. A lista abaixo fica
+como registro do que se previa:
+
+1. **`HasDerivAt.congr_deriv … (by ring)`** em `H79R1RouteF.lean`. Se os termos de derivada
+   vierem com lambdas sem β-redução, o `ring` pode falhar. Alternativa: `convert h using 1; ring`,
+   ou `simp only []` antes do `ring`.
+2. **`nlinarith`** em `exH_deriv_b_neg`. Se não achar a combinação, troque pelos produtos
+   explícitos (`mul_lt_mul_of_pos_left`, `hprod`) e `linarith`.
+3. **Formas de `hasDerivAt_id'`, `HasDerivAt.const_sub`, `.const_mul`, `.mul_const`, `.exp`,
+   `.neg`, `.sub_const`, `.sub`**: as assinaturas são estáveis no Mathlib, mas a ordem dos
+   argumentos de `const_sub` mudou em versões antigas.
+4. **`TopologicalSpace.IsSeparable.of_separableSpace … |>.exists_countable_dense_subset`** e a
+   ordem do construtor anônimo de `AuxR1Setup`. Ambas foram copiadas da referência
+   (`NonseparableBoundedRegime.lean`), então o risco é baixo.
+5. **`isCompact_Icc (a := t) (b := B)`** com `IsCompact.of_isClosed_subset`. Se os argumentos
+   nomeados não baterem, use `isCompact_Icc.of_isClosed_subset`.
+6. **`show … `** para desdobrar os campos de `exModel`: é defeq, deve passar.
+   **`isOpen_Ioi.interior_eq`** + `norm_num`.
+7. **Avisos (não erros):** variáveis não usadas (`hunique` e outras) nos lemas `gap_*`.
+
+## Restrições respeitadas
+
+- Nada foi editado em `../formal-economics`. O `.claude/settings.local.json` local, que está
+  fora do git, **nega** escrita lá.
+- Definições originais intocadas. Hipóteses extras só aparecem na proposta alternativa
+  sinalizada.
+- Sem caminhos absolutos nem dados pessoais nos arquivos versionados.

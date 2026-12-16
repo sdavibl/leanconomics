@@ -1,0 +1,7 @@
+# Configuração local do Claude Code: tem caminhos da máquina, não vai para o repositório
+.claude/settings.local.json
+.claude/settings.local.json.proposto
+
+# Artefatos de build do Lake / Lean
+.lake/
+build/

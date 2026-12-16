@@ -1,0 +1,100 @@
+# Registro de progresso — Holmström (1979), itens em aberto
+
+Cada entrada tem data e horário (fuso local). Status dos achados:
+**[lido no código]**, **[hipótese]**, **[verificado com `lake build`]**.
+
+---
+
+## 2026-12-16 18:32 — Início
+
+- Repositório de referência clonado em `../formal-economics` (pasta irmã deste projeto),
+  commit `0747db1`. Somente leitura: nada foi editado lá. (O clone caiu primeiro uma pasta
+  acima do lugar certo, por engano de caminho, e foi movido para `../formal-economics`.)
+- `lean-toolchain` da referência: `leanprover/lean4:v4.31.0`. `lakefile.toml`: Mathlib
+  `rev = "v4.31.0"`; bibliotecas `Rubinstein` (`book/lean`), `Exams` (`exams/lean`),
+  `Papers` (`papers/lean`). `Papers.Holmstrom1979.*` importa `Rubinstein.Lecture03.*`.
+  [lido no código]
+
+## 2026-12-16 ~18:40 — Inspeção dos quatro itens (horário aproximado)
+
+Em `ledger/STATUS.md` os itens abertos de Holmström são `STATED` (enunciado compila, prova
+não feita). Mapa do que bloqueia cada um [lido no código]:
+
+| Item | Declaração | Onde está o `sorry` | Infraestrutura já pronta |
+|---|---|---|---|
+| H79-P3 | `ValueOfInformation.lean :: SignalModel.valuable_iff_informative` | não no próprio arquivo: o único `sorry` do cone é `CertaintyEquivalentRule.lean:2912`, `aux_gen_ce_integrable_residual_unconfined` (caso residual da direção "não informativo ⇒ não valioso": integrabilidade de `G(x − t x)·f(·,a')` quando a cauda superior é pesada) | quase tudo; `H79-P3-fin` (versão com sinal finitamente suportado) está DONE |
+| H79-R1 | `NonseparableValueOfInformation.lean :: GeneralSignalModel.valuable_of_informative` | o teorema inteiro (`:44`) | `aux_r1_dominates_of_routeFacts` (fecha a prova dados três fatos `auxR1RouteE/F/I`) e `aux_r1_dominates_of_bounded` (payoff limitado + fatias `A ∩ [a+ρ,∞)` compactas) já provados |
+| H79-R3-conc | `DichotomousContract.lean :: exists_dichotomousContract_of_valuable_of_riskAverse_of_concave` | o teorema inteiro (`:81`) | nenhuma específica |
+| H79-R4-P-conc | `ValueOfAdditionalSignal.lean :: valuable_given_iff_informative_given_of_riskAverse` | corpo pronto; único `sorry` em `AdditionalSignalCertaintyEquivalent.lean:2699` (análogo do residual de P3 para `Y₁ × Y₂`) | quase tudo |
+
+Observações preliminares:
+
+- P3 e R4-P-conc dependem de um lema residual do mesmo tipo (integrabilidade na cauda
+  superior). É o último caso de uma análise de casos longa; não está claro que seja verdadeiro
+  sem hipótese extra de integrabilidade. [hipótese]
+- R1: o fato `auxR1RouteF` (cota uniforme de `∂H/∂w` sobre ações `b ≥ a + ρ`) pode falhar
+  quando `A` não é limitado superiormente, p. ex. `H(w,b) = −e^{b−w}`. Isso não refuta R1 (a
+  rota é só uma técnica de prova), mas mostra que o caso geral não sai de graça. [hipótese]
+- R3-conc não tem `hsep`, `hquad`, `hquadlb`, `hreg`, `hzf`, `hG`, `hFa'`; a premissa
+  "valioso" substitui parte delas, mas a prova teria de partir de um `σ` dominante dado. [hipótese]
+
+Próximo passo: ler os registros de R1, R3-conc e R4-P-conc no ledger e decidir o alvo.
+
+## 2026-12-16 ~18:45 — Permissões
+
+- Criado `.claude/settings.local.json.proposto`; o usuário o renomeou para
+  `.claude/settings.local.json` e reiniciou a sessão. Ele libera leitura de
+  `../formal-economics`, edição dentro deste projeto, comandos de leitura no shell e
+  `lake`/`lean`/`elan`; e **nega** edição/escrita em `../formal-economics`. Fica fora do git
+  (`.gitignore`), assim como `.lake/`.
+
+## 2026-12-16 18:49 — Escolha do alvo: H79-R1
+
+- Lidos os registros de `H79-R3`, `H79-R3-conc` e o início de `H79-R1` no ledger. [lido no código]
+- R3-conc: os 10 contraexemplos do ledger usam "valioso via salto para uma ação distante"
+  com o sinal localmente não informativo. O companion não tem `hsep`/`hquad`/`hquadlb`/
+  `hreg`/`hzf`, então a perturbação local dicotômica não tem base. Alto risco. [hipótese]
+- Cone de importação de R1 sem `sorry`: não passa por `CertaintyEquivalentRule`. [lido no código]
+- Escolha: **H79-R1** (justificativa no README).
+
+## 2026-12-16 18:49 — Viabilidade de R1
+
+- Nenhum contraexemplo encontrado para o enunciado de R1. [hipótese]
+- A rota `RouteE/F/I` da referência não decorre das hipóteses no caso geral:
+  - `RouteF` falha para `H(w,b) = −exp(b(1−w)) − b`, `A = (1,∞)`, `a = 2`, `c = 0`, que satisfaz
+    `AgentRiskAverse`, `MarginalDisutilityPos`, `IsPreconnected A` e `a ∈ interior A`.
+    Formalizado em `HolmstromProofs/H79R1RouteF.lean`. [escrito, não compilado]
+  - `RouteE` (massa escapando para o infinito) e `RouteI` (convenção de Bochner com cauda
+    `(b−a)²·h`, `∫x·h = ∞`): só esboços. [hipótese]
+
+## 2026-12-16 18:49 — Configuração e prova
+
+- `lean-toolchain` (`v4.31.0`), `lakefile.toml` (requer `FormalEconomics` em
+  `../formal-economics`), `HolmstromProofs.lean`, `HolmstromProofs/H79R1.lean`,
+  `HolmstromProofs/H79R1RouteF.lean`, `HolmstromProofs/Checks.lean`.
+- `H79R1.lean`: `valuable_of_informative_candidate` (mesmo enunciado da referência), provado
+  por casos. O `sorry` ficou só em `gap_farActions` (payoff limitado, `¬RouteF`) e
+  `gap_unboundedPayoff`. Novos e provados (falta `lake build`): `of_boundedPayoff_of_routeF`
+  e `isCompact_inter_Ici_of_isClosed_of_bddAbove`. [escrito, não compilado]
+- README escrito com a tabela comparativa, a escolha, a viabilidade e a lista de riscos de
+  compilação.
+
+## 2026-12-16 19:15 — Compilação
+
+- `elan` 4.5.0 instalado; toolchain `v4.31.0` baixado automaticamente pelo `lean-toolchain`.
+- `lake update` gerou o `lake-manifest.json` (Mathlib em `fabf563a7c`, "bump toolchain to
+  v4.31.0"); `lake exe cache get` concluiu sem erro.
+- Primeiro `lake build`: `H79R1.lean` compilou de primeira. `H79R1RouteF.lean` teve um único
+  erro: `le_or_lt` não existe nesta versão do Mathlib e foi trocado por `le_or_gt`.
+- Segundo `lake build`: **sucesso** (2946 jobs). Avisos só nos `sorry` esperados
+  (`gap_farActions`, `gap_unboundedPayoff` e o próprio R1 da referência).
+  [verificado com `lake build`]
+- `#print axioms` (`HolmstromProofs/Checks.lean`) [verificado com `lake build`]:
+  - sem `sorryAx`: `of_routeFacts`, `of_boundedPayoff_of_routeF`,
+    `of_boundedPayoff_of_compactUpperSlices`, `of_boundedPayoff_of_isClosed_of_bddAbove`,
+    `routeF_not_implied_by_utility_hypotheses`;
+  - com `sorryAx`: só `valuable_of_informative_candidate`, vindo de `gap_farActions` e
+    `gap_unboundedPayoff`.
+
+**Próximo passo:** atacar `gap_farActions` (payoff limitado, `A` ilimitado acima) com uma versão
+de `RouteF` restrita às riquezas do conjunto bom da perturbação.

@@ -1,0 +1,205 @@
+/-
+Holmström (1979), "Moral Hazard and Observability", *Remarks:* (1), p. 86 — item `H79-R1`
+of the reference ledger (`ledger/paper-reference/Holmstrom1979.md` in `formal-economics`).
+
+This file attacks the `sorry` of
+`Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative` (in
+`Papers/Holmstrom1979/NonseparableValueOfInformation.lean`). It does not edit the reference:
+it states, under its own name, a theorem with **exactly the same hypotheses and conclusion**
+(`valuable_of_informative_candidate`) and proves it, leaving the debt that remains on
+named, top-level lemmas.
+
+Structure (each piece is a separate declaration):
+
+* `of_routeFacts`           — proved: R1 from the three facts `auxR1RouteE/F/I` (reference).
+* `of_boundedPayoff_of_routeF` — proved, new: with bounded payoff, `RouteE` and `RouteI` come
+  for free, so the only thing missing is `RouteF`.
+* `of_boundedPayoff_of_compactUpperSlices` — proved: the reference's bounded regime.
+* `isCompact_inter_Ici_of_isClosed_of_bddAbove`, `of_boundedPayoff_of_isClosed_of_bddAbove`
+  — proved, new: a sufficient condition on `A` that is easy to check.
+* `gap_farActions`           — OPEN (`sorry`): bounded payoff, `RouteF` false.
+* `gap_unboundedPayoff`      — OPEN (`sorry`): unbounded payoff.
+* `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
+  its only debt is the two `gap_*` lemmas.
+
+That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
+-/
+import Papers.Holmstrom1979.NonseparableValueOfInformation
+
+open MeasureTheory Set Filter Topology
+
+namespace HolmstromProofs.H79R1
+
+open Papers.Holmstrom1979
+
+variable {Y : Type*} [MeasurableSpace Y] (M : GeneralSignalModel Y)
+
+/-! ### 1. Reductions already available in the reference -/
+
+/-- R1 from the three facts `auxR1RouteE`, `auxR1RouteF`, `auxR1RouteI` (wrapper around
+`GeneralSignalModel.aux_r1_dominates_of_routeFacts`). -/
+theorem of_routeFacts (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRF : M.auxR1RouteF a) (hRI : M.auxR1RouteI s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  M.aux_r1_dominates_of_routeFacts hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+    hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
+
+/-- **New.** With a bounded payoff, the only missing route fact is `RouteF`: `RouteE` and
+`RouteI` follow from `AuxR1Setup.routeE_of_bounded` and `AuxR1Setup.routeI_of_bounded`. This
+generalizes `aux_r1_dominates_of_bounded`, which asked for compact upper slices of `A` only
+to obtain `RouteF`. -/
+theorem of_boundedPayoff_of_routeF (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : M.auxR1RouteF a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨X, hX⟩ := hX
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
+    hAD, hDc⟩
+  exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1
+    hH1d hsep hquad hquadlb hreg hzf hinf (H.routeE_of_bounded hX) hRF (H.routeI_of_bounded hX)
+
+/-- The reference's bounded regime (`aux_r1_dominates_of_bounded`), obtained here from
+`of_boundedPayoff_of_routeF` and `aux_r1_routeF_of_compact`. -/
+theorem of_boundedPayoff_of_compactUpperSlices (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X)
+    (hcpt : ∀ ρ > 0, IsCompact (M.A ∩ Ici (a + ρ))) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  of_boundedPayoff_of_routeF M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc
+    hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX (M.aux_r1_routeF_of_compact hconc hH2 hcpt)
+
+/-! ### 2. A checkable sufficient condition on `A` (new) -/
+
+/-- If `A` is closed and bounded above, every upper slice `A ∩ [t, ∞)` is compact. -/
+lemma isCompact_inter_Ici_of_isClosed_of_bddAbove {A : Set ℝ} (hc : IsClosed A)
+    (hb : BddAbove A) (t : ℝ) : IsCompact (A ∩ Ici t) := by
+  obtain ⟨B, hB⟩ := hb
+  refine (isCompact_Icc (a := t) (b := B)).of_isClosed_subset (hc.inter isClosed_Ici) ?_
+  intro x hx
+  exact ⟨hx.2, hB hx.1⟩
+
+/-- **Alternative proposal (adds hypotheses, flagged):** R1 with a bounded payoff and `A`
+closed and bounded above. The extra hypotheses `hX`, `hAc`, `hAb` are **not** in the
+paper. -/
+theorem of_boundedPayoff_of_isClosed_of_bddAbove (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hAc : IsClosed M.A) (hAb : BddAbove M.A) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  of_boundedPayoff_of_compactUpperSlices M hdens hderiv hFa h21 hGconc s a hsb hinterior hband
+    hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX
+    (fun ρ _ => isCompact_inter_Ici_of_isClosed_of_bddAbove hAc hAb (a + ρ))
+
+/-! ### 3. The remaining debt — named, top-level lemmas
+
+Both lemmas below carry **all** the hypotheses of R1 (the same as
+`GeneralSignalModel.valuable_of_informative`) plus the case hypothesis. Neither is known to be
+false; see the README for why the reference's route (`RouteE/F/I`) does not close them. -/
+
+/-- **OPEN — far actions.** Bounded payoff, but `RouteF` fails: the agent's marginal utility of
+wealth is not uniformly bounded on the actions `b ≥ a + ρ` (possible only if `A` is not bounded
+above; example in `H79R1RouteF.lean`). Needs a new way to rule out deviations to far actions
+(e.g. use `hsep` together with a refined `RouteF` restricted to the wealth levels of the good set
+of the perturbation). -/
+theorem gap_farActions (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **OPEN — unbounded payoff.** With an unbounded payoff, none of the three route facts comes
+for free: `RouteE` (upper semicontinuity of the agent's expected utility near `a`) can fail
+because of mass escaping to infinity, and `RouteI` (integrability of `G(x − s x)·f(·,·,b)`
+near `a`) can fail because the Bochner integral of a non-integrable function is `0` in
+Mathlib. Needs truncation (as in `CertaintyEquivalentRule.lean`) and a choice of perturbation
+size that avoids the upper-semicontinuity "holes". -/
+theorem gap_unboundedPayoff (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hX : ¬ ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-! ### 4. The full statement -/
+
+/-- **`H79-R1`, candidate.** Same hypotheses and conclusion as
+`Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative`. Proved by cases on the
+regime: the bounded regime with `RouteF` is closed (`of_boundedPayoff_of_routeF`); the other
+two cases rest on `gap_farActions` and `gap_unboundedPayoff`. -/
+theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  by_cases hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X
+  · by_cases hRF : M.auxR1RouteF a
+    · exact of_boundedPayoff_of_routeF M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG
+        hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF
+    · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
+        hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF
+  · exact gap_unboundedPayoff M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG
+      hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX
+
+end HolmstromProofs.H79R1
