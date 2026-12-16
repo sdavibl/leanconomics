@@ -195,3 +195,20 @@ do penhasco), ou então atacar `gap_unboundedPayoff`.
 
 **Próximo passo:** `gap_highActionsAttractive` (tricotomia em cone, ou um contraexemplo do tipo
 "tangente + raiz") ou `gap_unboundedPayoff`.
+
+## 2026-12-16 20:56 — Ações altas atraentes: teto de `s` e análise do resíduo
+
+- A condição de ação alta agora usa só os pagamentos até o teto de `s`
+  (`PayCeilingUnattractive`), não a faixa inteira da classe. A exclusão das ações distantes
+  (`lch_far_excluded'`) não precisa mais de payoff limitado. [verificado com `lake build`, sem
+  `sorryAx`]
+- `of_boundedPayoff_of_payCeiling` (**proposta alternativa**) provado; o resultado anterior virou
+  corolário.
+- `gap_highActionsAttractive` ficou mais estreito: toda ação alta continua atraente em algum
+  pagamento até o teto de `s`.
+- Nota, seção 11: análise do resíduo. A otimalidade de `s` não dá contradição. Uma tricotomia em
+  cone (com `η ≤ 0` perto do penhasco) resolveria o caso em que a versão unilateral de (16) falha,
+  mas pede separação de convexos e monotonicidade de `H` em `w` para toda ação. Se a versão
+  unilateral valer, nenhuma perturbação local domina, e só um argumento global decide R1.
+
+**Próximo passo:** `gap_unboundedPayoff`, ou a tricotomia em cone (trabalho grande).

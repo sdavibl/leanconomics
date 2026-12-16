@@ -23,7 +23,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/Concave.lean` | lemas de análise real: função com `φ'' < 0` fica abaixo da tangente |
 | `HolmstromProofs/H79R1Cliff.lean` | caso "penhasco em `c` ou abaixo" de `gap_farActions`, provado; inclui cópias adaptadas de lemas da referência (duplicação sinalizada) |
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
-| `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento limitado; provado, cobre o exemplo inteiro |
+| `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
@@ -119,7 +119,7 @@ geral exige argumentos novos:
 | `gap_farActions` | payoff limitado e `¬ RouteF` | provada por casos sobre o penhasco; a dívida ficou em `gap_cliffAboveMinPay` |
 | `gap_cliffAboveMinPay` | payoff limitado, `¬ RouteF` e penhasco acima de `c` | provada por casos sobre a faixa segura informativa; a dívida ficou em `gap_noSafeBand` |
 | `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
-| `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento | **`sorry` — dívida aberta** |
+| `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | **`sorry` — dívida aberta**; análise na nota, seção 11 |
 | `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
 | `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_highActionsAttractive` e `gap_unboundedPayoff` |
 
@@ -188,7 +188,9 @@ contrato. Entre `a` e `B`, `H` fica presa entre `H(·, B)` e `H(·, a)`, o que l
 |---|---|---|
 | `HighActionUnattractive` | existe `B ≥ a` com `H(w, B) < EU_s(a)` para todo `w ∈ [c, d + X]` | definição |
 | `lch_far_excluded`, `lch_dominates` | exclusão das ações distantes e R1, sem `RouteF` e com a tricotomia original | provadas, sem `sorry` |
-| `of_boundedPayoff_of_highActionUnattractive` | **proposta alternativa** (hipótese `hHU`, que não está no artigo) | provada, sem `sorry` |
+| `PayCeilingUnattractive`, `payCeiling_of_highAction` | versão mais fraca: só os pagamentos até o teto `S` de `s` importam | definição e lema provado |
+| `lch_far_excluded'` | exclusão das ações distantes só com o teto (sem payoff limitado) | provada, sem `sorry` |
+| `of_boundedPayoff_of_payCeiling`, `of_boundedPayoff_of_highActionUnattractive` | **propostas alternativas** (hipótese `hHU`, que não está no artigo) | provadas, sem `sorry` |
 | `exH_highActionUnattractive` | o exemplo `−exp(b(1−w)) − b` satisfaz a condição (`H(w, B) ≤ −B`) | provada, sem `sorry` |
 
 ### Verificação

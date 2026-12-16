@@ -140,9 +140,9 @@ Both lemmas below carry **all** the hypotheses of R1 (the same as
 false; see the README for why the reference's route (`RouteE/F/I`) does not close them. -/
 
 /-- **OPEN — far actions, attractive high actions.** Bounded payoff, `RouteF` fails, the cliff
-is above `c`, there is no safe informative band, and **every** high action stays attractive: for
-every bound `X` of the payoff and every action `B ≥ a`, some pay in `[c, d + X]` gives the agent
-at least `EU_s(a)` at `B`. The example of `H79R1RouteF.lean` is **not** in this case
+is above `c`, there is no safe informative band, and **every** high action stays attractive at
+the pay ceiling of `s`: for every `S` with `s ≤ S` a.e. and every action `B ≥ a`, some pay in
+`[c, S]` gives the agent at least `EU_s(a)` at `B`. The example of `H79R1RouteF.lean` is **not** in this case
 (`exH_highActionUnattractive`). See `notas/H79R1-gap-farActions.md`, section 10. -/
 theorem gap_highActionsAttractive (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -158,12 +158,12 @@ theorem gap_highActionsAttractive (hdens : M.Density) (hderiv : M.DerivsWellDefi
     (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
     (hcl : ¬ CliffAtOrBelowMinPay M a)
     (hSB : ¬ M.SafeInformativeBand s a)
-    (hHU : ¬ ∃ X : ℝ, (∀ᵐ p ∂M.ν, |p.1| ≤ X) ∧ M.HighActionUnattractive s a X) :
+    (hHU : ¬ M.PayCeilingUnattractive s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   sorry
 
-/-- **Far actions, no safe informative band**, proved by cases: with an unattractive high action
-it is closed by `of_boundedPayoff_of_highActionUnattractive` (`H79R1HighAction.lean`); otherwise
+/-- **Far actions, no safe informative band**, proved by cases: with an unattractive pay ceiling
+it is closed by `of_boundedPayoff_of_payCeiling` (`H79R1HighAction.lean`); otherwise
 it rests on `gap_highActionsAttractive`. -/
 theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -180,10 +180,9 @@ theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hcl : ¬ CliffAtOrBelowMinPay M a)
     (hSB : ¬ M.SafeInformativeBand s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  by_cases hHU : ∃ X : ℝ, (∀ᵐ p ∂M.ν, |p.1| ≤ X) ∧ M.HighActionUnattractive s a X
-  · obtain ⟨X, hX', hHU⟩ := hHU
-    exact of_boundedPayoff_of_highActionUnattractive M hdens hderiv hFa h21 hGconc s a hsb
-      hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX' hHU
+  by_cases hHU : M.PayCeilingUnattractive s a
+  · exact of_boundedPayoff_of_payCeiling M hdens hderiv hFa h21 hGconc s a hsb
+      hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX.choose_spec hHU
   · exact gap_highActionsAttractive M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
       hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl hSB hHU
 

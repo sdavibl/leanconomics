@@ -231,3 +231,75 @@ Um modelo assim existe no papel: é a família "tangente + raiz quadrada" da se�
 aumenta o pagamento perto do penhasco pode atrair ações cada vez mais altas. Fechar esse caso
 exige a tricotomia em cone, isto é, perturbações com sinal restrito nos estados de penhasco. Se
 nem isso bastar, é aí que mora um eventual contraexemplo a R1.
+
+## 11. Ações altas atraentes: teto de `s` e análise do resíduo [20:56]
+
+### 11.1 Generalização provada: só o teto de `s` importa
+
+A condição da seção 10 olhava a faixa inteira `[c, d + X]` da classe. Mas o contrato perturbado
+fica a `K·|t|·C` de `s`, então só importam os pagamentos até o teto de `s` (mais uma margem que
+vai a zero com `t`). Nova condição `PayCeilingUnattractive`: existe `S` com `s ≤ S` q.c. e uma
+ação `B ≥ a` com `H(w, B) < EU_s(a)` para todo `w ∈ [c, S]`. A margem vem da continuidade de
+`H(·, B)` em `S` e da compacidade de `[c, S]`.
+
+- `lch_far_excluded'`: exclusão das ações distantes **sem payoff limitado** (só usa o teto).
+- `lch_dominates` (agora com `RouteE`, `RouteI` e o teto) e `of_boundedPayoff_of_payCeiling`
+  (**proposta alternativa**) provados, sem `sorry`.
+- A condição antiga implica a nova (`payCeiling_of_highAction`), e o resultado antigo virou
+  corolário.
+- `gap_highActionsAttractive` agora assume `¬PayCeilingUnattractive`: para **todo** teto `S` de
+  `s` e **toda** `B ≥ a`, algum pagamento em `[c, S]` dá ao agente pelo menos `EU_s(a)` em `B`.
+
+### 11.2 Como é o resíduo
+
+Seja `S̄` o supremo essencial de `s` e `H_∞(w) = lim_{B → sup A} H(w, B)` (limite decrescente).
+Como `H(·, B)` é contínua e decresce em `B`, o máximo do limite num compacto é o limite dos
+máximos. Então o resíduo diz:
+
+- existe `w* ∈ [c, S̄]` com `H_∞(w*) ≥ EU_s(a)`: com pagamentos altos o esforço máximo fica
+  quase de graça;
+- `RouteF` falha e o penhasco (onde `H_∞` deixa de ser finita) está em `(c, w*]`, logo abaixo do
+  teto de `s`;
+- o sinal só é informativo, de forma útil, em estados pagos perto ou abaixo do penhasco (senão
+  haveria faixa segura).
+
+**A otimalidade de `s` não basta para uma contradição.** O agente prefere `a` sob `s`:
+`EU_s(B) = ∫ H(s, B) f_B ≤ EU_s(a)`. Isso é compatível com `H(w*, B) ≥ EU_s(a)`: sob `B` a
+distribuição `f_B` põe massa em pagamentos abaixo de `w*`, onde `H(·, B)` despenca.
+
+### 11.3 Por que é difícil: o cone e o obstáculo de Farkas
+
+A perturbação que falha é a que **sobe** o pagamento em estados perto do penhasco: o ganho das
+ações altas é `≈ t·η·∂H/∂w(s, B)·f_B`, e `∂H/∂w` explode quando `B → sup A`. A ideia natural é
+restringir o sinal: `η ≤ 0` na zona `Z = {s ≤ penhasco + δ}`.
+
+1. **Exclusão.** Se `H(·, b)` for crescente em `w` para **toda** `b` (o modelo só garante
+   `∂H/∂w > 0` em `(s, a)`, então seria hipótese nova), baixar o pagamento em `Z` nunca atrai
+   ação nenhuma. Fora de `Z` a derivada é limitada uniformemente em `b` (como em `lcRouteFOn`).
+   Então a exclusão das ações distantes vale para essas direções.
+2. **Tricotomia em cone.** Falta achar `η ≤ 0` em `Z` com `ℓ₁ > 0`, `ℓ₂ = 0`, `ℓ₃ < 0` (ou o caso
+   C). Pelo teorema de alternativas (Farkas/Motzkin), isso falha exatamente quando existem
+   multiplicadores com a combinação `g = λ₁ f_a + λ₂ (f_a' + κ f) + λ₃ mrs·f` satisfazendo
+   `g = 0` fora de `Z` e `g ≥ 0` em `Z`. Em palavras: **(16) vale fora de `Z` e vale "pela
+   metade" em `Z`**.
+
+Daí o resíduo se divide em dois:
+
+- **(a′) a versão unilateral de (16) falha em `Z`.** A tricotomia em cone daria a dominação.
+  Formalizar isso pede: (i) uma tricotomia em cone no estilo de `aux_r1_trichotomy` (o argumento
+  atual usa subespaços; o cone pede separação de convexos em `L¹`/`L^∞`, trabalho grande); (ii) a
+  monotonicidade de `H` em `w` para toda ação.
+- **(b′) a versão unilateral de (16) vale em `Z`.** Baixar o pagamento perto do penhasco não ajuda
+  o principal, e subir atrai ações cada vez mais altas. Nenhuma perturbação local domina. Isso
+  **ainda não é um contraexemplo** a R1: R1 pede *algum* contrato dominante, não necessariamente
+  perto de `s`. Um contraexemplo exigiria um argumento global sobre todos os contratos da classe.
+
+### 11.4 Leitura econômica
+
+O artigo prova R1 pela abordagem de primeira ordem: o agente responde a uma perturbação pela
+condição de primeira ordem, e ações distantes nem entram. A formalização exige melhor resposta de
+verdade, e é por isso que as ações distantes aparecem. O resíduo é exatamente onde a abordagem de
+primeira ordem pode quebrar depois da perturbação: pagar um pouco mais a quem está perto do
+penhasco torna atraente um esforço altíssimo, quase de graça para quem ganha bem. Fechar esse caso
+pede hipótese adicional (`RouteF`, faixa segura, teto pouco atraente, todas provadas aqui) ou uma
+ideia nova (tricotomia em cone mais um argumento global).
