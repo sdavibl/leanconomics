@@ -161,3 +161,38 @@ contraexemplo teria de excluir **todo** contrato dominante, não só esta famíl
    400 linhas). A cópia com alteração é duplicação necessária e deve ser sinalizada assim.
 4. Com isso, `gap_farActions` fica dividido em "penhasco ≤ `c`" (provado) e "penhasco > `c`"
    (o resíduo da seção 7.4).
+
+## 9. Penhasco acima de `c`: faixa segura informativa [provado em Lean, 20:23]
+
+**Observação que corrige a seção 7.** O critério certo não é "utilidade limitada
+inferiormente", e sim **derivada limitada**. No exemplo `H(w,b) = −exp(b(1−w)) − b`, a utilidade
+vai a `−∞` em **toda** riqueza (por causa do termo `−b`), mas `∂H/∂w = b·exp(b(1−w))` é limitada
+por 2 em toda faixa `w ≥ 3/2` (`exModel_routeFOn`, provado). Logo, o que importa é onde a derivada
+explode, e não onde a utilidade explode.
+
+**O que a prova usa.** O ganho que a perturbação dá ao agente numa ação distante só envolve
+`∂H/∂w` nos pagamentos dos estados em que `η ≠ 0`. A distância `|σ_t − s|` é no máximo
+`K·|t|·C`, que vai a zero com `t`. Por isso basta:
+
+- **um conjunto mensurável `S` de estados** cujo pagamento fica numa faixa `[u, v]`;
+- **`RouteF` em `[u − δ, v + δ]`** (`lcRouteFOn`);
+- **(16) falso em `S`:** o sinal é informativo ali (medida `ν` restrita a `S`);
+- **taxa marginal de substituição (TMS):** se ela é constante q.c. em `S`, é constante q.c. em
+  toda parte. Essa condição só serve para cair no caso C da referência.
+
+Isso é `SafeInformativeBand`. A tricotomia da referência (`aux_r1_trichotomy`) é genérica na
+medida, então basta aplicá-la a `ν.restrict S` e estender `η` por zero fora de `S`
+(`lcb_trichotomy`). `lcb_far_excluded` exclui as ações distantes, e `lc_dominates_caseA/C`
+(seção 8) fecham. Resultado: `of_boundedPayoff_of_safeBand` (**proposta alternativa**) e o
+`gap_cliffAboveMinPay` provado por casos.
+
+**Resíduo (`gap_noSafeBand`).** Pagamento limitado, `¬RouteF`, penhasco acima de `c` e nenhuma
+faixa segura informativa. Isso acontece em dois casos:
+
+- **(a)** A informatividade só aparece em pagamentos onde `∂H/∂w` explode ao longo das ações
+  distantes. No exemplo, isso significa estados com `s ≤ 1`.
+- **(b)** A TMS é constante na faixa informativa, mas não globalmente.
+
+O caso (a) é o da seção 7.5, o do sinal errado: só uma perturbação com `η ≤ 0` nesses estados
+(Farkas) evitaria o problema, e isso exige reescrever a tricotomia para um cone em vez de um
+espaço linear.

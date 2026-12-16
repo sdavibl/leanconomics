@@ -5,12 +5,13 @@ Mechanical checks. Not imported by the library; run with
 Expected:
 * `of_routeFacts`, `of_boundedPayoff_of_routeF`, `of_boundedPayoff_of_compactUpperSlices`,
   `of_boundedPayoff_of_isClosed_of_bddAbove`, `routeF_not_implied_by_utility_hypotheses`,
-  `H_shift_le`, `routeF_of_farUtilityBoundedBelow`, `not_farUtilityBoundedBelow_of_not_routeF`
+  `H_shift_le`, `routeF_of_farUtilityBoundedBelow`, `not_farUtilityBoundedBelow_of_not_routeF`,
   `of_boundedPayoff_of_farUtilityBoundedBelow`, `lc_dominates_of_routeFAbove`,
-  `routeFAbove_of_cliff` and `of_boundedPayoff_of_cliff`:
+  `routeFAbove_of_cliff`, `of_boundedPayoff_of_cliff`, `lc_dominates_of_safeBand`,
+  `of_boundedPayoff_of_safeBand` and `exModel_routeFOn`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
-* `valuable_of_informative_candidate` and `gap_farActions`: also `sorryAx`, coming only from
-  `gap_cliffAboveMinPay` and `gap_unboundedPayoff`.
+* `valuable_of_informative_candidate`, `gap_farActions` and `gap_cliffAboveMinPay`: also
+  `sorryAx`, coming only from `gap_noSafeBand` and `gap_unboundedPayoff`.
 -/
 import HolmstromProofs
 
@@ -28,3 +29,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.routeFAbove_of_cliff
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_cliff
 #print axioms HolmstromProofs.H79R1.gap_farActions
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lc_dominates_of_safeBand
+#print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_safeBand
+#print axioms HolmstromProofs.H79R1.exModel_routeFOn
+#print axioms HolmstromProofs.H79R1.gap_cliffAboveMinPay

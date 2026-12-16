@@ -160,3 +160,21 @@ adaptar `far_excluded`/`best_response`/`dominates_caseA/C` (centenas de linhas).
 
 **Próximo passo:** `gap_cliffAboveMinPay` (nota, seção 7.4: perturbação de sinal restrito) ou
 `gap_unboundedPayoff`.
+
+## 2026-12-16 20:23 — Penhasco acima de `c`: faixa segura informativa provada
+
+- Correção de rumo: o critério certo é **derivada limitada**, não utilidade limitada
+  inferiormente. No exemplo `−exp(b(1−w)) − b`, a utilidade vai a `−∞` em toda riqueza, mas
+  `∂H/∂w ≤ 2` em `[3/2, hi]` (`exModel_routeFOn`). [verificado com `lake build`]
+- Novo `HolmstromProofs/H79R1Band.lean` [verificado com `lake build`, sem `sorryAx`]:
+  `lcRouteFOn`; `lcb_pert_diff_bound`/`lcb_delta_abs_le`/`lcb_far_excluded` (perturbação suportada
+  numa faixa de pagamentos); `lcb_trichotomy` (a tricotomia genérica da referência aplicada a
+  `ν.restrict S`, com `η` estendida por zero); `SafeInformativeBand`, `lc_dominates_of_safeBand`,
+  `of_boundedPayoff_of_safeBand` (**proposta alternativa**). Compilou com um único ajuste
+  (`IntegrableOn.mono_measure` em vez de `Integrable.mono_measure` num passo).
+- `H79R1.lean`: `gap_cliffAboveMinPay` provado por casos; a dívida ficou em `gap_noSafeBand`
+  (informatividade só onde `∂H/∂w` explode, ou TMS constante só na faixa informativa).
+- Nota, seção 9.
+
+**Próximo passo:** `gap_noSafeBand` exige uma tricotomia em cone (perturbação `η ≤ 0` nos estados
+do penhasco), ou então atacar `gap_unboundedPayoff`.
