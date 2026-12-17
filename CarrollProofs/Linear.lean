@@ -109,30 +109,45 @@ lemma VP_lin_nonneg {α : ℝ} (hα1 : α ≤ 1) : 0 ≤ S.VP (lin α) :=
     rw [principalU_lin]
     exact mul_nonneg (by linarith) (mean_nonneg (hA.1.2 haA).1 S.out_nonneg)
 
-/-- No linear contract guarantees more than `M`. Nature adds `(δ₀, 0)` or a costless action
-that the agent strictly prefers and that produces an output slightly above the agent's
-guaranteed payoff divided by `α`. -/
-lemma VP_lin_le_M {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) : S.VP (lin α) ≤ S.M := by
-  rcases hα0.eq_or_lt with rfl | hα
-  · -- the zero contract: nature adds `(δ₀, 0)`
-    refine S.VP_le_of_insert _ S.idle_mem fun b hb => ?_
-    rcases hb.1 with hb' | hb'
-    · have h := hb.2 S.idle (Or.inr rfl)
-      rw [agentU_lin, agentU_lin] at h
-      have hbA := S.A₀_sub b hb'
-      have hc : b.2 = 0 := le_antisymm (by simp only [idle] at h; linarith) hbA.2
-      have hE : 0 ≤ mean b.1 out := mean_nonneg hbA.1 S.out_nonneg
-      have hphi : phi b = mean b.1 out := by
-        rw [phi_of_le (by rw [hc]; exact hE), hc, Real.sqrt_zero, sub_zero, Real.sq_sqrt hE]
-      rw [principalU_lin, sub_zero, one_mul, ← hphi]
-      exact S.phi_le_M hb'
-    · rw [Set.mem_singleton_iff.1 hb', principalU_lin, S.mean_idle_out, mul_zero]
-      exact S.M_nonneg
-  -- `u₀`: the agent's guaranteed payoff under `α y`, attained at `a₀ ∈ A₀`
-  set u₀ := S.A₀.sup' S.A₀_nonempty (agentU (lin α)) with hu₀def
-  obtain ⟨a₀, ha₀, hu₀⟩ := Finset.exists_mem_eq_sup' S.A₀_nonempty (agentU (lin α))
-  rw [← hu₀def] at hu₀
-  have hle : ∀ b ∈ S.A₀, agentU (lin α) b ≤ u₀ := fun b hb => Finset.le_sup' _ hb
+/-- **(2.3) at `α = 0`, upper half.** The zero contract guarantees at most any `x ≥ 0` that
+bounds `E_F[y]` over the known costless actions: nature adds `(δ₀, 0)`. -/
+lemma VP_lin_zero_le {x : ℝ} (hx0 : 0 ≤ x) (h : ∀ a ∈ S.A₀, a.2 = 0 → mean a.1 out ≤ x) :
+    S.VP (lin 0) ≤ x := by
+  refine S.VP_le_of_insert _ S.idle_mem fun b hb => ?_
+  rcases hb.1 with hb' | hb'
+  · have h' := hb.2 S.idle (Or.inr rfl)
+    rw [agentU_lin, agentU_lin] at h'
+    have hbA := S.A₀_sub b hb'
+    have hc : b.2 = 0 := le_antisymm (by simp only [idle] at h'; linarith) hbA.2
+    rw [principalU_lin, sub_zero, one_mul]
+    exact h b hb' hc
+  · rw [Set.mem_singleton_iff.1 hb', principalU_lin, S.mean_idle_out, mul_zero]
+    exact hx0
+
+/-- `V_A(w|A₀)`: the payoff the agent can guarantee himself with the known actions. -/
+noncomputable def VA₀ (w : S.Y → ℝ) : ℝ := S.A₀.sup' S.A₀_nonempty (agentU w)
+
+lemma agentU_le_VA₀ (w : S.Y → ℝ) {b : Action S.Y} (hb : b ∈ S.A₀) : agentU w b ≤ S.VA₀ w :=
+  Finset.le_sup' _ hb
+
+lemma exists_VA₀_eq (w : S.Y → ℝ) : ∃ a₀ ∈ S.A₀, S.VA₀ w = agentU w a₀ :=
+  Finset.exists_mem_eq_sup' S.A₀_nonempty (agentU w)
+
+/-- If `a₀` attains `V_A(α y|A₀)`, then `(1 - α) V_A / α = (1 - α)(E_{F₀}[y] - c₀/α)`. -/
+lemma one_sub_mul_div_eq {α : ℝ} (hα : 0 < α) {a₀ : Action S.Y} (_ha₀ : a₀ ∈ S.A₀)
+    (hu₀ : S.VA₀ (lin α) = agentU (lin α) a₀) :
+    (1 - α) * (mean a₀.1 out - a₀.2 / α) = (1 - α) * (S.VA₀ (lin α) / α) := by
+  rw [hu₀, agentU_lin]
+  field_simp
+
+/-- **(2.3), upper half.** For `α ∈ (0, 1]`,
+`V_P(α y) ≤ max(0, (1 - α) V_A(α y|A₀) / α)`. Nature adds `(δ₀, 0)` if the agent's known payoff
+is negative, and otherwise a costless action that the agent strictly prefers and whose mean
+output is slightly above `V_A / α`. -/
+lemma VP_lin_le_formula {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    S.VP (lin α) ≤ max 0 ((1 - α) * (S.VA₀ (lin α) / α)) := by
+  set u₀ := S.VA₀ (lin α) with hu₀def
+  have hle : ∀ b ∈ S.A₀, agentU (lin α) b ≤ u₀ := fun b hb => S.agentU_le_VA₀ _ hb
   by_cases hneg : u₀ < 0
   · -- nature adds `(δ₀, 0)`, which the agent strictly prefers
     refine (S.VP_le_of_strict _ S.idle_mem fun b hb => ?_).trans ?_
@@ -140,17 +155,9 @@ lemma VP_lin_le_M {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) : S.VP (lin α)
       rw [this]
       exact (hle b hb).trans_lt hneg
     · rw [principalU_lin, S.mean_idle_out, mul_zero]
-      exact S.M_nonneg
+      exact le_max_left _ _
   rw [not_lt] at hneg
-  have ha₀A := S.A₀_sub a₀ ha₀
-  have hu₀' : u₀ = α * mean a₀.1 out - a₀.2 := by rw [hu₀, agentU_lin]
-  have hB : (1 - α) * (mean a₀.1 out - a₀.2 / α) ≤ S.M :=
-    (le_phi ha₀A.2 hα hα1 (hu₀' ▸ hneg)).trans (S.phi_le_M ha₀)
-  refine le_trans ?_ hB
-  have hBeq : (1 - α) * (mean a₀.1 out - a₀.2 / α) = (1 - α) * (u₀ / α) := by
-    rw [hu₀']
-    field_simp
-  rw [hBeq]
+  refine le_trans ?_ (le_max_right _ _)
   by_cases htop : α * S.ymax ≤ u₀
   · -- every output is at most `u₀ / α`: the known technology already bounds the guarantee
     refine (S.VP_le_VPA _ S.admissible_A₀).trans
@@ -195,6 +202,100 @@ lemma VP_lin_le_M {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) : S.VP (lin α)
   rw [hprin] at key
   have h4 := mul_le_mul_of_nonneg_left hm3 (by linarith : (0 : ℝ) ≤ 1 - α)
   nlinarith
+
+/-- No linear contract with share in `[0, 1]` guarantees more than `M`. -/
+lemma VP_lin_le_M {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α ≤ 1) : S.VP (lin α) ≤ S.M := by
+  rcases hα0.eq_or_lt with rfl | hα
+  · refine S.VP_lin_zero_le S.M_nonneg fun b hb hc => ?_
+    have hE : 0 ≤ mean b.1 out := mean_nonneg (S.A₀_sub b hb).1 S.out_nonneg
+    have hphi : phi b = mean b.1 out := by
+      rw [phi_of_le (by rw [hc]; exact hE), hc, Real.sqrt_zero, sub_zero, Real.sq_sqrt hE]
+    rw [← hphi]
+    exact S.phi_le_M hb
+  refine (S.VP_lin_le_formula hα hα1).trans (max_le S.M_nonneg ?_)
+  obtain ⟨a₀, ha₀, hu₀⟩ := S.exists_VA₀_eq (lin α)
+  by_cases hneg : S.VA₀ (lin α) < 0
+  · have h1 : S.VA₀ (lin α) / α < 0 := div_neg_of_neg_of_pos hneg hα
+    nlinarith [S.M_nonneg]
+  rw [not_lt] at hneg
+  have ha₀A := S.A₀_sub a₀ ha₀
+  have hu₀' : S.VA₀ (lin α) = α * mean a₀.1 out - a₀.2 := by rw [hu₀, agentU_lin]
+  rw [← S.one_sub_mul_div_eq hα ha₀ hu₀]
+  exact (le_phi ha₀A.2 hα hα1 (hu₀' ▸ hneg)).trans (S.phi_le_M ha₀)
+
+/-- **(2.3), exact.** For `α ∈ (0, 1]` the linear contract `α y` guarantees exactly
+`max(0, (1 - α) V_A(α y|A₀) / α)`. -/
+theorem VP_lin_eq {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    S.VP (lin α) = max 0 ((1 - α) * (S.VA₀ (lin α) / α)) := by
+  refine le_antisymm (S.VP_lin_le_formula hα hα1) (max_le (S.VP_lin_nonneg hα1) ?_)
+  obtain ⟨a₀, ha₀, hu₀⟩ := S.exists_VA₀_eq (lin α)
+  rw [← S.one_sub_mul_div_eq hα ha₀ hu₀]
+  exact S.le_VP_lin hα hα1 ha₀
+
+/-- The second form of (2.1): `(1 - α) V_A(α y|A₀) / α = max_{(F,c) ∈ A₀} (1 - α)(E_F[y] - c/α)`. -/
+lemma one_sub_mul_VA₀_div_eq {α : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) :
+    (1 - α) * (S.VA₀ (lin α) / α) =
+      S.A₀.sup' S.A₀_nonempty fun a => (1 - α) * (mean a.1 out - a.2 / α) := by
+  obtain ⟨a₀, ha₀, hu₀⟩ := S.exists_VA₀_eq (lin α)
+  refine le_antisymm ?_ (Finset.sup'_le _ _ fun b hb => ?_)
+  · rw [← S.one_sub_mul_div_eq hα ha₀ hu₀]
+    exact Finset.le_sup' (fun a => (1 - α) * (mean a.1 out - a.2 / α)) ha₀
+  · have e : mean b.1 out - b.2 / α = agentU (lin α) b / α := by
+      rw [agentU_lin]; field_simp
+    rw [e]
+    exact mul_le_mul_of_nonneg_left
+      (div_le_div_of_nonneg_right (S.agentU_le_VA₀ _ hb) hα.le) (by linarith)
+
+/-- A linear contract with share `α ≥ 1` guarantees at most `0`. -/
+lemma VP_lin_nonpos {α : ℝ} (hα1 : 1 ≤ α) : S.VP (lin α) ≤ 0 :=
+  (S.VP_le_VPA _ S.admissible_A₀).trans
+    (VPA_le (S.admissible_A₀.best_nonempty _) fun b hb => by
+      rw [principalU_lin]
+      exact mul_nonpos_of_nonpos_of_nonneg (by linarith)
+        (mean_nonneg (S.A₀_sub b hb.1).1 S.out_nonneg))
+
+/-- **Lemma 2.2.** If the linear contract `α y` (`α > 0`) has a positive guarantee, then
+`V_P(α y) = max_{(F,c) ∈ A₀} ((1 - α) E_F[y] - (1 - α) c / α)`. The paper also assumes
+`V_P(α y) ≥ V_P(0)`; it is not needed. -/
+theorem lemma_2_2 {α : ℝ} (hα : 0 < α) (hpos : 0 < S.VP (lin α)) :
+    S.VP (lin α) =
+      S.A₀.sup' S.A₀_nonempty fun a => (1 - α) * mean a.1 out - (1 - α) / α * a.2 := by
+  have hα1 : α ≤ 1 := by
+    by_contra h
+    rw [not_le] at h
+    linarith [S.VP_lin_nonpos h.le]
+  have e : (fun a : Action S.Y => (1 - α) * mean a.1 out - (1 - α) / α * a.2) =
+      fun a => (1 - α) * (mean a.1 out - a.2 / α) := by
+    funext a; ring
+  rw [e, ← S.one_sub_mul_VA₀_div_eq hα hα1]
+  have h := S.VP_lin_eq hα hα1
+  rw [h] at hpos ⊢
+  exact max_eq_right (le_of_lt (by
+    by_contra hc
+    rw [not_lt] at hc
+    rw [max_eq_left hc] at hpos
+    exact lt_irrefl _ hpos))
+
+/-- **Lemma 2.2 at `α = 0`.** The zero contract guarantees the largest `E_F[y]` over the known
+costless actions `(F, 0)`, and `0` if there is none (`sSup ∅ = 0`). -/
+theorem VP_lin_zero_eq :
+    S.VP (lin 0) = sSup ((fun a : Action S.Y => mean a.1 out) '' {a | a ∈ S.A₀ ∧ a.2 = 0}) := by
+  set T := (fun a : Action S.Y => mean a.1 out) '' {a | a ∈ S.A₀ ∧ a.2 = 0} with hTdef
+  have hfin : T.Finite := (S.A₀.finite_toSet.subset fun a ha => ha.1).image _
+  rcases T.eq_empty_or_nonempty with hT | hT
+  · rw [hT, Real.sSup_empty]
+    refine le_antisymm (S.VP_lin_zero_le le_rfl fun a ha hc => ?_) (S.VP_lin_nonneg zero_le_one)
+    have hmem : mean a.1 out ∈ T := ⟨a, ⟨ha, hc⟩, rfl⟩
+    rw [hT] at hmem
+    exact absurd hmem (Set.notMem_empty _)
+  have hbdd : BddAbove T := hfin.bddAbove
+  refine le_antisymm (S.VP_lin_zero_le ?_ fun a ha hc => le_csSup hbdd ⟨a, ⟨ha, hc⟩, rfl⟩) ?_
+  · obtain ⟨_, ⟨a, ⟨ha, hc⟩, rfl⟩⟩ := hT
+    exact (mean_nonneg (S.A₀_sub a ha).1 S.out_nonneg).trans
+      (le_csSup hbdd ⟨a, ⟨ha, hc⟩, rfl⟩)
+  · obtain ⟨a, ⟨ha, hc⟩, heq⟩ := hT.csSup_mem hfin
+    rw [← heq]
+    exact S.le_VP_lin_zero ha hc
 
 end Setup
 
