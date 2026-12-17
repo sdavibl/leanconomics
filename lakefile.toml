@@ -1,0 +1,19 @@
+name = "leanconomics"
+version = "0.1.0"
+defaultTargets = ["CarrollProofs"]
+
+[leanOptions]
+pp.unicode.fun = true
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+
+# Referência (somente leitura): https://github.com/formal-economics/formal-economics,
+# clonada como pasta irmã deste repositório. Ela traz o Mathlib (rev v4.31.0) como
+# dependência transitiva; não declaramos o Mathlib de novo aqui, para não haver duas versões.
+[[require]]
+name = "FormalEconomics"
+path = "../formal-economics"
+
+[[lean_lib]]
+name = "CarrollProofs"
