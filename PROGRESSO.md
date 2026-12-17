@@ -382,3 +382,16 @@ intermediário (estados com `∂H/∂w (s, b) ≥ 0` nas ações altas).
   geravam pedidos de permissão.
 
 **Próximo passo:** estudar o caso (b) com um `Z` intermediário, ou o caso `R = 0`.
+
+## 2026-12-17 00:45 — Filtro da tentação em cone
+
+- Novo `HolmstromProofs/H79R1ConeFilter.lean` [verificado, sem `sorryAx`]: `coneWeight_anti`,
+  `coneWeight_inter_le`, `coneTemptationBounded_empty_iff`, `cone_integrand_aesm`,
+  `coneTemptationBounded_mono`, `coneTemptationBounded_inter` e `noCone_score_inter`.
+- Leitura: no resíduo `gap_noConeFirstBest` com `R ≠ 0`, os `Z` com tentação em cone limitada
+  formam um filtro próprio, e `y` só pode ser informativo em `a` no núcleo desse filtro (nota,
+  seção 16.7).
+- Build com 8596 jobs; a dívida segue em `gap_noConeFirstBest` e `gap_noRouteWitness`.
+
+**Próximo passo:** decidir entre uma hipótese de informatividade com tentação limitada (proposta
+alternativa) e atacar `gap_noRouteWitness`.

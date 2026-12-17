@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1ConeFilter.lean` | estrutura de filtro dos conjuntos com tentação em cone limitada; provado |
 | `HolmstromProofs/H79R1ConeC.lean` | caso C da referência (primeiro ótimo) fora de `Z`; provado |
 | `HolmstromProofs/H79R1ConeFar.lean` | ações distantes excluídas para perturbações que só baixam o pagamento em `Z`; provado |
 | `HolmstromProofs/H79R1Cone.lean` | alternativa em cone (Farkas em dimensão finita) para perturbações de sinal restrito; parte abstrata provada |
@@ -305,9 +306,15 @@ O caso de primeiro ótimo é fechado em `HolmstromProofs/H79R1ConeC.lean` (sem `
 (o agente desce). Juntos dão `lcz_dominates_firstBest` sob `R ≠ 0`. O resíduo é
 `gap_noConeFirstBest` (nota, seção 16.5).
 
+Em `HolmstromProofs/H79R1ConeFilter.lean` (sem `sorry`): os `Z` com tentação em cone limitada
+são fechados para cima e para interseções finitas (`coneTemptationBounded_mono`,
+`coneTemptationBounded_inter`), e `Z = ∅` equivale à tentação integrada limitada
+(`coneTemptationBounded_empty_iff`). No resíduo eles formam um filtro próprio, e o escore em `a`
+só pode depender de `y` no núcleo desse filtro (`noCone_score_inter`; nota, seção 16.7).
+
 ### Verificação
 
-`lake build` passa (8595 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8596 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
 isso vem apenas de `gap_noConeFirstBest` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,

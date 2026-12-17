@@ -9,6 +9,7 @@ import HolmstromProofs.H79R1Temptation
 import HolmstromProofs.H79R1Cone
 import HolmstromProofs.H79R1ConeFar
 import HolmstromProofs.H79R1ConeC
+import HolmstromProofs.H79R1ConeFilter
 import HolmstromProofs.H79R1
 import HolmstromProofs.H79R1FarActions
 import HolmstromProofs.H79R1RouteF

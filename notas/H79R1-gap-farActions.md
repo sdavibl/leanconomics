@@ -796,3 +796,31 @@ lados, porque `far_below` trata `b < a`.
   ação com partilha de primeiro ótimo em `Zᶜ` não dá ganho de primeira ordem.
 - **(b)** `R ≠ 0`, e em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x`
   em `Zᶜ` (`noCone_score`).
+
+### 16.7. Os conjuntos de tentação limitada formam um filtro [provado em Lean, 00:45 de 17/12]
+
+Seja `𝓕` a família dos `Z` mensuráveis com `ConeTemptationBounded s a Z`
+(`H79R1ConeFilter.lean`, sem `sorry`):
+
+- **Fechada para cima** (`coneTemptationBounded_mono`). Se `Z ⊆ Z'`, o peso de `Z'` é menor, pois
+  `max(−H_w, 0) ≤ |H_w|` (`coneWeight_anti`).
+- **Fechada para interseções finitas** (`coneTemptationBounded_inter`). Vale
+  `w_{Z₁∩Z₂} ≤ w_{Z₁} + w_{Z₂}` (`coneWeight_inter_le`), e as cotas somam.
+- **`∅ ∈ 𝓕` se e só se `IntegratedTemptationBounded`** (`coneTemptationBounded_empty_iff`).
+
+No resíduo, `IntegratedTemptationBounded` falha, então `𝓕` é um **filtro próprio**.
+
+**Resíduo reescrito** (`noCone_score_inter`). Com `R ≠ 0`, `noCone_score` vale em `Z₁ ∩ Z₂`.
+Então o escore em `a` só depende de `x` em `Z₁ᶜ ∪ Z₂ᶜ`, com **uma única** `φ`, e o mesmo vale para
+uniões finitas. O sinal `y` só pode ser informativo em `a` dentro do "núcleo" do filtro: o
+conjunto dos estados que todo `Z ∈ 𝓕` contém. Pela seção 15, nesses estados a tentação
+integrada das ações altas explode.
+
+**Ressalva.** O filtro não é necessariamente fechado para interseções enumeráveis (as cotas `L`
+podem crescer), então o "núcleo" não é, em geral, um elemento de `𝓕`. Fechar o resíduo pede uma de
+duas coisas:
+
+- uma hipótese de que alguma região onde `y` é informativo tenha tentação limitada (proposta
+  alternativa, a sinalizar como tal);
+- ou um argumento global, não local, para os estados do núcleo, ou um contraexemplo a R1 nesses
+  termos.

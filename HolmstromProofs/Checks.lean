@@ -19,8 +19,9 @@ Expected:
   `lcz_sigma_le`, `lcz_delta_le`, `lcz_far_excluded`, `lcz_dominates_caseA`,
   `lcz_coneDirection`, `lcz_dominates`, `lcz_mrs_pos`, `coneCertificate_cases`,
   `noConeDirection_cases`, `aux_cone_offZ_direction`, `lcz_dominates_caseC`,
-  `lcz_offZ_direction`, `lcz_dominates_caseC_neg`, `lcz_dominates_firstBest` and
-  `noCone_score`:
+  `lcz_offZ_direction`, `lcz_dominates_caseC_neg`, `lcz_dominates_firstBest`, `noCone_score`,
+  `coneWeight_anti`, `coneWeight_inter_le`, `coneTemptationBounded_empty_iff`,
+  `coneTemptationBounded_mono`, `coneTemptationBounded_inter` and `noCone_score_inter`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
@@ -102,3 +103,9 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score
 #print axioms HolmstromProofs.H79R1.gap_noConeFirstBest
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_dominates_caseC_neg
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneWeight_anti
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneWeight_inter_le
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneTemptationBounded_empty_iff
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_mono
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_inter
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score_inter
