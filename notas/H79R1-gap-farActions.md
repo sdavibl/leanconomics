@@ -436,8 +436,9 @@ carregando todas as hipóteses de R1, então é implicado por R1.
 **Dívida restante**:
 
 - `gap_payTouchesCliff` (seção 13), agora também para payoff ilimitado com razão limitada;
-- `gap_unboundedNoLikelihoodBound`: payoff ilimitado **e** razões `f(·, b')/f(·, b)` ilimitadas
-  para ações arbitrariamente perto de `a`. É o regime dos "buracos" de semicontinuidade da etapa 2
+- `gap_noRouteWitness` (ver 14.1): nenhuma das três testemunhas. Payoff ilimitado, razões
+  `f(·, b')/f(·, b)` ilimitadas para ações arbitrariamente perto de `a`, e utilidade ilimitada ou
+  principal não integrável. É o regime dos "buracos" de semicontinuidade da etapa 2
   (massa que escapa para `x → ∞`). Um exemplo típico é uma família com cauda que se desloca com a
   ação. Ali `RouteE` pode falhar de fato, e a prova pediria escolher o tamanho da perturbação fora
   dos buracos.
@@ -446,3 +447,29 @@ carregando todas as hipóteses de R1, então é implicado por R1.
 comum (vale, por exemplo, em famílias exponenciais com suporte comum e parâmetro numa vizinhança
 compacta, quando a estatística suficiente é limitada, ou em misturas finitas com pesos positivos).
 Ela diz que uma pequena mudança de esforço não cria do nada eventos que eram quase impossíveis.
+
+### 14.1. Terceira testemunha: utilidade limitada [provado em Lean, 22:19]
+
+A prova de `RouteE` na referência (`routeE_of_bounded`, via `aux_r1_moving_integral`, que usa o
+lema de Scheffé) só usa o payoff limitado para limitar `|H(s(x), b)|` uniformemente em `b` perto
+de `a`. Se a utilidade já é limitada, o payoff pode ser ilimitado:
+
+- `UtilityBoundedNear s a`: `|H(s, b)| ≤ C` q.c. para `b ∈ [a − ρ, a + ρ]`;
+- `PrincipalIntegrableNear s a`: `G(x − s)·f(·, b)` integrável para `b` perto de `a`, que é
+  `RouteI` sem a hipótese degenerada;
+- `lcu_routeE_of_utility` copia a prova da referência com essa cota.
+
+`RouteEIWitness` reúne as três testemunhas (payoff limitado, razão limitada, utilidade limitada
+com principal integrável). A árvore de casos recebe `hpay : RouteEIWitness`, e a dívida residual
+passa a ser `gap_noRouteWitness` (nenhuma das três).
+
+**Exemplo.** No modelo do penhasco, `clH w b = −exp(−w) − (exp(b(1 − w)) − 2)/b`, para `w ≥ 0`
+e `b ∈ [a − ρ, a + ρ]` com `ρ = (a − 1)/2` vale `−1 − exp(a + ρ) ≤ H ≤ 2`
+(`clModel_utilityBoundedNear`). Logo, nesse modelo, com um principal de utilidade integrável
+(por exemplo neutro ao risco com resultado de média finita perto de `a`), o payoff ilimitado
+**não** cria obstáculo: tudo recai em `gap_payTouchesCliff`.
+
+**Leitura.** A cota que importa é sobre a utilidade do agente, e não sobre o resultado. CARA
+(`−exp(−w)` em `[c, ∞)`) é limitada; utilidades ilimitadas acima (CRRA com `γ < 1`, log) é que
+podem gerar os buracos de semicontinuidade, e só quando a razão de verossimilhança também é
+ilimitada.

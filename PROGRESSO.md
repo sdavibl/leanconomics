@@ -267,5 +267,16 @@ desprezível", ou `gap_unboundedPayoff`.
   `gap_unboundedNoLikelihoodBound`.
 - Nota, seção 14.
 
-**Próximo passo:** analisar `gap_unboundedNoLikelihoodBound` (truncamento ou escolha de `t` fora
-dos buracos de semicontinuidade).
+## 2026-12-16 22:19 — Terceira testemunha: utilidade limitada
+
+- `H79R1Unbounded.lean` [verificado, sem `sorryAx`]: `UtilityBoundedNear`,
+  `PrincipalIntegrableNear`, `lcu_routeE_of_utility` (prova da referência por Scheffé, com a cota
+  na utilidade e não no payoff), `RouteEIWitness` (três testemunhas) e `lcu_routeE_routeI`.
+- `clModel_utilityBoundedNear`: no modelo do penhasco a utilidade é limitada perto de `a > 1` para
+  todo contrato `s ≥ 0`, qualquer que seja o payoff.
+- `H79R1.lean`: `hpay : RouteEIWitness`; o resíduo `gap_unboundedNoLikelihoodBound` virou
+  `gap_noRouteWitness` (nenhuma das três testemunhas).
+- Dívida: `gap_payTouchesCliff` e `gap_noRouteWitness`. Nota, seção 14.1.
+
+**Próximo passo:** voltar a `gap_payTouchesCliff` (a dívida principal, que vale em todos os
+regimes de payoff com testemunha).

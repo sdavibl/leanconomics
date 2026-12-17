@@ -128,6 +128,120 @@ lemma lcu_routeE (hL : M.LocalLikelihoodRatioBound a) : auxR1RouteE M s a := by
 
 end AuxR1Setup
 
+/-- The agent's utility at the pay of `s` is bounded for actions near `a`. Holds, for example,
+for a utility bounded on `[c, ∞)` (CARA), whatever the payoff. -/
+def UtilityBoundedNear (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
+  ∃ ρ > 0, ∃ Cg : ℝ, ∀ b ∈ Icc (a - ρ) (a + ρ), ∀ᵐ p ∂M.ν, |M.H (s p.1) b| ≤ Cg
+
+/-- The principal's utility `G(x − s)·f(·, b)` is integrable for actions near `a`. -/
+def PrincipalIntegrableNear (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
+  ∃ r > 0, ∀ b ∈ M.A, |b - a| < r →
+    Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 b) M.ν
+
+/-- Hypotheses that give `RouteE` and `RouteI`: a bounded payoff (reference), a local
+likelihood-ratio bound, or a bounded utility near `a` with an integrable principal. -/
+def RouteEIWitness (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
+  (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a ∨
+    (M.UtilityBoundedNear s a ∧ M.PrincipalIntegrableNear s a)
+
+namespace AuxR1Setup
+
+variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
+include H
+
+omit H in
+/-- `RouteI` from an integrable principal near `a` (immediate). -/
+lemma lcu_routeI_of_principal (hP : M.PrincipalIntegrableNear s a) : auxR1RouteI M s a := by
+  intro _ _
+  obtain ⟨r, hr, hP⟩ := hP
+  exact ⟨r, hr, fun b hb _ hbr => hP b hb hbr⟩
+
+/-- `RouteE` from a bounded utility near `a`: the reference's proof (`routeE_of_bounded`, by
+Scheffé's lemma) uses the bound on the payoff only to bound `H(s, ·)`. -/
+lemma lcu_routeE_of_utility (hU : M.UtilityBoundedNear s a) : auxR1RouteE M s a := by
+  obtain ⟨ρ, hρ, Cg, hgbd'⟩ := hU
+  obtain ⟨ρ₀', hρ₀', hsub'⟩ := H.window
+  set ρ₀ : ℝ := min ρ₀' ρ with hρ₀def
+  have hρ₀ : 0 < ρ₀ := lt_min hρ₀' hρ
+  have hsub : Icc (a - ρ₀) (a + ρ₀) ⊆ M.A := fun b hb =>
+    hsub' ⟨by linarith [hb.1, min_le_left ρ₀' ρ], by linarith [hb.2, min_le_left ρ₀' ρ]⟩
+  have hgbd : ∀ b ∈ Icc (a - ρ₀) (a + ρ₀), ∀ᵐ p ∂M.ν, |M.H (s p.1) b| ≤ Cg := fun b hb =>
+    hgbd' b ⟨by linarith [hb.1, min_le_right ρ₀' ρ], by linarith [hb.2, min_le_right ρ₀' ρ]⟩
+  refine ⟨ρ₀ / 2, by positivity, fun b₀ hb₀ _ hab => ?_⟩
+  refine ContinuousWithinAt.upperSemicontinuousWithinAt ?_
+  have hb₀K : b₀ ∈ Icc (a - ρ₀) (a + ρ₀) :=
+    ⟨by linarith [(abs_lt.1 hab).1], by linarith [(abs_lt.1 hab).2]⟩
+  have hevK : ∀ᶠ b in 𝓝[M.A] b₀, b ∈ Icc (a - ρ₀) (a + ρ₀) ∧ b ∈ M.A := by
+    refine (Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_).and self_mem_nhdsWithin
+    exact Icc_mem_nhds (by linarith [(abs_lt.1 hab).1]) (by linarith [(abs_lt.1 hab).2])
+  set g : ℝ → ℝ × Y → ℝ := fun b p => M.H (s p.1) b with hg
+  set F : ℝ → ℝ × Y → ℝ := fun b p => M.f p.1 p.2 b with hF
+  have hgm : ∀ b ∈ M.A, AEStronglyMeasurable (g b) M.ν := fun b hb =>
+    (H.aemeas_H hb H.hsm).aestronglyMeasurable
+  have hint : ∀ b ∈ Icc (a - ρ₀) (a + ρ₀), ∀ b' ∈ M.A,
+      Integrable (fun p => g b p * F b' p) M.ν := by
+    intro b hb b' hb'
+    exact (H.hdens b' hb').1.bdd_mul (hgm b (hsub hb)) (c := Cg)
+      ((hgbd b hb).mono fun p hp => by rwa [Real.norm_eq_abs])
+  have key := aux_r1_moving_integral (μ := M.ν) (A := M.A) (b₀ := b₀) (C := Cg) (g := g)
+    (F := F)
+    (hevK.mono fun b hb => (H.hdens b hb.2).1) (H.hdens b₀ hb₀).1
+    (hevK.mono fun b hb => (H.support hb.2).mono fun p hp => hp.le)
+    (hevK.mono fun b hb => by simp only [hF]; rw [(H.hdens b hb.2).2, (H.hdens b₀ hb₀).2])
+    (Eventually.of_forall fun p => ((H.hderiv b₀ hb₀).2 p.1 p.2).1.continuousWithinAt)
+    (hevK.mono fun b hb => hint b hb.1 b hb.2) (hevK.mono fun b hb => hint b hb.1 b₀ hb₀)
+    (hint b₀ hb₀K b₀ hb₀) (hevK.mono fun b hb => hgbd b hb.1) (hgbd b₀ hb₀K)
+    (hevK.mono fun b hb => ((hgm b hb.2).sub (hgm b₀ hb₀)).mul
+      (H.hdens b₀ hb₀).1.aestronglyMeasurable)
+    (Eventually.of_forall fun p => (H.hH2 _ b₀ hb₀).1.continuousWithinAt)
+  exact key
+
+/-- `RouteE` and `RouteI` from any of the three witnesses. -/
+lemma lcu_routeE_routeI (hW : M.RouteEIWitness s a) :
+    auxR1RouteE M s a ∧ auxR1RouteI M s a := by
+  rcases hW with ⟨X, hX⟩ | hL | ⟨hU, hP⟩
+  · exact ⟨H.routeE_of_bounded hX, H.routeI_of_bounded hX⟩
+  · exact ⟨H.lcu_routeE hL, H.lcu_routeI hL⟩
+  · exact ⟨H.lcu_routeE_of_utility hU, lcu_routeI_of_principal hP⟩
+
+end AuxR1Setup
+
 end GeneralSignalModel
 
 end Papers.Holmstrom1979
+
+namespace HolmstromProofs.H79R1CliffModel
+
+open Papers.Holmstrom1979
+
+variable {Y : Type*} [MeasurableSpace Y] {M : GeneralSignalModel Y}
+
+/-- The cliff model has a bounded utility near any interior action `a > 1`, at any contract
+paying at least `0`, **whatever the payoff**: for `b ∈ [a − ρ, a + ρ]` and `w ≥ 0`,
+`−1 − exp(a + ρ) ≤ H(w, b) ≤ 2`. -/
+lemma clModel_utilityBoundedNear (hH : M.H = clH) {s : ℝ → ℝ} {a : ℝ}
+    (ha : 1 < a) (hs : ∀ᵐ p ∂M.ν, 0 ≤ s p.1) : M.UtilityBoundedNear s a := by
+  set ρ : ℝ := (a - 1) / 2 with hρ
+  have hρ0 : 0 < ρ := by rw [hρ]; linarith
+  refine ⟨ρ, hρ0, 3 + Real.exp (a + ρ), fun b hb => ?_⟩
+  have hb1 : 1 < b := by linarith [hb.1]
+  have hbpos : 0 < b := by linarith
+  filter_upwards [hs] with p hp
+  rw [hH]
+  unfold clH
+  set w := s p.1
+  have e1 : Real.exp (-w) ≤ 1 := Real.exp_le_one_iff.2 (by linarith)
+  have e2 := Real.exp_pos (-w)
+  have e3 : Real.exp (b * (1 - w)) ≤ Real.exp (a + ρ) :=
+    Real.exp_le_exp.2 (by nlinarith [hb.2])
+  have e4 := Real.exp_pos (b * (1 - w))
+  have hup : -2 ≤ (Real.exp (b * (1 - w)) - 2) / b := by
+    rw [le_div_iff₀ hbpos]; nlinarith
+  have hlo : (Real.exp (b * (1 - w)) - 2) / b ≤ Real.exp (a + ρ) := by
+    rw [div_le_iff₀ hbpos]
+    have := Real.exp_pos (a + ρ)
+    nlinarith
+  rw [abs_le]
+  constructor <;> linarith
+
+end HolmstromProofs.H79R1CliffModel
