@@ -1071,3 +1071,58 @@ salário e razão de tentação `|H_w(s, b)|·f_b/f_a` com majorante mensurável
 - razão de tentação sem majorante;
 - `H_w < 0` em alguma ação alta;
 - payoff não UI (pelo ramo `gap_noRouteWitness`).
+
+### 16.14. Exemplo: família normal com o penhasco [provado em Lean, 02:25 de 17/12]
+
+Arquivo `HolmstromProofs/H79R1NormalModel.lean`, sem `sorry`.
+
+**Modelo.** Os campos são:
+
+- `f(x, y, b) = φ(x − b)`: normal com média `b` e variância 1 (`gaussianPDFReal b 1` do Mathlib);
+- `f_a = (x − b)·φ(x − b)`;
+- `H = clH`, a utilidade do penhasco da seção 12;
+- `A = (1, ∞)` e `G = id`.
+
+Os lemas valem para **todo** modelo com esses campos e com `ν.map Prod.fst = volume`; o sinal `y`
+e o resto de `ν` ficam livres. `nmModel` é um tal modelo, com `Y = Unit` e
+`ν = volume ⊗ δ_()`.
+
+**O que está provado.**
+
+- `nm_payoffUI`: `PayoffUINear a` em toda ação `a`, com `r = 1`. Prova:
+  - para `|b − a| < 1`, vale `max(|x| − N, 0) ≤ (x − b)²/N'`, com `N = N' + |a| + 1`;
+  - a translação dá `∫ (x − b)² φ(x − b) = V`, a variância da normal padrão;
+  - basta tomar `N' = V/ε + 1`.
+- `nm_mono`: `H_w = exp(−w) + exp(b(1 − w)) ≥ 0`.
+- `nm_majorized`: `TemptationRatioMajorized s a` para **todo** `s` mensurável e todo `a`. O
+  majorante é
+
+  `K = exp(−s + (x − a)²/2) + exp((1 − s + x)²/2 − x²/2 + (x − a)²/2)`.
+
+  Ele sai de `b·m − b²/2 ≤ m²/2`, com `m = 1 − s + x`. É mensurável sem nenhuma hipótese de
+  continuidade em `b`, porque não depende de `b`.
+- `nm_R_pos`: `R = ∫ (x − k)(x − a)φ(x − a) > 0` para todo contrato constante `s ≡ k`. Prova:
+  - `R = Var + (a − k)·E[x − a]`;
+  - a média vem de `integral_id_gaussianReal`;
+  - a positividade de `Var` vem do suporte `Ioi 0`.
+- `nm_density`, `nmModel_principalConcave` e `nmModel_principalMarginalUtilityPos` (`G = id`).
+  Os lemas da seção 12 dão `AgentRiskAverse`, `MarginalDisutilityPos` e `A` preconexo.
+- `nmModel_majorantBranch`: em `nmModel`, para todo `a` e todo `k`, valem juntas as quatro
+  hipóteses extras de `valuable_of_informative_of_payoffUI_of_majorant`:
+  `PayoffUINear a`, `R ≠ 0`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized`.
+
+**O que não está provado.** As hipóteses da referência ficam de fora:
+
+- `IsSecondBest`, `StrictlyInsideBand`, `AgentMarginalUtilityPosAt` etc.;
+- a escolha bem separada e o crescimento quadrático;
+- `DiffUnderIntegralAt`, `ZeroFreeAlongActions`, `IsInformative`, a classe da nota 21 e
+  `FaNonpos`.
+
+Um contrato constante nem está estritamente dentro da faixa `(c, d + x)` para todo `x`. Também
+não foi mostrado `R ≠ 0` para um `s` geral, porque isso depende de `G` e de `s`. O exemplo mostra
+que as quatro hipóteses extras são **compatíveis entre si** num modelo concreto, sem estar
+vazias. Não mostra que o corolário se aplica a um contrato de segundo ótimo desse modelo.
+
+**Leitura.** O majorante existe porque `log(f_b/f_a)` é quadrático e côncavo em `b` (família
+exponencial normal) e domina o crescimento linear em `b` do expoente de `H_w`. Em famílias de
+cauda mais pesada em `b`, como a de locação de Cauchy, essa conta muda.

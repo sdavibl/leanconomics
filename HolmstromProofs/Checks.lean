@@ -29,7 +29,9 @@ Expected:
   `coneTemptationBounded_univ_of_mono`, `coneTemptationBounded_of_majorant`,
   `coneFilterCovers_of_majorant`, `false_of_majorant` and
   `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI, `R ≠ 0`
-  and the majorant condition):
+  and the majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
+  `nm_payoffUI`, `nm_R_pos`, `nmModel_principalConcave`,
+  `nmModel_principalMarginalUtilityPos` and `nmModel_majorantBranch`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
@@ -139,3 +141,11 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_of_majorant
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneFilterCovers_of_majorant
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_majorant
+#print axioms HolmstromProofs.H79R1NormalModel.nm_density
+#print axioms HolmstromProofs.H79R1NormalModel.nm_mono
+#print axioms HolmstromProofs.H79R1NormalModel.nm_majorized
+#print axioms HolmstromProofs.H79R1NormalModel.nm_payoffUI
+#print axioms HolmstromProofs.H79R1NormalModel.nm_R_pos
+#print axioms HolmstromProofs.H79R1NormalModel.nmModel_principalConcave
+#print axioms HolmstromProofs.H79R1NormalModel.nmModel_principalMarginalUtilityPos
+#print axioms HolmstromProofs.H79R1NormalModel.nmModel_majorantBranch

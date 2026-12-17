@@ -26,6 +26,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
 | `HolmstromProofs/H79R1ConeCover.lean` | colagem: uma sequência de conjuntos com tentação em cone limitada e interseção nula dá `Eq16At a`, que contradiz `no16`; fecha o ramo do escore de `gap_noConeFirstBest` sob cobertura (nota, seção 16.10). A cobertura vale se `H(·, b)` é não decrescente nas ações altas e a razão de tentação `|H_w(s, b)|·f_b / f_a` tem um majorante mensurável (`coneFilterCovers_of_majorant`, `false_of_majorant`; nota, seção 16.12); provado |
+| `HolmstromProofs/H79R1NormalModel.lean` | exemplo: família normal de locação (`f_b = φ(x − b)`) com a utilidade do penhasco (`clH`), `A = (1, ∞)`, `G = id`. Em todo modelo com esses campos valem `PayoffUINear a`, `H_w ≥ 0`, `TemptationRatioMajorized s a` (todo `s` mensurável), `R > 0` (todo contrato constante) e `Density`; `nmModel` (com `Y = Unit`) junta as quatro hipóteses extras de `valuable_of_informative_of_payoffUI_of_majorant` (`nmModel_majorantBranch`). Não mostra as hipóteses da referência (segundo ótimo etc.); nota, seção 16.14 | provado |
 | `HolmstromProofs/H79R1ConeFilter.lean` | estrutura de filtro dos conjuntos com tentação em cone limitada; provado |
 | `HolmstromProofs/H79R1ConeC.lean` | caso C da referência (primeiro ótimo) fora de `Z`; provado |
 | `HolmstromProofs/H79R1ConeFar.lean` | ações distantes excluídas para perturbações que só baixam o pagamento em `Z`; provado |
@@ -324,7 +325,7 @@ só pode depender de `y` no núcleo desse filtro (`noCone_score_inter`; nota, se
 
 ### Verificação
 
-`lake build` passa (8597 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8598 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
 isso vem apenas das três folhas `gap_coneRZero`, `gap_noConeCover` e `gap_noRouteWitness`. Todas as

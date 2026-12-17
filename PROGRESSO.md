@@ -482,3 +482,18 @@ alternativa) e atacar `gap_noRouteWitness`.
   `R ≠ 0` e condição do majorante, sem `hunique`. **Sem `sorryAx`** [verificado com
   `#print axioms`].
 - README, `Checks.lean` e nota (seção 16.13) atualizados.
+
+## 2026-12-17 02:25 — Exemplo normal com o penhasco
+
+- Novo `HolmstromProofs/H79R1NormalModel.lean` [verificado, sem `sorryAx`]. Com a família normal
+  de locação, `H = clH`, `A = (1, ∞)` e `G = id`, valem:
+  - `PayoffUINear`;
+  - `H_w ≥ 0`;
+  - `TemptationRatioMajorized` (todo `s` mensurável);
+  - `R > 0` (contratos constantes);
+  - `Density`.
+- `nmModel_majorantBranch` junta, num modelo concreto, as quatro hipóteses extras do corolário
+  `valuable_of_informative_of_payoffUI_of_majorant`.
+- As hipóteses da referência (segundo ótimo etc.) não são mostradas nesse modelo.
+  `gap_coneRZero` segue congelado. README (8598 jobs), `Checks.lean` e nota (seção 16.14)
+  atualizados.
