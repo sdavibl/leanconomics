@@ -1,0 +1,66 @@
+# Registro de progresso — Carroll (2015), contratos lineares robustos
+
+Cada entrada tem data (fuso local); o horário aparece quando foi registrado. Status dos achados:
+**[lido no artigo]**, **[hipótese]**, **[verificado com `lake build`]**.
+
+---
+
+## 2026-12-17 — Início e leitura do artigo
+
+- Branch `carroll-2015` criada a partir de `main`. `lean-toolchain`, `lake-manifest.json` e
+  `.gitignore` copiados de `holmstrom-r1`; `lakefile.toml` com a biblioteca `CarrollProofs`.
+  O Mathlib já compilado em `.lake/` foi reaproveitado. [verificado com `lake build`]
+- O PDF usado é a versão de trabalho de 21 de dezembro de 2012. O resultado formalizado é o
+  Teorema 2.3 dessa versão, que corresponde ao teorema principal da versão publicada na AER;
+  a numeração da AER não foi conferida. [lido no artigo]
+- Setup (Seção 2.2): `Y` compacto com `min Y = 0`; ação `(F, c) ∈ Δ(Y) × ℝ₊`; tecnologia é
+  um compacto; o principal conhece `A₀` e considera qualquer compacto `A ⊇ A₀`; contrato
+  `w : Y → ℝ₊` contínuo; o agente desempata a favor do principal; `V_P(w) = inf_A V_P(w|A)`.
+  Não trivialidade: existe `(F, c) ∈ A₀` com `E_F[y] - c > 0`. [lido no artigo]
+- Teorema 2.3: (1) existe contrato linear ótimo; (2) com suporte completo, todo contrato
+  ótimo é linear. O Apêndice A traz uma prova da etapa principal sem separação de
+  hiperplanos (mistura da ação escolhida em `A₀` com `δ₀`). [lido no artigo]
+
+## 2026-12-17 — Modelo e escolha do agente
+
+- `Model.lean`: `Y : Finset ℝ` com `0 ∈ Y` e saídas não negativas; ação
+  `(Y → ℝ) × ℝ`; `F ∈ stdSimplex ℝ Y`; contrato `w : Y → ℝ` com `w ≥ 0` (em vez de `ℝ≥0`,
+  para evitar coerções). `VPA w A = sSup` dos payoffs do principal sobre as ações ótimas do
+  agente; `VP w = ⨅` sobre as tecnologias compactas que contêm `A₀`.
+  [verificado com `lake build`]
+- `Choice.lean`: ação ótima existe em tecnologia compacta (`IsCompact.exists_isMaxOn`);
+  `V_P` fica entre `-bound w` e `max Y`; `VP_le_of_strict` (natureza acrescenta uma ação
+  estritamente preferida); `exists_best_A₀` (ação escolhida em `A₀`, desempate favorável).
+  [verificado com `lake build`]
+
+## 2026-12-17 — Apêndice A
+
+- `Compare.lean :: Setup.exists_linear_ge`: para todo contrato `w` existe `α ∈ [0,1]` com
+  `V_P(w) ≤ V_P(α y)`. Se `V_P(w) ≤ 0`, basta `α = 1`. Senão
+  `α = E_{F₀}[w] / E_{F₀}[y]`, e para cada tecnologia há três casos: `E_F[y] ≥ E_{F₀}[y]`,
+  empate do agente com `(F₀, c₀)`, ou a natureza acrescenta `(t F₀ + (1-t) δ₀, c)`.
+  [verificado com `lake build`]
+
+## 2026-12-17 03:26 — Teorema 2.3, primeira parte
+
+- `Linear.lean`: cota inferior (2.1) `le_VP_lin`; contrato zero `le_VP_lin_zero`;
+  cota superior `VP_lin_le_M`, com `M = max_{A₀} φ` e `φ(F,c) = (√E_F[y] - √c)²` se
+  `c ≤ E_F[y]` (fórmula 2.11), senão `0`. A cota superior usa a desigualdade das médias e,
+  para a natureza, uma mistura de `δ₀` com `δ_{max Y}` de média logo acima de `u₀ / α`; o
+  `ε` do artigo vira `le_of_forall_pos_le_add`. [verificado com `lake build`]
+- `Theorem.lean :: Setup.exists_optimal_linear`: existe `α ∈ [0,1]` com `V_P(α y) = M` e
+  `V_P(w) ≤ V_P(α y)` para todo contrato. A participação é `√c* / √E*` para a ação que
+  maximiza `φ` (ou `0` se ela não tem custo, ou `1` se `M = 0`). Não usa a não trivialidade.
+  [verificado com `lake build`]
+- `Setup.optimal_guarantee_pos`: com não trivialidade, a garantia ótima é positiva.
+  [verificado com `lake build`]
+- `Example.lean`: `Y = {0, 1}`, `A₀ = {(δ₁, 1/4)}`; `V_P((1/2) y) = 1/4` e esse contrato é
+  ótimo. [verificado com `lake build`]
+- `Checks.lean`: todos os resultados dependem só de `propext`, `Classical.choice` e
+  `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]
+
+## Em aberto
+
+- Teorema 2.3, segunda parte: com suporte completo em `A₀`, todo contrato ótimo é linear.
+  Pede a separação do texto principal (`geometric_hahn_banach_open` no Mathlib) ou trabalho
+  extra sobre a prova do Apêndice A. [hipótese]
