@@ -248,15 +248,170 @@ lemma lcu_routeE_of_tail (hL : M.UtilityLowerBoundedNear s a) (hT : M.UtilityUpp
   have ht := hM₀ b hbK.2 ⟨by linarith [hbK.1.1], by linarith [hbK.1.2]⟩
   linarith
 
+/-- `RouteE` from a uniformly integrable **upper** tail alone. Write
+`H = max(min(H, M₀), −K) + (H − M₀)⁺ − (−K − H)⁺`. The truncation is bounded (Scheffé), the upper
+tail is small uniformly in `b`, and the lower tail enters with a minus sign at `b` and needs to
+be small only at `b₀` itself, which dominated convergence gives from integrability at `b₀`. -/
+lemma lcu_routeE_of_upperTail (hT : M.UtilityUpperTailUI s a) : auxR1RouteE M s a := by
+  obtain ⟨ρT, hρT, hT⟩ := hT
+  obtain ⟨ρw, hρw, hsub'⟩ := H.window
+  set ρ₀ : ℝ := min ρw ρT with hρ₀def
+  have hρ₀ : 0 < ρ₀ := lt_min hρw hρT
+  have h1 : ρ₀ ≤ ρw := min_le_left _ _
+  have h3 : ρ₀ ≤ ρT := min_le_right _ _
+  refine ⟨ρ₀ / 2, by positivity, fun b₀ hb₀ _ hab => ?_⟩
+  have hevK : ∀ᶠ b in 𝓝[M.A] b₀, b ∈ Icc (a - ρ₀) (a + ρ₀) ∧ b ∈ M.A := by
+    refine (Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_).and self_mem_nhdsWithin
+    exact Icc_mem_nhds (by linarith [(abs_lt.1 hab).1]) (by linarith [(abs_lt.1 hab).2])
+  intro y hy
+  set δ : ℝ := y - M.agentEU (payoffOnly s) b₀ with hδ
+  have hδpos : 0 < δ := by rw [hδ]; linarith
+  obtain ⟨M₀, hM₀⟩ := hT (δ / 3) (by positivity)
+  have hgi0 : Integrable (fun p => M.H (s p.1) b₀ * M.f p.1 p.2 b₀) M.ν := H.hsb.1.1.2 b₀ hb₀
+  have hneg : Tendsto (fun n : ℕ => ∫ p, max (-(n : ℝ) - M.H (s p.1) b₀) 0 * M.f p.1 p.2 b₀ ∂M.ν)
+      atTop (𝓝 0) := by
+    have := tendsto_integral_of_dominated_convergence (μ := M.ν)
+      (F := fun (n : ℕ) p => max (-(n : ℝ) - M.H (s p.1) b₀) 0 * M.f p.1 p.2 b₀)
+      (f := fun _ => (0 : ℝ)) (fun p => |M.H (s p.1) b₀ * M.f p.1 p.2 b₀|)
+      (fun n => ((((H.aemeas_H hb₀ H.hsm).const_sub _).max aemeasurable_const).mul
+        (H.hdens b₀ hb₀).1.aemeasurable).aestronglyMeasurable)
+      hgi0.abs
+      (fun n => by
+        filter_upwards [H.support hb₀] with p hp
+        rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos hp, abs_of_nonneg (le_max_right _ _)]
+        refine mul_le_mul_of_nonneg_right (max_le ?_ (abs_nonneg _)) hp.le
+        have := neg_abs_le (M.H (s p.1) b₀)
+        have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+        linarith)
+      (Eventually.of_forall fun p => by
+        refine tendsto_const_nhds.congr' ?_
+        filter_upwards [tendsto_natCast_atTop_atTop.eventually_ge_atTop (-M.H (s p.1) b₀)]
+          with n hn
+        rw [max_eq_right (by linarith), zero_mul])
+    simpa using this
+  obtain ⟨n, hn1, hn2⟩ := ((hneg.eventually (eventually_le_nhds
+    (show (0 : ℝ) < δ / 3 by positivity))).and
+    (tendsto_natCast_atTop_atTop.eventually_ge_atTop (max (-M₀) 0))).exists
+  set K : ℝ := (n : ℝ) with hK
+  have hK0 : 0 ≤ K := le_trans (le_max_right _ _) hn2
+  have hKM : -M₀ ≤ K := le_trans (le_max_left _ _) hn2
+  have hid : ∀ h : ℝ, h = max (min h M₀) (-K) + max (h - M₀) 0 - max (-K - h) 0 := by
+    intro h
+    rcases le_total h (-K) with c1 | c1
+    · have e1 : min h M₀ = h := min_eq_left (by linarith)
+      have e2 : max h (-K) = -K := max_eq_right c1
+      have e3 : max (h - M₀) 0 = 0 := max_eq_right (by linarith)
+      have e4 : max (-K - h) 0 = -K - h := max_eq_left (by linarith)
+      rw [e1, e2, e3, e4]; ring
+    · rcases le_total h M₀ with c2 | c2
+      · have e1 : min h M₀ = h := min_eq_left c2
+        have e2 : max h (-K) = h := max_eq_left c1
+        have e3 : max (h - M₀) 0 = 0 := max_eq_right (by linarith)
+        have e4 : max (-K - h) 0 = 0 := max_eq_right (by linarith)
+        rw [e1, e2, e3, e4]; ring
+      · have e1 : min h M₀ = M₀ := min_eq_right c2
+        have e2 : max M₀ (-K) = M₀ := max_eq_left (by linarith)
+        have e3 : max (h - M₀) 0 = h - M₀ := max_eq_left (by linarith)
+        have e4 : max (-K - h) 0 = 0 := max_eq_right (by linarith)
+        rw [e1, e2, e3, e4]; ring
+  set T : ℝ → ℝ × Y → ℝ := fun b p => max (min (M.H (s p.1) b) M₀) (-K) with hTdef
+  set F : ℝ → ℝ × Y → ℝ := fun b p => M.f p.1 p.2 b with hF
+  set Cb : ℝ := |M₀| + K with hCb
+  have hTb : ∀ b p, |T b p| ≤ Cb := by
+    intro b p
+    simp only [hTdef]
+    rw [abs_le]
+    constructor
+    · linarith [le_max_right (min (M.H (s p.1) b) M₀) (-K), abs_nonneg M₀]
+    · exact max_le (by linarith [min_le_right (M.H (s p.1) b) M₀, le_abs_self M₀])
+        (by linarith [abs_nonneg M₀])
+  have hTm : ∀ b ∈ M.A, AEStronglyMeasurable (T b) M.ν := fun b hb =>
+    (((H.aemeas_H hb H.hsm).min aemeasurable_const).max aemeasurable_const).aestronglyMeasurable
+  have hTint : ∀ b ∈ M.A, ∀ b' ∈ M.A, Integrable (fun p => T b p * F b' p) M.ν := by
+    intro b hb b' hb'
+    exact (H.hdens b' hb').1.bdd_mul (hTm b hb) (c := Cb)
+      (Eventually.of_forall fun p => by rw [Real.norm_eq_abs]; exact hTb b p)
+  have key := aux_r1_moving_integral (μ := M.ν) (A := M.A) (b₀ := b₀) (C := Cb) (g := T)
+    (F := F)
+    (hevK.mono fun b hb => (H.hdens b hb.2).1) (H.hdens b₀ hb₀).1
+    (hevK.mono fun b hb => (H.support hb.2).mono fun p hp => hp.le)
+    (hevK.mono fun b hb => by simp only [hF]; rw [(H.hdens b hb.2).2, (H.hdens b₀ hb₀).2])
+    (Eventually.of_forall fun p => ((H.hderiv b₀ hb₀).2 p.1 p.2).1.continuousWithinAt)
+    (hevK.mono fun b hb => hTint b hb.2 b hb.2) (hevK.mono fun b hb => hTint b hb.2 b₀ hb₀)
+    (hTint b₀ hb₀ b₀ hb₀) (Eventually.of_forall fun b => Eventually.of_forall fun p => hTb b p)
+    (Eventually.of_forall fun p => hTb b₀ p)
+    (hevK.mono fun b hb => ((hTm b hb.2).sub (hTm b₀ hb₀)).mul
+      (H.hdens b₀ hb₀).1.aestronglyMeasurable)
+    (Eventually.of_forall fun p =>
+      (((H.hH2 (s p.1) b₀ hb₀).1.continuousWithinAt).min continuousWithinAt_const).max
+        continuousWithinAt_const)
+  have hevI : ∀ᶠ b in 𝓝[M.A] b₀,
+      ∫ p, T b p * F b p ∂M.ν < ∫ p, T b₀ p * F b₀ p ∂M.ν + δ / 3 :=
+    key.eventually (eventually_lt_nhds (by linarith))
+  have hPi : ∀ b ∈ M.A,
+      Integrable (fun p => max (M.H (s p.1) b - M₀) 0 * M.f p.1 p.2 b) M.ν := by
+    intro b hb
+    have hgi : Integrable (fun p => M.H (s p.1) b * M.f p.1 p.2 b) M.ν := H.hsb.1.1.2 b hb
+    refine Integrable.mono' (hgi.abs.add ((H.hdens b hb).1.const_mul |M₀|))
+      ((((H.aemeas_H hb H.hsm).sub_const M₀).max aemeasurable_const).mul
+        (H.hdens b hb).1.aemeasurable).aestronglyMeasurable ?_
+    filter_upwards [H.support hb] with p hp
+    simp only [Pi.add_apply]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_max_right _ _) hp.le), abs_mul,
+      abs_of_pos hp]
+    have hm : max (M.H (s p.1) b - M₀) 0 ≤ |M.H (s p.1) b| + |M₀| :=
+      max_le (by linarith [le_abs_self (M.H (s p.1) b), neg_abs_le M₀]) (by positivity)
+    have := mul_le_mul_of_nonneg_right hm hp.le
+    linarith
+  have hNi : ∀ b ∈ M.A,
+      Integrable (fun p => max (-K - M.H (s p.1) b) 0 * M.f p.1 p.2 b) M.ν := by
+    intro b hb
+    have hgi : Integrable (fun p => M.H (s p.1) b * M.f p.1 p.2 b) M.ν := H.hsb.1.1.2 b hb
+    refine Integrable.mono' (hgi.abs.add ((H.hdens b hb).1.const_mul K))
+      ((((H.aemeas_H hb H.hsm).const_sub (-K)).max aemeasurable_const).mul
+        (H.hdens b hb).1.aemeasurable).aestronglyMeasurable ?_
+    filter_upwards [H.support hb] with p hp
+    simp only [Pi.add_apply]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (le_max_right _ _) hp.le), abs_mul,
+      abs_of_pos hp]
+    have hm : max (-K - M.H (s p.1) b) 0 ≤ |M.H (s p.1) b| + K :=
+      max_le (by linarith [neg_abs_le (M.H (s p.1) b)]) (by positivity)
+    have := mul_le_mul_of_nonneg_right hm hp.le
+    linarith
+  have hdec : ∀ b ∈ M.A, M.agentEU (payoffOnly s) b +
+      ∫ p, max (-K - M.H (s p.1) b) 0 * M.f p.1 p.2 b ∂M.ν =
+      ∫ p, T b p * F b p ∂M.ν + ∫ p, max (M.H (s p.1) b - M₀) 0 * M.f p.1 p.2 b ∂M.ν := by
+    intro b hb
+    have hgi : Integrable (fun p => M.H (s p.1) b * M.f p.1 p.2 b) M.ν := H.hsb.1.1.2 b hb
+    show ∫ p, M.H (s p.1) b * M.f p.1 p.2 b ∂M.ν + _ = _
+    rw [← integral_add hgi (hNi b hb), ← integral_add (hTint b hb b hb) (hPi b hb)]
+    refine integral_congr_ae (Eventually.of_forall fun p => ?_)
+    simp only [hTdef, hF]
+    have := hid (M.H (s p.1) b)
+    linear_combination this * M.f p.1 p.2 b
+  have hnn : ∀ b ∈ M.A, ∀ g : ℝ × Y → ℝ, (∀ p, 0 ≤ g p) →
+      0 ≤ ∫ p, g p * M.f p.1 p.2 b ∂M.ν := by
+    intro b hb g hg
+    refine integral_nonneg_of_ae ?_
+    filter_upwards [H.support hb] with p hp
+    exact mul_nonneg (hg p) hp.le
+  have hd0 := hdec b₀ hb₀
+  have hP0 := hnn b₀ hb₀ (fun p => max (M.H (s p.1) b₀ - M₀) 0) (fun p => le_max_right _ _)
+  filter_upwards [hevI, hevK] with b hbI hbK
+  have hdb := hdec b hbK.2
+  have hNb := hnn b hbK.2 (fun p => max (-K - M.H (s p.1) b) 0) (fun p => le_max_right _ _)
+  have ht := hM₀ b hbK.2 ⟨by linarith [hbK.1.1], by linarith [hbK.1.2]⟩
+  linarith
+
 end AuxR1Setup
 
 /-- Hypotheses that give `RouteE` and `RouteI`: a bounded payoff (reference), a local
-likelihood-ratio bound, a bounded utility near `a` with an integrable principal, or a utility
-bounded below with a uniformly integrable upper tail and an integrable principal. -/
+likelihood-ratio bound, a bounded utility near `a` with an integrable principal, or a uniformly
+integrable upper tail of the agent's utility with an integrable principal. -/
 def RouteEIWitness (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
   (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a ∨
     (M.UtilityBoundedNear s a ∧ M.PrincipalIntegrableNear s a) ∨
-    (M.UtilityLowerBoundedNear s a ∧ M.UtilityUpperTailUI s a ∧ M.PrincipalIntegrableNear s a)
+    (M.UtilityUpperTailUI s a ∧ M.PrincipalIntegrableNear s a)
 
 namespace AuxR1Setup
 
@@ -313,11 +468,11 @@ lemma lcu_routeE_of_utility (hU : M.UtilityBoundedNear s a) : auxR1RouteE M s a 
 /-- `RouteE` and `RouteI` from any of the four witnesses. -/
 lemma lcu_routeE_routeI (hW : M.RouteEIWitness s a) :
     auxR1RouteE M s a ∧ auxR1RouteI M s a := by
-  rcases hW with ⟨X, hX⟩ | hL | ⟨hU, hP⟩ | ⟨hLb, hTl, hP⟩
+  rcases hW with ⟨X, hX⟩ | hL | ⟨hU, hP⟩ | ⟨hTl, hP⟩
   · exact ⟨H.routeE_of_bounded hX, H.routeI_of_bounded hX⟩
   · exact ⟨H.lcu_routeE hL, H.lcu_routeI hL⟩
   · exact ⟨H.lcu_routeE_of_utility hU, lcu_routeI_of_principal hP⟩
-  · exact ⟨H.lcu_routeE_of_tail hLb hTl, lcu_routeI_of_principal hP⟩
+  · exact ⟨H.lcu_routeE_of_upperTail hTl, lcu_routeI_of_principal hP⟩
 
 end AuxR1Setup
 

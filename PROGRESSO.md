@@ -405,3 +405,12 @@ alternativa) e atacar `gap_noRouteWitness`.
 - `RouteEIWitness` ganhou o quarto disjunto (com `PrincipalIntegrableNear`), e a árvore de casos
   não mudou. O resíduo `gap_noRouteWitness` agora exige uma cauda superior não UI (ou um
   principal não integrável, ou uma utilidade sem cota inferior). Nota, seção 14.2.
+
+## 2026-12-17 01:08 — `RouteE` só com a cauda superior
+
+- `lcu_routeE_of_upperTail` [verificado, sem `sorryAx`]: a cota inferior de `lcu_routeE_of_tail`
+  é dispensável. Com truncagem dupla `max(min(H, M₀), −K)`, a cauda inferior entra com sinal
+  negativo e só precisa ser pequena em `b₀` (convergência dominada).
+- O quarto disjunto de `RouteEIWitness` agora é `UtilityUpperTailUI ∧ PrincipalIntegrableNear`.
+  `gap_noRouteWitness` fica restrito a uma cauda superior não UI ou a um principal não
+  integrável (nota, seção 14.2).

@@ -253,7 +253,8 @@ usam de outro modo. Uma razão de verossimilhança localmente limitada também d
 | `lcu_routeE` | `RouteE` por convergência dominada: `H(s, ·)` fica entre os extremos da janela e a razão limita a densidade | provada, sem `sorry` |
 | `UtilityBoundedNear`, `PrincipalIntegrableNear` | `|H(s, b)| ≤ C` q.c. para `b` perto de `a`; `G(x − s)·f(·, b)` integrável perto de `a` | definições |
 | `lcu_routeE_of_utility` | `RouteE` com utilidade limitada perto de `a` (a prova da referência, por Scheffé, só usa a cota de `H(s, ·)`) | provada, sem `sorry` |
-| `lcu_routeE_of_tail` | `RouteE` com utilidade limitada inferiormente e cauda superior uniformemente integrável perto de `a`; quarta testemunha de `RouteEIWitness` (nota, seção 14.2) | provada, sem `sorry` |
+| `lcu_routeE_of_tail` | `RouteE` com utilidade limitada inferiormente e cauda superior uniformemente integrável perto de `a` (nota, seção 14.2) | provada, sem `sorry` |
+| `lcu_routeE_of_upperTail` | `RouteE` só com a cauda superior uniformemente integrável, sem cota inferior (truncagem dupla; a cauda inferior em `b₀` sai por convergência dominada); quarta testemunha de `RouteEIWitness` | provada, sem `sorry` |
 | `RouteEIWitness`, `lcu_routeE_routeI` | as três testemunhas (payoff limitado, razão limitada, utilidade limitada + principal integrável) dão as duas rotas | provada, sem `sorry` |
 | `clModel_utilityBoundedNear` | o modelo do penhasco tem utilidade limitada perto de `a > 1` para todo contrato com `s ≥ 0`, **qualquer que seja o payoff** | provada, sem `sorry` |
 

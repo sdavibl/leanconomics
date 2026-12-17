@@ -499,6 +499,33 @@ integrável, ou que a utilidade não tenha cota inferior. Essa é exatamente a s
 `EU_σ` pode ter um salto para baixo no limite (massa de utilidade alta escapando ao infinito), e
 em que a semicontinuidade superior pode de fato falhar.
 
+**Refinamento (01:08): a cota inferior é dispensável (`lcu_routeE_of_upperTail`).** A cota
+inferior não decorre do modelo, porque `H(·, b)` é côncava mas não necessariamente crescente.
+Ela também não é necessária. Trunque dos dois lados:
+
+`H = max(min(H, M₀), −K) + (H − M₀)⁺ − (−K − H)⁺`, com `−K ≤ M₀`.
+
+- A truncada é limitada por `|M₀| + K`, logo continua em `b` (Scheffé).
+- A cauda superior é `≤ ε` uniformemente perto de `a`.
+- A cauda inferior entra **com sinal negativo**. Em `b` basta que ela seja `≥ 0`. Em `b₀`, basta
+  que seja pequena para `K = n` grande, o que a convergência dominada dá a partir da
+  integrabilidade de `H(s, b₀) f(·, b₀)`, já parte de `IsSecondBest`.
+
+Logo `RouteE` exige **apenas** a cauda superior UI. O quarto disjunto de `RouteEIWitness` passou
+a ser `UtilityUpperTailUI ∧ PrincipalIntegrableNear`, sem `UtilityLowerBoundedNear`. O lema com
+cota inferior (`lcu_routeE_of_tail`) fica como registro. Como `UtilityBoundedNear` implica a cauda
+UI (com `M₀ = C` a cauda é zero), o terceiro disjunto é caso particular do quarto. Ele foi mantido
+para não mexer em quem já o usa.
+
+**O que sobra em `gap_noRouteWitness`:** payoff ilimitado, razões de verossimilhança ilimitadas
+perto de `a`, e uma de duas coisas:
+
+1. a cauda superior da utilidade do agente não é UI perto de `a`, que é o único mecanismo pelo
+   qual `EU_s` pode saltar para baixo no limite;
+2. o principal não é integrável perto de `a`.
+
+A falha de `RouteE`, portanto, só pode vir de massa de utilidade alta escapando ao infinito.
+
 ## 15. Tentação integrada [provado em Lean, 22:39]
 
 **Ideia.** `RouteF` limita `∂H/∂w (w, b)` **ponto a ponto**, em toda uma faixa de pagamentos.
