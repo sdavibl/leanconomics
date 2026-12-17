@@ -223,3 +223,16 @@ do penhasco), ou então atacar `gap_unboundedPayoff`.
   quando `EU_s(a) ≤ −exp(−S)`.
 - Falta a parte que depende de `ν`, `f` e `G` (um `s` segundo melhor nesse modelo); teste
   numérico em andamento.
+
+## 2026-12-16 21:29 — Instância numérica do modelo do penhasco
+
+- Script `notas/h79r1_cliff_numeric.py` (fora do Lean). Com `f(x,b) ∝ exp(2(1−1/b)x/10)` e sinal
+  informativo só em `x = 0`, o ganho do sinal é `5,2·10⁻³` e não muda com `B_max ∈ {5, 20, 80}`.
+  O segundo melhor paga `0 < 1` no estado informativo, e as ações distantes se excluem sozinhas.
+- Conclusão (nota, seção 12): em modelos discretos o resíduo não é genérico. Ele exige pagamento
+  encostando no penhasco nos estados informativos, ou massa das ações distantes sumindo rápido
+  demais abaixo dele.
+- Limitação: `s = c` no estado baixo viola `StrictlyInsideBand`; o teste não prova nada.
+
+**Próximo passo:** formalizar o caso "pagamento estritamente abaixo do penhasco com massa não
+desprezível", ou `gap_unboundedPayoff`.

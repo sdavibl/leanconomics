@@ -303,3 +303,64 @@ primeira ordem pode quebrar depois da perturbação: pagar um pouco mais a quem 
 penhasco torna atraente um esforço altíssimo, quase de graça para quem ganha bem. Fechar esse caso
 pede hipótese adicional (`RouteF`, faixa segura, teto pouco atraente, todas provadas aqui) ou uma
 ideia nova (tricotomia em cone mais um argumento global).
+
+## 12. Um modelo para o resíduo [21:29]
+
+### 12.1 Utilidade (provado em Lean, `H79R1CliffModel.lean`)
+
+    H(w, b) = −exp(−w) − (exp(b(1 − w)) − 2)/b,   A = (1, ∞),   c = 0.
+
+- `∂H/∂w = exp(−w) + exp(b(1−w)) > 0`, `∂²H/∂w² < 0`, e `∂H/∂b = ((1+u)e^{−u} − 2)/b² ≤ −1/b²`
+  com `u = b(w−1)`. O termo `+2/b` é o custo do esforço: limitado, mas estritamente crescente.
+- Quando `b → ∞`: `H → −exp(−w)` para `w > 1` e `H → −∞` para `w < 1`. O penhasco fica em
+  `w = 1 > c`, e o limite é **finito** acima dele.
+- Provado para todo modelo com esse `A`, `H` e `c`: as hipóteses de R1 que só envolvem `H`,
+  `¬RouteF`, `¬CliffAtOrBelowMinPay`, derivada limitada acima do penhasco (`lcRouteFOn` em
+  `[lo, hi]` com `lo ≥ 1`) e `H(w, b) > −exp(−w)` para `w ≥ 1`. Logo o teto de `s` não é pouco
+  atraente se todo teto `S` de `s` tem `S ≥ 1` e `EU_s(a) ≤ −exp(−S)`
+  (`clModel_not_payCeiling`).
+- **Por que a forma exponencial antiga não servia:** com `−exp(b(1−w))` o esforço *melhora* a
+  utilidade em salários `> 1`. Para manter `∂H/∂b < 0` o custo precisa crescer pelo menos como
+  `(ln b)/e`, e um custo ilimitado torna as ações altas pouco atraentes (seção 10). O fator
+  `1/b` na frente da exponencial resolve isso com custo limitado.
+
+### 12.2 Instância numérica (`notas/h79r1_cliff_numeric.py`, fora do Lean)
+
+`x ∈ {0, 10, 20, 30}`, `f(x, b) ∝ exp(2(1 − 1/b)·x/10)`, principal neutro ao risco, `H̄ = 0,3`.
+O sinal `y ∈ {0, 1}` é informativo só em `x = 0`. A grade de ações vai até `B_max`, com
+otimização não convexa (SLSQP com vários pontos de partida).
+
+| `B_max` | `V_x` | `V_xy` | ganho do sinal | segundo melhor só com `x` |
+|---|---|---|---|---|
+| 5 | 22,6013 | 22,6065 | 5,2·10⁻³ | `a ≈ 1,72`, `s = (0; 0,64; 1,14; 1,48)` |
+| 20 | 22,6013 | 22,6065 | 5,2·10⁻³ | igual |
+| 80 | 22,6013 | 22,6065 | 5,2·10⁻³ | igual |
+
+Uma primeira família por mistura (`f = L/b + (1 − 1/b)·H_h`) só implementava ações de canto no
+problema só com `x` e foi descartada.
+
+**Leitura.**
+
+1. **O ganho do sinal não muda com `B_max`, e as ações distantes não importam.** O segundo melhor
+   paga `s = 0 < 1` no estado baixo, justamente onde o sinal é informativo. Como a inclinação
+   exponencial dá massa não desprezível a esse estado em toda ação, a utilidade das ações
+   distantes vai a `−∞` para qualquer contrato perto de `s`, e elas ficam excluídas
+   trivialmente. R1 vale nessa instância, com ganho estável.
+2. **O resíduo não é genérico em modelos discretos.** Num estado informativo, ou o pagamento fica
+   estritamente abaixo do penhasco (e as ações distantes que dão massa a ele se excluem sozinhas),
+   ou estritamente acima (e há faixa segura). O caso difícil exige um dos dois:
+   - pagamento **exatamente** no penhasco, ou se aproximando dele por baixo, num contínuo de estados
+     informativos;
+   - massa das ações distantes nos estados abaixo do penhasco sumindo **mais rápido que**
+     `1/|H(s, b)|`.
+3. **Limitação.** `s = c` no estado baixo viola `StrictlyInsideBand`. Uma versão com `c < 0`
+   ou com `x` contínuo testaria o caso fiel. O teste é numérico e não prova nada; serve para
+   apontar direção.
+
+### 12.3 Próximo passo sugerido
+
+O item 2 sugere **mais um caso fechável**, que ainda não está em Lean. Suponha um conjunto de
+estados com pagamento `≤ penhasco − γ`, cuja massa sob as ações distantes não some rápido demais.
+Então a utilidade dessas ações vai a `−∞` uniformemente para contratos perto de `s`, e a
+exclusão vale. O resíduo encolheria para "pagamento encostando no penhasco nos estados
+informativos", que é onde um contraexemplo, se existir, teria de morar.
