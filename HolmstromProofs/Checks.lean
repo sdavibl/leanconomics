@@ -27,13 +27,15 @@ Expected:
   `coneAccInter_subset`, `coneAccInter_antitone`, `coneAccInter_mem`,
   `eq16At_of_coneFilterCovers`, `false_of_coneFilterCovers`,
   `coneTemptationBounded_univ_of_mono`, `coneTemptationBounded_of_majorant`,
-  `coneFilterCovers_of_majorant` and `false_of_majorant`:
+  `coneFilterCovers_of_majorant`, `false_of_majorant` and
+  `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI, `R ≠ 0`
+  and the majorant condition):
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
   `gap_temptationUnbounded`, `gap_noConeDirection` and `gap_noConeFirstBest`: also `sorryAx`,
   coming only from the three leaves `gap_coneRZero` (`R = 0`, frozen), `gap_noConeCover`
-  (`¬ ConeFilterCovers`) and `gap_noRouteWitness`.
+  (no majorant condition and `¬ ConeFilterCovers`) and `gap_noRouteWitness`.
 * `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_coneRZero` and
   `gap_noConeCover` (its proof does not call `gap_noRouteWitness`).
 -/
@@ -45,6 +47,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_isClosed_of_bddAbove
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_candidate
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI_of_majorant
 #print axioms HolmstromProofs.H79R1RouteF.routeF_not_implied_by_utility_hypotheses
 #print axioms HolmstromProofs.H79R1.H_shift_le
 #print axioms HolmstromProofs.H79R1.routeF_of_farUtilityBoundedBelow

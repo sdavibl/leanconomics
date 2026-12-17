@@ -472,3 +472,13 @@ alternativa) e atacar `gap_noRouteWitness`.
   em contradição.
 - `gap_noConeCover` fica restrito aos casos sem esse majorante (ou com `H_w < 0` em alguma ação
   alta). A árvore de casos não foi alterada. Nota, seção 16.12.
+
+## 2026-12-17 02:03 — Majorante na árvore e corolário sem `sorry`
+
+- `gap_noConeFirstBest` ganhou o caso "condição do majorante" (`H_w ≥ 0` nas ações altas e
+  `TemptationRatioMajorized`), fechado por `false_of_majorant`. `gap_noConeCover` passa a exigir
+  que essa condição falhe (`hmaj`) [verificado].
+- Novo `valuable_of_informative_of_payoffUI_of_majorant`. Proposta alternativa: payoff UI,
+  `R ≠ 0` e condição do majorante, sem `hunique`. **Sem `sorryAx`** [verificado com
+  `#print axioms`].
+- README, `Checks.lean` e nota (seção 16.13) atualizados.

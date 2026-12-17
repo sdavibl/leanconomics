@@ -1033,3 +1033,41 @@ quadrático negativo em `b`, então o supremo em `b` é finito para cada `x`. El
 
 **Ainda não feito.** `gap_noConeCover` não foi reestruturado: a condição suficiente não entrou
 como caso na árvore. Ela só entra como fato derivado (`false_of_majorant`).
+
+### 16.13. O majorante na árvore e um corolário sem `sorry` [provado em Lean, 02:03 de 17/12]
+
+**Árvore.** `gap_noConeFirstBest` agora testa, com `R ≠ 0`, primeiro a condição do majorante
+(`H_w(·, b) ≥ 0` para todo `b > a` em `A`, e `TemptationRatioMajorized s a`):
+
+1. `R = 0` → `gap_coneRZero` (congelado).
+2. `R ≠ 0` e condição do majorante → contradição (`false_of_majorant`).
+3. `R ≠ 0` e cobertura → contradição (`false_of_coneFilterCovers`).
+4. `R ≠ 0`, sem a condição e sem cobertura → `gap_noConeCover`.
+
+`gap_noConeCover` ganhou a hipótese `hmaj` (negação da condição). É um gap nosso, não uma
+definição da referência. Ele não muda o enunciado de nenhum teorema da referência. A hipótese é
+redundante com `¬ ConeFilterCovers` (a condição implica cobertura), mas deixa explícito em que
+modelos a dívida ainda vive.
+
+**Corolário.** `valuable_of_informative_of_payoffUI_of_majorant` é uma proposta alternativa
+sinalizada. Ele usa as hipóteses da referência sem `hunique`, mais `PayoffUINear a`, `R ≠ 0`,
+`H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a`. Está **sem `sorry`**: o
+`#print axioms` mostra só `propext`, `Classical.choice` e `Quot.sound`.
+
+A prova refaz a análise de casos da cadeia
+`gap_farActions` → `gap_cliffAboveMinPay` → … → `gap_noConeFirstBest`. Cada caso é fechado pelo
+mesmo lema provado que o fecha lá: `of_routeFacts`, `lc_dominates_of_routeFAbove`,
+`lc_dominates_of_safeBand`, `lch_dominates`, `lcm_dominates`, `lci_dominates`, `lcz_dominates`
+e `lcz_dominates_firstBest`. Na folha entra `false_of_majorant`.
+
+`hunique` não é usado por nenhum desses lemas; nos gaps ele só aparece porque é repassado. Por
+isso foi omitido, o que torna o corolário mais forte.
+
+**Leitura.** Sob payoff uniformemente integrável perto de `a`, utilidade não decrescente no
+salário e razão de tentação `|H_w(s, b)|·f_b/f_a` com majorante mensurável, R1 vale sempre que
+`R ≠ 0`. O que falta em geral:
+
+- `R = 0`;
+- razão de tentação sem majorante;
+- `H_w < 0` em alguma ação alta;
+- payoff não UI (pelo ramo `gap_noRouteWitness`).
