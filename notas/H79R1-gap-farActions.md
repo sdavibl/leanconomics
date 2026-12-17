@@ -577,7 +577,7 @@ semiespaço aberto `{φ < 0}`, que corta o alvo (A). Logo, **com `μ ≠ 0` e `y
 2. instanciar `K` com os testes da referência (`auxGenTest`) e `η ≤ 0` em `Z`, e traduzir (F)
    em afirmações q.c. sobre `g` [feito, 23:37: `aux_cone_trichotomy`];
 3. exclusão das ações distantes para `η ≤ 0` em `Z`: a cota de tentação só precisa de
-   `E_b[|∂H/∂w|]` fora de `Z` e da parte negativa de `∂H/∂w` em `Z`;
+   `E_b[|∂H/∂w|]` fora de `Z` e da parte negativa de `∂H/∂w` em `Z` [feito, 23:52: `lcz_*`];
 4. ligar a `lc_dominates_caseA` da referência e reduzir `gap_temptationUnbounded` ao certificado
    (F).
 
@@ -600,3 +600,35 @@ função-teste.
 
 Com `w₁ = f_a`, `w₂ = f_a' + κ f_a` e `w₃ = mrs·f_a`, o caso (F) com `ψ₂ ≠ 0` é exatamente a
 versão unilateral de (16) da seção 11.3 (b′).
+
+### 16.2. Ações distantes com `η ≤ 0` em `Z` [provado em Lean, 23:52]
+
+**Exclusão unilateral.** As provas de dominação da referência (casos A e C) só perturbam com
+`t > 0`. A definição `lcFarExcl` pedia a exclusão das ações distantes para `|t| ≤ t₁`. A nova
+`lcFarExclPos` pede só `0 ≤ t ≤ t₁`. `lc_best_response`, `lc_dominates_caseA'` e
+`lc_dominates_caseC'` (em `H79R1Cliff.lean`) passaram a usá-la. Os nomes antigos
+`lc_dominates_caseA/C` continuam aceitando a versão bilateral, via `lcFarExcl.toPos`, e todos os
+lemas anteriores compilam sem mudança.
+
+**Sinal da perturbação** (`lcz_sigma_le`). Com `t ≥ 0` e `η ≤ 0` em `Z`, o contrato perturbado `σ`
+satisfaz `H(σ, a) = H(s, a) + tη ≤ H(s, a)`. Como `H(·, a)` é estritamente crescente no conjunto
+`J` da referência, onde estão `s` e `σ`, vale `σ ≤ s` em `Z`.
+
+**Tentação em cone** (`coneWeight`, `ConeTemptationBounded`, `lcz_delta_le`). Pela tangente da
+função côncava, `H(σ, b) − H(s, b) ≤ (σ − s)·∂H/∂w (s, b)`. Em `Z`, com `σ ≤ s`, isso é no máximo
+`|σ − s|·max(−∂H/∂w, 0)`: só uma utilidade marginal **negativa** tenta. Fora de `Z`, vale
+`|σ − s|·|∂H/∂w|`. `ConeTemptationBounded` limita a integral desse peso nas ações altas.
+
+**Dominação** (`lcz_far_excluded`, `lcz_dominates_caseA`). Uma direção do caso A com `η ≤ 0` em
+`Z` (o que `aux_cone_trichotomy` produz) mais `ConeTemptationBounded` dão R1.
+
+**No modelo do penhasco.** `∂H/∂w > 0` em toda parte, então o peso em `Z` é zero. Se `Z` contém
+os estados pagos abaixo do penhasco, `ConeTemptationBounded` só olha os estados no penhasco ou
+acima dele, onde `∂H/∂w ≤ 2`: a condição vale com qualquer massa. **O exemplo da seção 15 deixa de
+ser obstáculo para direções do cone.**
+
+**O que falta** para reduzir `gap_temptationUnbounded`:
+
+- produzir `η₀` nula em `Z` com `ℓ₂ η₀ = 1` (sinal informativo fora de `Z`, ou variação em `x`
+  fora de `Z`);
+- tratar o certificado (F), que é a versão unilateral de (16), e o caso C da referência.

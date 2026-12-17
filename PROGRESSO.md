@@ -316,3 +316,17 @@ uma tricotomia em cone.
 
 **Próximo passo:** exclusão das ações distantes para `η ≤ 0` em `Z` (tentação integrada fora de
 `Z` e parte negativa de `∂H/∂w` em `Z`) e ligação com `lc_dominates_caseA`.
+
+## 2026-12-16 23:52 — Ações distantes para direções do cone
+
+- `H79R1Cliff.lean` [verificado]: exclusão unilateral `lcFarExclPos` (só `t ≥ 0`), com
+  `lc_best_response`, `lc_dominates_caseA'` e `lc_dominates_caseC'`. Os nomes antigos continuam
+  valendo via `lcFarExcl.toPos`, e o build completo passa (commit próprio).
+- Novo `HolmstromProofs/H79R1ConeFar.lean` [verificado, sem `sorryAx`]: `lcz_sigma_le`,
+  `coneWeight`, `ConeTemptationBounded`, `lcz_delta_le`, `lcz_far_excluded` e
+  `lcz_dominates_caseA`. Compilou de primeira.
+- Nota, seção 16.2: no modelo do penhasco, o exemplo da seção 15 deixa de ser obstáculo para
+  direções do cone.
+
+**Próximo passo:** produzir `η₀` (nula em `Z`, `ℓ₂ η₀ = 1`) e tratar o certificado de Farkas,
+para reduzir `gap_temptationUnbounded`.

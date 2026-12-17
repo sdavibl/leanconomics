@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1ConeFar.lean` | ações distantes excluídas para perturbações que só baixam o pagamento em `Z`; provado |
 | `HolmstromProofs/H79R1Cone.lean` | alternativa em cone (Farkas em dimensão finita) para perturbações de sinal restrito; parte abstrata provada |
 | `HolmstromProofs/H79R1Temptation.lean` | resíduo: ações distantes excluídas por cota na utilidade marginal integrada no contrato; provado |
 | `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de razão de verossimilhança limitada ou de utilidade limitada com principal integrável; provado |
@@ -280,12 +281,17 @@ Hahn–Banach em dimensão finita.
 | `cone_alternative` | ou existe direção do cone com `ℓ₁ > 0`, `ℓ₂ = 0`, `ℓ₃ < 0`, ou existe certificado de Farkas `ψ₁ ≤ 0 ≤ ψ₃` com `ψ₁ℓ₁ + ψ₂ℓ₂ + ψ₃ℓ₃ ≥ 0` no cone | provada, sem `sorry` (abstrata) |
 | `aux_cone_trichotomy` | a mesma alternativa com as funções-teste da referência e `η ≤ 0` q.c. em `Z`; o certificado vira `g = 0` q.c. fora de `Z` e `g ≤ 0` q.c. em `Z` | provada, sem `sorry` |
 
-Falta adaptar a exclusão das ações distantes a `η ≤ 0` em `Z` e ligar à dominação (nota,
-seção 16).
+| `lcFarExclPos`, `lc_dominates_caseA'`, `lc_dominates_caseC'` | exclusão unilateral (`0 ≤ t ≤ t₁`), suficiente para a dominação | provadas, sem `sorry` |
+| `lcz_sigma_le`, `lcz_delta_le` | com `t ≥ 0` e `η ≤ 0` em `Z`, `σ ≤ s` em `Z`, e só a parte negativa de `∂H/∂w` tenta ali | provadas, sem `sorry` |
+| `ConeTemptationBounded`, `lcz_far_excluded`, `lcz_dominates_caseA` | ações distantes excluídas e R1 para uma direção do cone | provadas, sem `sorry` |
+
+No modelo do penhasco, `∂H/∂w > 0`, e a condição só olha os estados fora de `Z`. O exemplo da
+seção 15 da nota deixa de ser obstáculo para direções do cone. Falta produzir a direção `η₀` e
+tratar o certificado de Farkas para reduzir `gap_temptationUnbounded` (nota, seção 16.2).
 
 ### Verificação
 
-`lake build` passa (8593 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8594 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
 isso vem apenas de `gap_temptationUnbounded` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
