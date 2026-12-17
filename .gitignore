@@ -5,3 +5,4 @@
 # Artefatos de build do Lake / Lean
 .lake/
 build/
+.claude/settings.local.json.bak
