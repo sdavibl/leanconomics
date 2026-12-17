@@ -370,3 +370,15 @@ alternativa) e tratar o caso de primeiro ótimo em `Zᶜ` (versão do caso C par
 
 **Próximo passo:** `R < 0` com a direção espelhada (agente descendo), e testar um `Z`
 intermediário (estados com `∂H/∂w (s, b) ≥ 0` nas ações altas).
+
+## 2026-12-17 00:38 — Caso C espelhado (`R < 0`)
+
+- `H79R1ConeC.lean` [verificado, sem `sorryAx`]: `lcz_dominates_caseC_neg`, com o agente descendo
+  para `a' < a`. `ConeFirstBestAvailable` passou a pedir `R ≠ 0`, e `lcz_dominates_firstBest`
+  trata os dois sinais.
+- O resíduo `gap_noConeFirstBest` agora é: `R = 0` exatamente, ou escore em `a` só dependente de
+  `x` fora de todo `Z` com tentação em cone limitada.
+- Comandos passaram a rodar um por vez, sem `;`, redirecionamento ou variáveis de shell, que
+  geravam pedidos de permissão.
+
+**Próximo passo:** estudar o caso (b) com um `Z` intermediário, ou o caso `R = 0`.

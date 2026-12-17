@@ -130,7 +130,7 @@ geral exige argumentos novos:
 | `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | provada por casos sobre a tentação integrada; a dívida ficou em `gap_temptationUnbounded` |
 | `gap_temptationUnbounded` | o anterior, com `E_b[|∂H/∂w (s, b)|]` ilimitada nas ações altas: estados pagos logo abaixo do penhasco com massa que some, mas devagar | provada por casos sobre o cone (`ConeDirectionAvailable`, `lcz_dominates`); a dívida ficou em `gap_noConeDirection` |
 | `gap_noConeDirection` | o anterior, sem cone utilizável: todo `Z` com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` tem certificado de Farkas (`y` não informativo em `Zᶜ`, ou partilha de primeiro ótimo em `Zᶜ`) | provada por casos sobre o primeiro ótimo fora de `Z` (`ConeFirstBestAvailable`, `lcz_dominates_firstBest`); a dívida ficou em `gap_noConeFirstBest` |
-| `gap_noConeFirstBest` | o anterior, sem primeiro ótimo fora de um `Z` utilizável: `R ≤ 0`, ou em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x` em `Zᶜ` (`noCone_score`) | **`sorry` — dívida aberta**; nota, seção 16.5 |
+| `gap_noConeFirstBest` | o anterior, sem primeiro ótimo fora de um `Z` utilizável: `R = 0`, ou em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x` em `Zᶜ` (`noCone_score`) | **`sorry` — dívida aberta**; nota, seções 16.5–16.6 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado, razão de verossimilhança ilimitada perto de `a`, e utilidade do agente ilimitada perto de `a` ou principal não integrável | **`sorry` — dívida aberta** |
 | `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeFirstBest` e `gap_noRouteWitness` |
@@ -301,7 +301,8 @@ ele não contradiz `hinf` diretamente (nota, seção 16.4).
 O caso de primeiro ótimo é fechado em `HolmstromProofs/H79R1ConeC.lean` (sem `sorry`):
 `aux_cone_offZ_direction` constrói uma direção nula em `Z` com `ℓ₁ = 0` e `ℓ₂ = 1`, e
 `lcz_dominates_caseC` é o caso C da referência com `mrs ≡ α` só no suporte da direção, e com
-`α > 0` e `R > 0` como hipóteses. Juntos dão `lcz_dominates_firstBest`. O resíduo é
+`α > 0` e `R > 0` como hipóteses. `lcz_dominates_caseC_neg` é a versão espelhada para `R < 0`
+(o agente desce). Juntos dão `lcz_dominates_firstBest` sob `R ≠ 0`. O resíduo é
 `gap_noConeFirstBest` (nota, seção 16.5).
 
 ### Verificação

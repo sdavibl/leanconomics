@@ -101,11 +101,11 @@ namespace GeneralSignalModel
 variable {Y : Type*} [MeasurableSpace Y]
 
 /-- **First-best sharing off a usable `Z`** (the case C of the reference, off `Z`): the principal's
-marginal return `R = ∫ G(x − s)·f_a` is positive, and some measurable `Z` has bounded cone
+marginal return `R = ∫ G(x − s)·f_a` is nonzero, and some measurable `Z` has bounded cone
 temptation, a score at `a` that is **not** a function of `x` on `Zᶜ`, and constant marginal rate of
 substitution `mrs ≡ α > 0` on `Zᶜ`. -/
 def ConeFirstBestAvailable (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
-  0 < ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ∧
+  ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ≠ 0 ∧
   ∃ Z : Set (ℝ × Y), MeasurableSet Z ∧ M.ConeTemptationBounded s a Z ∧
     (¬ ∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a) ∧
     ∃ α : ℝ, 0 < α ∧ ∀ᵐ p ∂M.ν, p ∉ Z → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α
@@ -283,6 +283,178 @@ lemma lcz_dominates_caseC (hRE : auxR1RouteE M s a)
   · have : 0 < t ^ 2 / (8 * Kq) := by positivity
     linarith
 
+-- Mirror of `lcz_dominates_caseC`: `∫ η (f_a + κ f) = −1` and `R < 0`. The agent moves **down**
+-- (`a' < a`), and the principal gains `(−R)·(a − a')`. Same proof with the test point `a − h`
+-- and `a − a'` in place of `a' − a`.
+lemma lcz_dominates_caseC_neg (hRE : auxR1RouteE M s a)
+    (hRI : auxR1RouteI M s a) {α : ℝ} (hαpos : 0 < α)
+    (hRneg : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν < 0)
+    {η : ℝ × Y → ℝ}
+    (hαη : ∀ᵐ p ∂M.ν, η p ≠ 0 → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α)
+    (hfar : lcFarExclPos M s a η) {C : ℝ} {n : ℕ}
+    (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
+    (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
+    (h1 : ∫ p, η p * M.f p.1 p.2 a ∂M.ν = 0)
+    (h2 : ∫ p, η p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = -1) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  set K : ℝ := (n : ℝ) + 1 with hK
+  have hKpos : 0 < K := by positivity
+  set R : ℝ := ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν with hR
+  obtain ⟨k, hk, rq, hrq, hq⟩ := H.hquad
+  obtain ⟨Kq, hKq, rql, hrql, hql⟩ := H.hquadlb
+  set Fη : ℝ := ∫ p, η p * M.fa p.1 p.2 a ∂M.ν with hFη
+  set B₁ : ℝ := 1 + 3 / k with hB₁
+  have hB₁pos : 0 < B₁ := by positivity
+  set ε : ℝ := min (1 / (4 * (4 * Kq + 1))) (min 1 (1 / (16 * Kq * (2 + 3 / k)))) with hε
+  have hεpos : 0 < ε := by positivity
+  have hεA : ε ≤ 1 / (4 * (4 * Kq + 1)) := min_le_left _ _
+  have hε1 : ε ≤ 1 := (min_le_right _ _).trans (min_le_left _ _)
+  have hεB : ε * (2 + 3 / k) ≤ 1 / (16 * Kq) := by
+    have h : ε ≤ 1 / (16 * Kq * (2 + 3 / k)) := (min_le_right _ _).trans (min_le_right _ _)
+    have hpos : 0 < 2 + 3 / k := by positivity
+    calc ε * (2 + 3 / k) ≤ 1 / (16 * Kq * (2 + 3 / k)) * (2 + 3 / k) :=
+          mul_le_mul_of_nonneg_right h hpos.le
+      _ = 1 / (16 * Kq) := by field_simp
+  obtain ⟨t₀, ht₀, ρN, hρN, hNE⟩ := H.near_expansion hηm hC0 hC hn hεpos
+  obtain ⟨rI, hrI, hInt⟩ := H.integrable_near hRI
+  obtain ⟨rP, hrP, hPr⟩ := H.principal_rate' (c := -R / 2) (by linarith)
+  obtain ⟨ρw, hρw, hBR⟩ := H.lc_best_response hRE hfar hηm hC0 hC hn
+  obtain ⟨ρ₀, hρ₀, hsub₀⟩ := H.window
+  set ρ : ℝ := min (min (min ρN rq) (min (rI / 2) (rP / 2))) (min ρw (min 1 (K⁻¹ / 2))) with hρ
+  have hρpos : 0 < ρ := by positivity
+  have hρN' : ρ ≤ ρN := (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hρq : ρ ≤ rq := (min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hρI : ρ ≤ rI / 2 := (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hρP : ρ ≤ rP / 2 :=
+    (min_le_left _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  have hρw' : ρ ≤ ρw := (min_le_right _ _).trans (min_le_left _ _)
+  have hρ1 : ρ ≤ 1 := (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_left _ _))
+  have hρK : ρ ≤ K⁻¹ / 2 :=
+    (min_le_right _ _).trans ((min_le_right _ _).trans (min_le_right _ _))
+  obtain ⟨t₁, ht₁, hBRt⟩ := hBR ρ hρpos hρw'
+  set Q : ℝ := α * (|Fη| + K * C) * B₁ with hQ
+  have hQ0 : 0 ≤ Q := by positivity
+  set εP : ℝ := -R / (64 * Kq) with hεP
+  have hεPpos : 0 < εP := div_pos (by linarith) (by positivity)
+  have hPP := H.pert_principal hηm hC0 hC hn hεPpos
+  set hm : ℝ := min (min ρN rql) ρ₀ with hhm
+  have hmpos : 0 < hm := by positivity
+  have hev : ∀ᶠ t in 𝓝[>] (0 : ℝ),
+      ((∀ b ∈ M.A, Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 b) M.ν →
+        Integrable (fun p => M.G (p.1 - SignalModel.auxGenPert (M.auxR1Shadow a) s η t p.1 p.2) *
+          M.f p.1 p.2 b) M.ν ∧
+        |M.principalEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) b -
+          M.principalEU (payoffOnly s) b +
+          t * ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p * M.f p.1 p.2 b ∂M.ν| ≤
+            εP * |t|) ∧
+        t < t₀ ∧ t < t₁ ∧ t < K⁻¹ ^ 2 / 2 / (C + 1) ∧ t < 4 * Kq * hm ∧ t * (Q + 1) < εP) ∧
+        t ∈ Ioi 0 := by
+    refine Filter.Eventually.and ?_ self_mem_nhdsWithin
+    refine Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_
+    have hc : Tendsto (fun t : ℝ => t * (Q + 1)) (𝓝 0) (𝓝 (0 * (Q + 1))) :=
+      (continuous_id.mul continuous_const).tendsto 0
+    rw [zero_mul] at hc
+    exact hPP.and ((eventually_lt_nhds ht₀).and ((eventually_lt_nhds ht₁).and
+      ((eventually_lt_nhds (by positivity)).and ((eventually_lt_nhds (by positivity)).and
+        (hc.eventually (eventually_lt_nhds hεPpos))))))
+  obtain ⟨t, ⟨hPt, htt₀, htt₁, htK, hth, htQ⟩, htpos⟩ := hev.exists
+  have ht : 0 < t := htpos
+  have hta : |t| = t := abs_of_pos ht
+  have ht1 : |t| * (C + 1) ≤ K⁻¹ ^ 2 / 2 := by
+    rw [hta]; rw [lt_div_iff₀ (by linarith)] at htK; exact htK.le
+  set σ := SignalModel.auxGenPert (M.auxR1Shadow a) s η t with hσdef
+  obtain ⟨a', ha'I, hmax⟩ := hBRt t ht.le htt₁.le
+  have ha'A : a' ∈ M.A := hmax.1
+  have he : |a' - a| ≤ ρ := abs_le.2 ⟨by linarith [ha'I.1], by linarith [ha'I.2]⟩
+  have hW := H.pert_agentEU_a hηm hC hn ht1
+  have hΔa : M.agentEU σ a - M.agentEU (payoffOnly s) a = 0 := by rw [hW, h1]; ring
+  -- the test point `a − h`
+  set h : ℝ := t / (4 * Kq) with hh
+  have hhpos : 0 < h := by positivity
+  have hhm : h < hm := by rw [hh, div_lt_iff₀ (by positivity)]; linarith
+  have hhN : h ≤ ρN := hhm.le.trans ((min_le_left _ _).trans (min_le_left _ _))
+  have hhq : h ≤ rql := hhm.le.trans ((min_le_left _ _).trans (min_le_right _ _))
+  have hh0 : h ≤ ρ₀ := hhm.le.trans (min_le_right _ _)
+  have hb₁A : a - h ∈ M.A := hsub₀ ⟨by linarith, by linarith⟩
+  have hah : |a - h - a| = h := by
+    rw [show a - h - a = -h by ring, abs_neg, abs_of_pos hhpos]
+  have hN1 := hNE t (by rw [hta]; exact htt₀.le) (a - h) hb₁A (by rw [hah]; exact hhN)
+  rw [hΔa, h2, hah, hta, sub_zero, show t * (a - h - a) * -1 = t * h by ring] at hN1
+  have hql' := hql (a - h) hb₁A (by rw [hah]; exact hhq)
+  rw [show (a - h - a) ^ 2 = h ^ 2 by ring] at hql'
+  have hbump := aux_r1_caseC_bump hKq ht hh hεA hql' hN1
+  have hge : M.agentEU σ (a - h) ≤ M.agentEU σ a' := hmax.2 (a - h) hb₁A
+  have hagent : M.agentEU (payoffOnly s) a + t ^ 2 / (8 * Kq) ≤ M.agentEU σ a' := by linarith
+  -- location, with `e = a − a'`
+  have hN2 := hNE t (by rw [hta]; exact htt₀.le) a' ha'A (he.trans hρN')
+  rw [hΔa, h2, hta, sub_zero, show t * (a' - a) * -1 = t * (a - a') by ring,
+    abs_sub_comm a' a] at hN2
+  have hq' := hq a' ha'A (he.trans hρq)
+  rw [show (a' - a) ^ 2 = (a - a') ^ 2 by ring] at hq'
+  have hstar : t ^ 2 / (8 * Kq) ≤ -k * (a - a') ^ 2 + t * (a - a') + ε * t ^ 2 +
+      ε * t * |a - a'| := by
+    have i1 := le_abs_self (M.agentEU σ a' - M.agentEU (payoffOnly s) a' - t * (a - a'))
+    have e1 : ε * t * (t + |a - a'|) = ε * t ^ 2 + ε * t * |a - a'| := by ring
+    rw [e1] at hN2
+    have e2 : -k * (a - a') ^ 2 + t * (a - a') + ε * t ^ 2 + ε * t * |a - a'| =
+        -(k * (a - a') ^ 2) + t * (a - a') + (ε * t ^ 2 + ε * t * |a - a'|) := by ring
+    rw [e2]
+    linarith
+  obtain ⟨hlo, hup⟩ := aux_r1_caseC_loc hk hKq ht hεpos.le hε1 hεB hstar
+  have he'pos : 0 < a - a' := lt_of_lt_of_le (by positivity) hlo
+  -- the principal
+  have hGs := hInt a' ha'A (by linarith [he, hρI])
+  obtain ⟨hint', hPa'⟩ := hPt a' ha'A hGs
+  rw [hta] at hPa'
+  have hmrs : ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p * M.f p.1 p.2 a' ∂M.ν =
+      α * ∫ p, η p * M.f p.1 p.2 a' ∂M.ν := by
+    rw [← integral_const_mul]
+    refine integral_congr_ae ?_
+    filter_upwards [hαη] with p hp
+    by_cases h0 : η p = 0
+    · rw [h0]; ring
+    · rw [hp h0]; ring
+  have hphi := H.phi_taylor hηm hC0 hC hn ha'A (by
+    have : 0 < K⁻¹ := inv_pos.2 hKpos
+    linarith [he, hρK])
+  rw [h1, sub_zero] at hphi
+  have he1 : |a' - a| ≤ 1 := he.trans hρ1
+  have hphi' : |∫ p, η p * M.f p.1 p.2 a' ∂M.ν| ≤ (|Fη| + K * C) * |a' - a| :=
+    aux_r1_taylor_abs (by positivity) he1 hphi
+  have hsmall : |t * ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p *
+      M.f p.1 p.2 a' ∂M.ν| ≤ Q * t ^ 2 := by
+    rw [hmrs, abs_mul, abs_mul, hta, abs_of_pos hαpos]
+    have i1 : (|Fη| + K * C) * |a' - a| ≤ (|Fη| + K * C) * (B₁ * t) :=
+      mul_le_mul_of_nonneg_left (by rw [abs_sub_comm]; exact hup) (by positivity)
+    have i2 : α * |∫ p, η p * M.f p.1 p.2 a' ∂M.ν| ≤ α * ((|Fη| + K * C) * (B₁ * t)) :=
+      mul_le_mul_of_nonneg_left (hphi'.trans i1) hαpos.le
+    have e : t * (α * ((|Fη| + K * C) * (B₁ * t))) = Q * t ^ 2 := by rw [hQ]; ring
+    calc t * (α * |∫ p, η p * M.f p.1 p.2 a' ∂M.ν|) ≤ t * (α * ((|Fη| + K * C) * (B₁ * t))) :=
+          mul_le_mul_of_nonneg_left i2 ht.le
+      _ = Q * t ^ 2 := e
+  have hrate := hPr a' ha'A (by linarith [he, hρP])
+  rw [abs_sub_comm a' a, abs_of_pos he'pos] at hrate
+  refine ⟨σ, a', H.pert_inClass hηm hC hn ht1, hint', hmax, ?_, ?_⟩
+  · have r1 := neg_abs_le (M.principalEU (payoffOnly s) a' - M.principalEU (payoffOnly s) a -
+      R * (a' - a))
+    have r2 := neg_abs_le (M.principalEU σ a' - M.principalEU (payoffOnly s) a' +
+      t * ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p * M.f p.1 p.2 a' ∂M.ν)
+    have r3 := le_abs_self (t * ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p *
+      M.f p.1 p.2 a' ∂M.ν)
+    have r4 : -R / 2 * (t / (16 * Kq)) ≤ -R / 2 * (a - a') :=
+      mul_le_mul_of_nonneg_left hlo (by linarith)
+    have r5 : -R / 2 * (t / (16 * Kq)) = 2 * (εP * t) := by rw [hεP]; field_simp; ring
+    have r6a : Q * t < εP := by
+      have e : t * (Q + 1) = Q * t + t := by ring
+      linarith
+    have r6 : Q * t ^ 2 < εP * t := by
+      calc Q * t ^ 2 = (Q * t) * t := by ring
+        _ < εP * t := mul_lt_mul_of_pos_right r6a ht
+    have r7 : R * (a' - a) - -R / 2 * (a - a') = -R / 2 * (a - a') := by ring
+    linarith
+  · have : 0 < t ^ 2 / (8 * Kq) := by positivity
+    linarith
+
 /-- The direction of case C off `Z`: if the score at `a` is not a function of `x` on `Zᶜ`, some
 bounded `η`, vanishing on `Z` and off a good set, has `∫ η f = 0` and `∫ η (f_a + κ f) = 1`. -/
 lemma lcz_offZ_direction {Z : Set (ℝ × Y)} (hZm : MeasurableSet Z)
@@ -355,16 +527,38 @@ lemma lcz_dominates_firstBest (M : GeneralSignalModel Y) (hdens : M.Density)
     (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
   have H : AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb, hinterior, hband, hG,
     hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
-  obtain ⟨hRpos, Z, hZm, hCT, hscore, α, hαpos, hα⟩ := hFB
+  obtain ⟨hR0, Z, hZm, hCT, hscore, α, hαpos, hα⟩ := hFB
   obtain ⟨η, C, n, hm, hC0, hC, hn, hηZ, h1, h2⟩ := H.lcz_offZ_direction hZm hscore
-  have hZle : ∀ᵐ p ∂M.ν, p ∈ Z → η p ≤ 0 := by
-    filter_upwards [hηZ] with p hp hpZ
-    rw [hp hpZ]
-  have hαη : ∀ᵐ p ∂M.ν, η p ≠ 0 → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α := by
-    filter_upwards [hηZ, hα] with p hpZ hpα hη0
-    exact hpα fun hp => hη0 (hpZ hp)
-  exact H.lcz_dominates_caseC hRE hRI hαpos hRpos hαη
-    (H.lcz_far_excluded hCT hm hC0 hC hn hZle) hm hC0 hC hn h1 h2
+  rcases lt_or_gt_of_ne hR0 with hRneg | hRpos
+  · -- `R < 0`: the mirrored direction `−η`, the agent moves down
+    set η' : ℝ × Y → ℝ := fun p => -η p with hη'
+    have hm' : AEStronglyMeasurable η' M.ν := hm.neg
+    have hC' : ∀ᵐ p ∂M.ν, |η' p| ≤ C := by
+      filter_upwards [hC] with p hp
+      simp only [hη', abs_neg]; exact hp
+    have hn' : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η' p = 0 := by
+      filter_upwards [hn] with p hp hpg
+      simp only [hη', hp hpg, neg_zero]
+    have hZle : ∀ᵐ p ∂M.ν, p ∈ Z → η' p ≤ 0 := by
+      filter_upwards [hηZ] with p hp hpZ
+      simp only [hη', hp hpZ, neg_zero, le_refl]
+    have hαη : ∀ᵐ p ∂M.ν, η' p ≠ 0 → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α := by
+      filter_upwards [hηZ, hα] with p hpZ hpα hη0
+      exact hpα fun hp => hη0 (by simp only [hη', hpZ hp, neg_zero])
+    have h1' : ∫ p, η' p * M.f p.1 p.2 a ∂M.ν = 0 := by
+      simp only [hη', neg_mul, integral_neg, h1, neg_zero]
+    have h2' : ∫ p, η' p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = -1 := by
+      simp only [hη', neg_mul, integral_neg, h2]
+    exact H.lcz_dominates_caseC_neg hRE hRI hαpos hRneg hαη
+      (H.lcz_far_excluded hCT hm' hC0 hC' hn' hZle) hm' hC0 hC' hn' h1' h2'
+  · have hZle : ∀ᵐ p ∂M.ν, p ∈ Z → η p ≤ 0 := by
+      filter_upwards [hηZ] with p hp hpZ
+      rw [hp hpZ]
+    have hαη : ∀ᵐ p ∂M.ν, η p ≠ 0 → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α := by
+      filter_upwards [hηZ, hα] with p hpZ hpα hη0
+      exact hpα fun hp => hη0 (hpZ hp)
+    exact H.lcz_dominates_caseC hRE hRI hαpos hRpos hαη
+      (H.lcz_far_excluded hCT hm hC0 hC hn hZle) hm hC0 hC hn h1 h2
 
 namespace AuxR1Setup
 
@@ -373,11 +567,11 @@ include H
 
 /-- **The residual after both cone cases.** If no cone direction is usable
 (`¬ ConeDirectionAvailable`), no first-best sharing off a usable `Z` is available
-(`¬ ConeFirstBestAvailable`), and `R > 0`, then on **every** measurable `Z` with bounded cone
+(`¬ ConeFirstBestAvailable`), and `R ≠ 0`, then on **every** measurable `Z` with bounded cone
 temptation the score at `a` is a function of `x` on `Zᶜ`. -/
 lemma noCone_score (hCD : ¬ M.ConeDirectionAvailable s a)
     (hFB : ¬ M.ConeFirstBestAvailable s a)
-    (hRpos : 0 < ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν)
+    (hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ≠ 0)
     {Z : Set (ℝ × Y)} (hZm : MeasurableSet Z) (hCT : M.ConeTemptationBounded s a Z) :
     ∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a := by
   by_contra hscore
@@ -392,7 +586,7 @@ lemma noCone_score (hCD : ¬ M.ConeDirectionAvailable s a)
     linarith
   rcases H.noConeDirection_cases hCD hZm hCT hw₂Z with hφ | ⟨α, hαpos, hα, -⟩
   · exact hscore hφ
-  · exact hFB ⟨hRpos, Z, hZm, hCT, hscore, α, hαpos, hα⟩
+  · exact hFB ⟨hR0, Z, hZm, hCT, hscore, α, hαpos, hα⟩
 
 end AuxR1Setup
 

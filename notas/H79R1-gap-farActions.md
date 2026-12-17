@@ -767,6 +767,32 @@ mensurável com tentação em cone limitada, o escore em `a` é função de `x` 
    tentação em cone é a integrada, que é ilimitada no resíduo, então não dá nada. Com `Z` = todo o
    espaço, `Zᶜ` é vazio, então também não dá nada. O ganho tem que vir de `Z` intermediários: por
    exemplo, `Z` = estados onde `∂H/∂w (s, b) ≥ 0` para todas as ações altas.
-2. Tratar o caso `R ≤ 0`: com `R < 0`, a direção espelhada (agente descendo) daria R1, se as
-   ações abaixo de `a` forem controláveis. Isso pede versões espelhadas de `caseC_bump` e
+2. Tratar o caso `R ≤ 0` [`R < 0` feito, seção 16.6]: com `R < 0`, a direção espelhada (agente
+   descendo) daria R1, se as ações abaixo de `a` forem controláveis. Isso pede versões espelhadas de `caseC_bump` e
    `caseC_loc`. `R = 0` parece genuinamente de segunda ordem.
+
+### 16.6. Caso C espelhado, `R < 0` [provado em Lean, 00:38 de 17/12]
+
+**`lcz_dominates_caseC_neg`.** É a mesma prova de `lcz_dominates_caseC`, com três trocas:
+
+- a direção tem `∫ η (f_a + κ f) = −1`;
+- o ponto de teste é `a − h`, e a localização usa `e = a − a'`;
+- a taxa do principal usa `c = −R/2`.
+
+Todos os ingredientes são simétricos em `b − a`: `near_expansion`, crescimento quadrático
+superior e inferior, `aux_r1_caseC_bump` e `aux_r1_caseC_loc`. O agente desce para `a' < a`, e o
+principal ganha `(−R)·(a − a')/2 − O(t²) > 0`.
+
+As ações abaixo de `a` não pedem nada novo. A direção `−η` também é nula em `Z`, então continua no
+cone. A exclusão unilateral (`lcz_far_excluded`, só `t ≥ 0`) já cobre as ações distantes dos dois
+lados, porque `far_below` trata `b < a`.
+
+**Generalização.** `ConeFirstBestAvailable` agora pede `R ≠ 0` em vez de `R > 0`.
+`lcz_dominates_firstBest` faz `rcases` no sinal: com `R > 0` usa `η`, com `R < 0` usa `−η`.
+
+**Resíduo atual** (`gap_noConeFirstBest`). Só pode ocorrer em um de dois casos:
+
+- **(a)** `R = 0` exatamente: o principal é indiferente, em primeira ordem, a mover a ação. Mover a
+  ação com partilha de primeiro ótimo em `Zᶜ` não dá ganho de primeira ordem.
+- **(b)** `R ≠ 0`, e em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x`
+  em `Zᶜ` (`noCone_score`).

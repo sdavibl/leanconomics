@@ -175,7 +175,7 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
 /-- **OPEN — no usable cone, no first-best sharing off a usable set.** Everything of
 `gap_noConeDirection`, and moreover `ConeFirstBestAvailable` fails. By `noCone_score`
 (`H79R1ConeC.lean`) this means: either the principal's marginal return
-`R = ∫ G(x − s)·f_a` is `≤ 0`, or on **every** measurable `Z` with bounded cone temptation the
+`R = ∫ G(x − s)·f_a` is `0`, or on **every** measurable `Z` with bounded cone temptation the
 score at `a` is a function of `x` alone on `Zᶜ` (a local non-informativeness off `Z`). See
 `notas/H79R1-gap-farActions.md`, section 16.5. -/
 theorem gap_noConeFirstBest

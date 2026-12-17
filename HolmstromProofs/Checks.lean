@@ -19,7 +19,8 @@ Expected:
   `lcz_sigma_le`, `lcz_delta_le`, `lcz_far_excluded`, `lcz_dominates_caseA`,
   `lcz_coneDirection`, `lcz_dominates`, `lcz_mrs_pos`, `coneCertificate_cases`,
   `noConeDirection_cases`, `aux_cone_offZ_direction`, `lcz_dominates_caseC`,
-  `lcz_offZ_direction`, `lcz_dominates_firstBest` and `noCone_score`:
+  `lcz_offZ_direction`, `lcz_dominates_caseC_neg`, `lcz_dominates_firstBest` and
+  `noCone_score`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
@@ -100,3 +101,4 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcz_dominates_firstBest
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score
 #print axioms HolmstromProofs.H79R1.gap_noConeFirstBest
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_dominates_caseC_neg
