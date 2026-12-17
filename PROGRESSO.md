@@ -78,3 +78,29 @@ Cada entrada tem data (fuso local); o horário aparece quando foi registrado. St
   suporte completo. [verificado com `lake build`]
 - `Checks.lean`: todos os resultados, inclusive a segunda parte, dependem só de `propext`,
   `Classical.choice` e `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]
+
+## 2026-12-17 — Lemas 2.1 e 2.2 e participação ótima
+
+- `Linear.lean`: a cota superior de contratos lineares virou `VP_lin_le_formula`, e
+  `VP_lin_eq` dá a fórmula exata `V_P(α y) = max(0, (1-α) V_A(α y|A₀)/α)` para `α ∈ (0,1]`.
+  `one_sub_mul_VA₀_div_eq` é a segunda igualdade de (2.1). `lemma_2_2` é o enunciado do
+  artigo (`α > 0`, `V_P(α y) > 0`), sem a hipótese `V_P(α y) ≥ V_P(0)`, que não é necessária.
+  `VP_lin_zero_eq`: `V_P(0)` é o maior `E_F[y]` entre as ações conhecidas sem custo, e `0` se
+  não há nenhuma. [verificado com `lake build`]
+- `Theorem.lean :: optimal_share`: se `(F*, c*)` maximiza `φ` em `A₀` e `c* ≤ E_{F*}[y]`, a
+  participação `α* = √c*/√E_{F*}[y]` é ótima entre todos os contratos e garante
+  `(√E_{F*}[y] - √c*)²`. Com vários maximizadores, cada um dá uma participação ótima.
+  [verificado com `lake build`]
+- `Characterization.lean :: lemma_2_1`: para `w ≠ 0` com `V_P(w) ≥ V_P(0)`, `V_P(w)` é o mínimo
+  (`IsLeast`) de `E_F[y - w]` sobre `F ∈ Δ(Y)` com `E_F[w] ≥ V_A(w|A₀)`. A existência do
+  mínimo usa a compacidade do simplexo. O caso `E_F[w] = V_A(w|A₀)` mistura `F` com um ponto
+  que paga mais que `V_A(w|A₀)` e passa ao limite `ε → 0` (`le_of_forall_mix`).
+  `lemma_2_1_eq`: se `V_P(w) > 0`, todo minimizador tem `E_F[w] = V_A(w|A₀)`.
+  [verificado com `lake build`]
+- `Checks.lean`: os 23 resultados listados dependem só de `propext`, `Classical.choice` e
+  `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]
+
+## Fora do escopo
+
+- `Y` compacto qualquer e `A₀` compacto qualquer (distribuições de Borel, topologia fraca,
+  contratos contínuos); extensões da Seção 3; Apêndices B a D.

@@ -1,7 +1,8 @@
 /-
-Guarantees of linear contracts in Carroll (2015), Section 2.3: the lower bound (2.1), the zero
-contract, and an upper bound by `M = max_{(F,c) ∈ A₀} φ(F, c)`, where `φ` is the value (2.11)
-`(√E_F[y] - √c)²` when `c ≤ E_F[y]`, and `0` otherwise.
+Guarantees of linear contracts in Carroll (2015), Section 2.3: the lower bound (2.1), the exact
+formula (2.3) of Lemma 2.2 (also at `α = 0`), and the upper bound by
+`M = max_{(F,c) ∈ A₀} φ(F, c)`, where `φ` is the value (2.11) `(√E_F[y] - √c)²` when
+`c ≤ E_F[y]`, and `0` otherwise.
 -/
 import CarrollProofs.Compare
 

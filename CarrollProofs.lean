@@ -8,4 +8,5 @@ import CarrollProofs.Compare
 import CarrollProofs.Linear
 import CarrollProofs.Theorem
 import CarrollProofs.Uniqueness
+import CarrollProofs.Characterization
 import CarrollProofs.Example
