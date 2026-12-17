@@ -134,6 +134,7 @@ geral exige argumentos novos:
 | `gap_noConeFirstBest` | o anterior, sem primeiro ótimo fora de um `Z` utilizável: `R = 0`, ou em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x` em `Zᶜ` (`noCone_score`) | **`sorry` — dívida aberta**; nota, seções 16.5–16.6 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado e **não uniformemente integrável** perto de `a`, razão de verossimilhança ilimitada perto de `a`, e cauda superior da utilidade do agente não UI perto de `a` ou principal não integrável (nota, seções 14.2–14.3) | **`sorry` — dívida aberta** |
+| `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada a partir dos lemas acima, com a dívida **só** em `gap_noConeFirstBest` |
 | `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeFirstBest` e `gap_noRouteWitness` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e

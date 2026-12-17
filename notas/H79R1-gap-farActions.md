@@ -926,3 +926,14 @@ de primeiro ótimo (`mrs < α` significa salário relativamente alto para o agen
 `R = 0` exige então controlar a contribuição de `Z` em `∫ G(x − s) f_a`. Uma hipótese
 suficiente, a sinalizar como proposta alternativa, seria `F_a ≤ 0` restrito a `Zᶜ` com `Z` de
 medida desprezível sob `f_a`. Ela não foi formalizada.
+
+### 16.9. Corolário: com payoff UI resta só o cone [provado em Lean, 01:22 de 17/12]
+
+`valuable_of_informative_of_payoffUI` tem as hipóteses e a conclusão de `valuable_of_informative`
+**mais** `PayoffUINear a`. Isso é uma proposta alternativa: não altera o enunciado original. A
+prova não chama `gap_noRouteWitness`. O `sorryAx` dela vem só de `gap_noConeFirstBest`, através
+de `gap_farActions`.
+
+Para modelos com resultado de segundo momento limitado perto de `a`, portanto, R1 se reduz
+inteiramente ao resíduo do cone: `R = 0` (seção 16.8) ou escore localmente não informativo fora
+de todo `Z` com tentação em cone limitada (seção 16.7).

@@ -443,4 +443,33 @@ theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.Derivs
   · exact gap_noRouteWitness M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior
       hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
 
+/-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
+reference's bounded payoff). The case without a route witness does not occur
+(`routeEIWitness_of_payoffUI`), so the only debt left is `gap_noConeFirstBest`, through
+`gap_farActions`. -/
+theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hUI : M.PayoffUINear a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
+    hAD, hDc⟩
+  have hpay : M.RouteEIWitness s a := H.routeEIWitness_of_payoffUI hUI
+  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
+  by_cases hRF : M.auxR1RouteF a
+  · exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
+  · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF
+
 end HolmstromProofs.H79R1

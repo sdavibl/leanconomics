@@ -29,6 +29,8 @@ Expected:
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
   `gap_temptationUnbounded` and `gap_noConeDirection`: also `sorryAx`, coming only from
   `gap_noConeFirstBest` and `gap_noRouteWitness`.
+* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_noConeFirstBest`
+  (its proof does not call `gap_noRouteWitness`).
 -/
 import HolmstromProofs
 
@@ -37,6 +39,7 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_compactUpperSlices
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_isClosed_of_bddAbove
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_candidate
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI
 #print axioms HolmstromProofs.H79R1RouteF.routeF_not_implied_by_utility_hypotheses
 #print axioms HolmstromProofs.H79R1.H_shift_le
 #print axioms HolmstromProofs.H79R1.routeF_of_farUtilityBoundedBelow

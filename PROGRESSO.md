@@ -432,3 +432,9 @@ alternativa) e atacar `gap_noRouteWitness`.
   Borch. No resíduo do cone só vale `mrs ≤ α` em `Z`, e a comonotonicidade pode falhar entre `Z`
   e `Zᶜ`. Nota, seção 16.8, sem Lean novo.
 - README: a linha de `gap_noRouteWitness` agora descreve o resíduo atual (payoff não UI).
+
+## 2026-12-17 01:22 — R1 com payoff UI depende só do cone
+
+- `valuable_of_informative_of_payoffUI` [verificado; `sorryAx` só via `gap_noConeFirstBest`]:
+  as hipóteses da referência mais `PayoffUINear a`, proposta alternativa sinalizada no README e
+  na nota (seção 16.9).
