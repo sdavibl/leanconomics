@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1Temptation.lean` | resíduo: ações distantes excluídas por cota na utilidade marginal integrada no contrato; provado |
 | `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de razão de verossimilhança limitada ou de utilidade limitada com principal integrável; provado |
 | `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
@@ -123,10 +124,11 @@ geral exige argumentos novos:
 | `gap_cliffAboveMinPay` | payoff limitado, `¬ RouteF` e penhasco acima de `c` | provada por casos sobre a faixa segura informativa; a dívida ficou em `gap_noSafeBand` |
 | `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
 | `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | provada por casos sobre a massa abaixo do penhasco; a dívida ficou em `gap_payTouchesCliff` |
-| `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | **`sorry` — dívida aberta**; nota, seções 11–13 |
+| `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | provada por casos sobre a tentação integrada; a dívida ficou em `gap_temptationUnbounded` |
+| `gap_temptationUnbounded` | o anterior, com `E_b[|∂H/∂w (s, b)|]` ilimitada nas ações altas: estados pagos logo abaixo do penhasco com massa que some, mas devagar | **`sorry` — dívida aberta**; nota, seções 11–15 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado, razão de verossimilhança ilimitada perto de `a`, e utilidade do agente ilimitada perto de `a` ou principal não integrável | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_payTouchesCliff` e `gap_noRouteWitness` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_temptationUnbounded` e `gap_noRouteWitness` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
 `RouteI` (com `hpay : RouteEIWitness`: payoff limitado, razão de verossimilhança limitada, ou
@@ -248,12 +250,29 @@ usam de outro modo. Uma razão de verossimilhança localmente limitada também d
 | `RouteEIWitness`, `lcu_routeE_routeI` | as três testemunhas (payoff limitado, razão limitada, utilidade limitada + principal integrável) dão as duas rotas | provada, sem `sorry` |
 | `clModel_utilityBoundedNear` | o modelo do penhasco tem utilidade limitada perto de `a > 1` para todo contrato com `s ≥ 0`, **qualquer que seja o payoff** | provada, sem `sorry` |
 
+### Tentação integrada (`HolmstromProofs/H79R1Temptation.lean`)
+
+Pela concavidade de `H(·, b)`, a perturbação muda a utilidade esperada da ação alta `b` em no
+máximo `K|t|C·E_b[|∂H/∂w (s, b)|]`. Basta limitar essa média, e não a derivada ponto a ponto.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `IntegratedTemptationBounded` | `E_b[1{s ∈ [c + γ, m]}·|∂H/∂w (s, b)|]` integrável e limitada nas ações `b ≥ a + ρ` | definição |
+| `lci_delta_le` | `EU_σ(b) − EU_s(b) ≤ K|t|C·E_b[...]` (tangente de uma função côncava) | provada, sem `sorry` |
+| `lci_far_excluded`, `lci_dominates` | exclusão das ações distantes e R1, sem payoff limitado e sem `RouteF` | provadas, sem `sorry` |
+
+No modelo do penhasco a condição só falha por estados pagos estritamente abaixo do penhasco
+cuja massa some mais devagar que `exp(−b(1 − s))`. A nota (seção 15) mostra um exemplo em que a
+perturbação que **sobe** esse pagamento torna as ações muito altas lucrativas para todo `t`.
+É o primeiro mecanismo concreto em que a abordagem local quebra, mas ainda não é contraexemplo
+a R1.
+
 ### Verificação
 
-`lake build` passa (8591 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8592 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
-isso vem apenas de `gap_payTouchesCliff` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
+isso vem apenas de `gap_temptationUnbounded` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação

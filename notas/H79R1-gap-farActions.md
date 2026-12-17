@@ -473,3 +473,60 @@ e `b ∈ [a − ρ, a + ρ]` com `ρ = (a − 1)/2` vale `−1 − exp(a + ρ) �
 (`−exp(−w)` em `[c, ∞)`) é limitada; utilidades ilimitadas acima (CRRA com `γ < 1`, log) é que
 podem gerar os buracos de semicontinuidade, e só quando a razão de verossimilhança também é
 ilimitada.
+
+## 15. Tentação integrada [provado em Lean, 22:39]
+
+**Ideia.** `RouteF` limita `∂H/∂w (w, b)` **ponto a ponto**, em toda uma faixa de pagamentos.
+A exclusão das ações distantes só precisa de uma cota para a variação da utilidade esperada da
+ação alta `b` sob a perturbação `σ = s + τ`, com `|τ| ≤ K|t|C` no conjunto bom e `τ = 0` fora
+dele. Pela concavidade de `H(·, b)` (`tangent_le`):
+
+    H(s + τ, b) − H(s, b) ≤ τ·∂H/∂w (s, b) ≤ K|t|C·|∂H/∂w (s, b)|,
+
+e portanto `EU_σ(b) − EU_s(b) ≤ K|t|C·E_b[|∂H/∂w (s, b)|·1{s ∈ [c + 1/K, d + K]}]`. Basta então
+que essa **utilidade marginal integrada no contrato** seja limitada nas ações altas.
+
+**Condição** (`IntegratedTemptationBounded`, em `H79R1Temptation.lean`): para todos `γ > 0`, `m`
+e `ρ > 0`, existe `L` tal que, para toda ação `b ≥ a + ρ`, a função
+`1{s ∈ [c + γ, m]}·|∂H/∂w (s, b)|·f(·, b)` é integrável, com integral `≤ L`.
+
+**Provado** (sem `sorry`):
+
+- `lci_delta_le`: a cota unilateral acima.
+- `lci_far_excluded`: exclusão das ações distantes. A estrutura é a de `lc_far_excluded`, com a
+  separação uniforme `hsep` acima de `a` e `far_below` da referência abaixo de `a`.
+- `lci_dominates`: R1 com `RouteE`, `RouteI` e `IntegratedTemptationBounded`, sem payoff limitado
+  e sem `RouteF`.
+- `gap_payTouchesCliff` passa a ser provado por casos, e a dívida fica em
+  **`gap_temptationUnbounded`**: além de tudo o que já se assumia, a tentação integrada é
+  ilimitada.
+
+**No modelo do penhasco.** `∂H/∂w = exp(−w) + exp(b(1 − w))`. Nos estados pagos no penhasco ou
+acima dele (`s ≥ 1`), a derivada é `≤ 2`, qualquer que seja a massa. A tentação integrada só
+explode por estados pagos **estritamente abaixo** do penhasco, cuja massa sob `b` some mais
+devagar que `exp(−b(1 − s))`. Junto com `¬BelowCliffMass`, que impede a massa abaixo do penhasco
+de punir as ações altas, sobra uma faixa fina, que difere só por fatores subexponenciais:
+
+- `¬BelowCliffMass`: grosso modo, a massa no nível `1 − ε'` é `O(b·exp(−b(ε' − ε)))` para todo
+  `ε > 0`;
+- `¬IntegratedTemptationBounded`: a massa no nível `1 − ε'` **não** é `O(exp(−bε'))`.
+
+Exemplo do resíduo: um estado pago `1 − ε'` com massa `b·exp(−bε')` sob a ação `b`. A utilidade
+desse estado contribui com `≈ −1` (não pune), a tentação marginal com `≈ b` (explode). Só que o
+ganho **efetivo** de subir o pagamento desse estado em `τ` é
+`≈ (1 − exp(−bτ))·exp(bε')/b·b·exp(−bε') = 1 − exp(−bτ)`: limitado, mas **não** vai a `0` de
+modo uniforme em `b`. Então, para todo `t > 0`, alguma ação muito alta ganha `≈ 1` com a
+perturbação que sobe esse estado. Se a folga `EU_s(a) − EU_s(b)` dessas ações for menor que `1`,
+a perturbação local que sobe esse pagamento **falha** de verdade. Esse é o primeiro mecanismo
+concreto em que a abordagem local quebra, e não só a técnica de prova.
+
+**O que isso ainda não é.** Não é contraexemplo a R1:
+
+1. a tricotomia pode escolher `η ≤ 0` nesse estado (baixar o pagamento perto do penhasco só
+   piora as ações altas). Esse é o caminho do cone da seção 11.3;
+2. R1 pede algum contrato dominante, não necessariamente perto de `s`.
+
+**Próximo passo sugerido.** A cota da tentação pode ser **unilateral**. Se a perturbação só
+**baixa** o pagamento nos estados abaixo do penhasco (`τ ≤ 0` ali), esses estados não tentam
+nenhuma ação alta, porque `H(·, b)` é crescente (`∂H/∂w > 0` no modelo). Isso pede a tricotomia
+em cone, com direções de sinal restrito, que ainda não existe em Lean.

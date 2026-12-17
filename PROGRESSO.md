@@ -280,3 +280,17 @@ desprezível", ou `gap_unboundedPayoff`.
 
 **Próximo passo:** voltar a `gap_payTouchesCliff` (a dívida principal, que vale em todos os
 regimes de payoff com testemunha).
+
+## 2026-12-16 22:39 — Tentação integrada
+
+- Novo `HolmstromProofs/H79R1Temptation.lean` [verificado, sem `sorryAx`]:
+  `IntegratedTemptationBounded` (cota em `E_b[|∂H/∂w (s, b)|]` nas ações altas), `lci_delta_le`
+  (concavidade), `lci_far_excluded` e `lci_dominates`.
+- `gap_payTouchesCliff` agora é provado por casos; a dívida ficou em `gap_temptationUnbounded`.
+- Nota, seção 15 [hipótese, analítico]: exemplo no modelo do penhasco em que a perturbação que
+  sobe um pagamento logo abaixo do penhasco dá ganho `≈ 1 − exp(−bτ)` às ações muito altas, que
+  não vai a 0 de modo uniforme. É o primeiro mecanismo em que a abordagem local quebra.
+- Edição de arquivos só pelas ferramentas de edição: `sed -i` pedia autorização.
+
+**Próximo passo:** perturbação **unilateral** (só baixar o pagamento abaixo do penhasco), que pede
+uma tricotomia em cone.

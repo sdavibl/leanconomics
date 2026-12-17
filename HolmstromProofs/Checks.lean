@@ -13,11 +13,12 @@ Expected:
   `lch_far_excluded'`, `exH_highActionUnattractive`, the `clModel_*` lemmas,
   `belowCliffMass_of_payCeiling`, `lcm_far_excluded`, `lcm_dominates` and
   `of_boundedPayoff_of_belowCliffMass`, `lcu_routeE`, `lcu_routeI`, `lcu_routeE_of_utility`,
-  `lcu_routeE_routeI`, `clModel_utilityBoundedNear` and `routeE_routeI_of_pay`:
+  `lcu_routeE_routeI`, `clModel_utilityBoundedNear`, `routeE_routeI_of_pay`, `lci_delta_le`,
+  `lci_far_excluded` and `lci_dominates`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
-  `gap_noSafeBand` and `gap_highActionsAttractive`: also `sorryAx`, coming only from
-  `gap_payTouchesCliff` and `gap_noRouteWitness`.
+  `gap_noSafeBand`, `gap_highActionsAttractive` and `gap_payTouchesCliff`: also `sorryAx`,
+  coming only from `gap_temptationUnbounded` and `gap_noRouteWitness`.
 -/
 import HolmstromProofs
 
@@ -66,3 +67,8 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_routeI
 #print axioms HolmstromProofs.H79R1CliffModel.clModel_utilityBoundedNear
 #print axioms HolmstromProofs.H79R1.gap_noRouteWitness
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lci_delta_le
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lci_far_excluded
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lci_dominates
+#print axioms HolmstromProofs.H79R1.gap_payTouchesCliff
+#print axioms HolmstromProofs.H79R1.gap_temptationUnbounded

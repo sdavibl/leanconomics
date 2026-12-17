@@ -23,11 +23,12 @@ Structure (each piece is a separate declaration):
 * `gap_farActions`           — `RouteE`, `RouteI`, `RouteF` false: proved by cases on the cliff
   (`H79R1Cliff.lean`); above `c`, by cases on a safe informative band (`H79R1Band.lean`), then
   on an unattractive pay ceiling (`H79R1HighAction.lean`) and on mass below the cliff
-  (`H79R1BelowCliff.lean`), with the debt left in `gap_payTouchesCliff` — OPEN (`sorry`).
+  (`H79R1BelowCliff.lean`), then on the integrated temptation (`H79R1Temptation.lean`), with
+  the debt left in `gap_temptationUnbounded` — OPEN (`sorry`).
 * `gap_noRouteWitness`       — OPEN (`sorry`): none of the three witnesses for `RouteE` and
   `RouteI` holds.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_payTouchesCliff` and `gap_noRouteWitness`.
+  its only debt is `gap_temptationUnbounded` and `gap_noRouteWitness`.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
@@ -37,6 +38,7 @@ import HolmstromProofs.H79R1Band
 import HolmstromProofs.H79R1HighAction
 import HolmstromProofs.H79R1BelowCliff
 import HolmstromProofs.H79R1Unbounded
+import HolmstromProofs.H79R1Temptation
 
 open MeasureTheory Set Filter Topology
 
@@ -168,13 +170,38 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     hAD, hDc⟩
   exact H.lcu_routeE_routeI hpay
 
-/-- **OPEN — far actions, pay touching the cliff.** `RouteE` and `RouteI` hold (with a
-`RouteEIWitness`), `RouteF` fails, the cliff is above `c`, there is no safe
-informative band, every high action stays attractive at the pay ceiling of `s`, **and**
-`BelowCliffMass` fails: no set of states paid at most some level carries enough mass, along the
-high actions, to make them unattractive. In the cliff model (`H79R1CliffModel.lean`) this means
-that, along the high actions, the mass of every set paid strictly below the cliff vanishes
-(`clModel_belowCliffMass`). See `notas/H79R1-gap-farActions.md`, sections 13–14. -/
+/-- **OPEN — far actions, unbounded integrated temptation.** Everything of
+`gap_payTouchesCliff`, and moreover `IntegratedTemptationBounded` fails: along the high actions,
+the expected marginal utility at the contract, `E_b[|∂H/∂w (s, b)|]` over the states paid in some
+band `[c + γ, m]`, is unbounded. In the cliff model this needs states paid strictly below the
+cliff whose mass under the high actions vanishes, but more slowly than
+`exp(−b·(cliff − s))`. See `notas/H79R1-gap-farActions.md`, section 15. -/
+theorem gap_temptationUnbounded
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hpay : M.RouteEIWitness s a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **Far actions, pay touching the cliff**, proved by cases: with a bounded integrated
+temptation it is closed by `lci_dominates` (`H79R1Temptation.lean`); otherwise it rests on
+`gap_temptationUnbounded`. Here `RouteE` and `RouteI` hold, `RouteF` fails, the cliff is above
+`c`, there is no safe informative band, every high action stays attractive at the pay ceiling of
+`s`, and `BelowCliffMass` fails. See `notas/H79R1-gap-farActions.md`, sections 13–15. -/
 theorem gap_payTouchesCliff
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -193,7 +220,12 @@ theorem gap_payTouchesCliff
     (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
     (hBC : ¬ M.BelowCliffMass s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hIT : M.IntegratedTemptationBounded s a
+  · exact M.lci_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2
+      hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hIT
+  · exact gap_temptationUnbounded M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
+      hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU hBC
+      hIT
 
 /-- **Far actions, attractive high actions**, proved by cases: with mass below the cliff it is
 closed by `lcm_dominates` (`H79R1BelowCliff.lean`); otherwise it rests on
