@@ -23,12 +23,14 @@ Structure (each piece is a separate declaration):
 * `gap_farActions`           — `RouteE`, `RouteI`, `RouteF` false: proved by cases on the cliff
   (`H79R1Cliff.lean`); above `c`, by cases on a safe informative band (`H79R1Band.lean`), then
   on an unattractive pay ceiling (`H79R1HighAction.lean`) and on mass below the cliff
-  (`H79R1BelowCliff.lean`), then on the integrated temptation (`H79R1Temptation.lean`), with
-  the debt left in `gap_temptationUnbounded` — OPEN (`sorry`).
-* `gap_noRouteWitness`       — OPEN (`sorry`): none of the three witnesses for `RouteE` and
+  (`H79R1BelowCliff.lean`), then on the integrated temptation (`H79R1Temptation.lean`), then on
+  the cone (`H79R1ConeFar.lean`, `H79R1ConeC.lean`, `H79R1ConeCover.lean`), with the debt left
+  in `gap_coneRZero` (`R = 0`) and `gap_noConeCover` (the cone filter does not cover) — OPEN
+  (`sorry`).
+* `gap_noRouteWitness`       — OPEN (`sorry`): none of the four witnesses for `RouteE` and
   `RouteI` holds.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_temptationUnbounded` and `gap_noRouteWitness`.
+  its only debt is `gap_coneRZero`, `gap_noConeCover` and `gap_noRouteWitness`.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
@@ -41,6 +43,7 @@ import HolmstromProofs.H79R1Unbounded
 import HolmstromProofs.H79R1Temptation
 import HolmstromProofs.H79R1ConeFar
 import HolmstromProofs.H79R1ConeC
+import HolmstromProofs.H79R1ConeCover
 
 open MeasureTheory Set Filter Topology
 
@@ -172,12 +175,71 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     hAD, hDc⟩
   exact H.lcu_routeE_routeI hpay
 
-/-- **OPEN — no usable cone, no first-best sharing off a usable set.** Everything of
-`gap_noConeDirection`, and moreover `ConeFirstBestAvailable` fails. By `noCone_score`
-(`H79R1ConeC.lean`) this means: either the principal's marginal return
-`R = ∫ G(x − s)·f_a` is `0`, or on **every** measurable `Z` with bounded cone temptation the
-score at `a` is a function of `x` alone on `Zᶜ` (a local non-informativeness off `Z`). See
-`notas/H79R1-gap-farActions.md`, section 16.5. -/
+/-- **OPEN — `R = 0` (frozen).** Everything of `gap_noConeFirstBest`, and moreover the
+principal's marginal return `R = ∫ G(x − s)·f_a` is `0`. The reference excludes it only under
+global Borch (`R_pos`, Proposition 1); here `mrs = α` holds only off the temptation core. See
+`notas/H79R1-gap-farActions.md`, section 16.8. -/
+theorem gap_coneRZero
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hpay : M.RouteEIWitness s a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hCD : ¬ M.ConeDirectionAvailable s a)
+    (hFB : ¬ M.ConeFirstBestAvailable s a)
+    (hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν = 0) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **OPEN — the cone filter does not cover.** Everything of `gap_noConeFirstBest`, with
+`R ≠ 0`, and moreover no sequence of measurable sets with bounded cone temptation has a
+`ν`-null intersection (`¬ ConeFilterCovers`). A cover would close the case
+(`false_of_coneFilterCovers`), so what is left is a condition on temptation alone: a set of
+positive measure each of whose positive-measure subsets has unbounded cone temptation. See
+`notas/H79R1-gap-farActions.md`, section 16.10. -/
+theorem gap_noConeCover
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hpay : M.RouteEIWitness s a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hCD : ¬ M.ConeDirectionAvailable s a)
+    (hFB : ¬ M.ConeFirstBestAvailable s a)
+    (hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ≠ 0)
+    (hcov : ¬ M.ConeFilterCovers s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **No usable cone, no first-best sharing off a usable set**, proved by cases. With `R = 0` it
+rests on `gap_coneRZero`. With `R ≠ 0`, `noCone_score` makes the score at `a` a function of `x`
+alone off every measurable `Z` with bounded cone temptation; an enumerable cover by such sets
+then gives `Eq16At a`, which contradicts `no16` (`false_of_coneFilterCovers`,
+`H79R1ConeCover.lean`), and without a cover it rests on `gap_noConeCover`. See
+`notas/H79R1-gap-farActions.md`, sections 16.5, 16.8 and 16.10. -/
 theorem gap_noConeFirstBest
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -199,7 +261,20 @@ theorem gap_noConeFirstBest
     (hCD : ¬ M.ConeDirectionAvailable s a)
     (hFB : ¬ M.ConeFirstBestAvailable s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν = 0
+  · exact gap_coneRZero M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU hBC hIT
+      hCD hFB hR0
+  by_cases hcov : M.ConeFilterCovers s a
+  · obtain ⟨D, hDA, hDc, hAD⟩ :=
+      (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+    have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+      hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf,
+      hDA, hAD, hDc⟩
+    exact (H.false_of_coneFilterCovers hCD hFB hR0 hcov).elim
+  · exact gap_noConeCover M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU hBC hIT
+      hCD hFB hR0 hcov
 
 /-- **No usable cone**, proved by cases: with first-best sharing off a usable `Z` it is closed by
 `lcz_dominates_firstBest` (`H79R1ConeC.lean`); otherwise it rests on `gap_noConeFirstBest`. Here

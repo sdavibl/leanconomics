@@ -29,10 +29,11 @@ Expected:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
-  `gap_temptationUnbounded` and `gap_noConeDirection`: also `sorryAx`, coming only from
-  `gap_noConeFirstBest` and `gap_noRouteWitness`.
-* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_noConeFirstBest`
-  (its proof does not call `gap_noRouteWitness`).
+  `gap_temptationUnbounded`, `gap_noConeDirection` and `gap_noConeFirstBest`: also `sorryAx`,
+  coming only from the three leaves `gap_coneRZero` (`R = 0`, frozen), `gap_noConeCover`
+  (`¬ ConeFilterCovers`) and `gap_noRouteWitness`.
+* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_coneRZero` and
+  `gap_noConeCover` (its proof does not call `gap_noRouteWitness`).
 -/
 import HolmstromProofs
 
@@ -115,6 +116,8 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcz_dominates_firstBest
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score
 #print axioms HolmstromProofs.H79R1.gap_noConeFirstBest
+#print axioms HolmstromProofs.H79R1.gap_coneRZero
+#print axioms HolmstromProofs.H79R1.gap_noConeCover
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_dominates_caseC_neg
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.coneWeight_anti
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.coneWeight_inter_le

@@ -452,3 +452,12 @@ alternativa) e atacar `gap_noRouteWitness`.
   Ressalva corrigida e marcada como tal.
 - O subcaso `R = 0` segue congelado. `gap_noConeFirstBest` não foi reestruturado: o lema está
   provado, mas ainda não corta o `sorry`. Build com 8597 jobs.
+
+## 2026-12-17 01:47 — `gap_noConeFirstBest` dividido em duas dívidas
+
+- `gap_noConeFirstBest` agora é provado por casos [verificado; `sorryAx` só pelas folhas]:
+  - `R = 0` vai para `gap_coneRZero`, congelado;
+  - `R ≠ 0` com cobertura cai em contradição por `false_of_coneFilterCovers`;
+  - `R ≠ 0` sem cobertura vai para `gap_noConeCover`.
+- Folhas abertas de R1: `gap_coneRZero`, `gap_noConeCover` e `gap_noRouteWitness`. README,
+  `Checks.lean` e nota (seção 16.11) atualizados.

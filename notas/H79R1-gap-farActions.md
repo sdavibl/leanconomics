@@ -978,3 +978,16 @@ de locação com o penhasco, onde a razão de verossimilhança cai como `exp(−
 
 **Ressalva técnica.** Se `max(−H_w, 0)` não tiver integral limitada nas ações altas, `𝓕` pode ser
 vazio. Aí o resíduo do escore é vazio e o cone não dá informação nenhuma.
+
+### 16.11. Divisão formal de `gap_noConeFirstBest` [provado em Lean, 01:47 de 17/12]
+
+`gap_noConeFirstBest` não tem mais `sorry` próprio. É provado por casos, em `H79R1.lean`:
+
+1. `R = 0` → `gap_coneRZero` (**dívida aberta, congelada**; seção 16.8).
+2. `R ≠ 0` e `ConeFilterCovers s a` → contradição, por `false_of_coneFilterCovers` (seção 16.10).
+   O setup `AuxR1Setup` é montado ali mesmo, com o denso enumerável de `A`.
+3. `R ≠ 0` e `¬ ConeFilterCovers s a` → `gap_noConeCover` (**dívida aberta**).
+
+As folhas com `sorry` de toda a árvore de R1 são agora três: `gap_coneRZero`, `gap_noConeCover` e
+`gap_noRouteWitness`. A primeira é o análogo local de `μ = 0`. A segunda é uma condição só sobre a
+tentação das ações altas, sem escore. A terceira só existe se o payoff não for UI perto de `a`.
