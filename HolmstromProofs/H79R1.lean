@@ -34,9 +34,13 @@ Structure (each piece is a separate declaration):
   17/12, the former leaf `gap_noRouteWitness`.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
   its only debt is `gap_noConeCover`, `gap_routeIDegenerate` and `gap_noRouteE`.
-* `valuable_of_informative_of_payoffUI_of_majorant` — alternative proposal (payoff uniformly
-  integrable near `a`, utility nondecreasing in the wage at the high actions and a measurable
-  majorant of the temptation ratio), proved with no `sorry`.
+* `valuable_of_informative_of_routeFacts` — alternative proposal (the reference's hypotheses
+  plus `RouteE` and `RouteI` themselves); its only debt is `gap_noConeCover`.
+* `valuable_of_informative_of_routeFacts_of_majorant` — alternative proposal (`RouteE`,
+  `RouteI`, utility nondecreasing in the wage at the high actions and a measurable majorant of
+  the temptation ratio), proved with no `sorry`.
+* `valuable_of_informative_of_payoffUI` and `valuable_of_informative_of_payoffUI_of_majorant` —
+  the same two with a payoff uniformly integrable near `a`, which gives both routes.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
@@ -546,11 +550,15 @@ theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.Derivs
   · exact gap_noRouteFacts M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior
       hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRR
 
-/-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
-reference's bounded payoff). The case without a route witness does not occur
-(`routeEIWitness_of_payoffUI`), so the only debt left is `gap_noConeFirstBest`, through
-`gap_farActions`. -/
-theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+/-- **`H79-R1` with the route facts** (alternative proposal, extra hypotheses `RouteE` and
+`RouteI`). Besides the reference's hypotheses it assumes the two local route facts themselves:
+`hRE` (the agent's expected utility at the contract is upper semicontinuous at the actions near
+`a`) and `hRI` (the principal's utility is integrable near `a` in the degenerate case `R = 0`,
+`principalEU(s, a) = 0`). It is weaker than asking `PayoffUINear a`, or any of the four witnesses
+of `RouteEIWitness`, which all give both routes. The two leaves of `gap_noRouteFacts` do not
+occur, so the only debt left is `gap_noConeCover`, through `gap_farActions`. -/
+theorem valuable_of_informative_of_routeFacts (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ)
     (hsb : M.IsSecondBest s a)
@@ -562,34 +570,27 @@ theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.Deri
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a)
     (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
-    (hUI : M.PayoffUINear a) :
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  obtain ⟨D, hDA, hDc, hAD⟩ :=
-    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
-  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
-    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
-    hAD, hDc⟩
-  have hpay : M.RouteEIWitness s a := H.routeEIWitness_of_payoffUI hUI
-  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
   by_cases hRF : M.auxR1RouteF a
-  · exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
-  · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hRF
+  · exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2
+      hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
+  · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hRF
 
-/-- **`H79-R1` with a uniformly integrable payoff and the majorant condition** (alternative
-proposal, extra hypotheses; no `sorry`). Besides the reference's hypotheses (minus `hunique`,
-which no step of this branch uses) it assumes:
+/-- **`H79-R1` with the route facts and the majorant condition** (alternative proposal, extra
+hypotheses; no `sorry`). Besides the reference's hypotheses (minus `hunique`, which no step of this
+branch uses) it assumes:
 
-* `hUI : PayoffUINear a`: the payoff is uniformly integrable near `a`;
+* `hRE`, `hRI`: the two local route facts `RouteE` and `RouteI`;
 * `hmono`: the agent's utility is nondecreasing in the wage at every action above `a`;
 * `hM : TemptationRatioMajorized s a`: the ratio `|∂H/∂w(s, b)|·f_b / f_a` has a measurable
   majorant for the actions above `a`.
 
-Until 17/12 it also asked `R ≠ 0`; the subcase `R = 0` is now closed by
-`false_of_coneFilterCovers_of_RZero` (`H79R1ConeRZero.lean`). The proof replays the case analysis
-of `valuable_of_informative_of_payoffUI` (through `gap_farActions` … `gap_noConeFirstBest`),
-closing each case with the lemma that closes it there. At the leaf, `false_of_majorant_all`
-replaces `gap_noConeCover`. -/
-theorem valuable_of_informative_of_payoffUI_of_majorant (hdens : M.Density)
+The proof replays the case analysis of `gap_farActions` … `gap_noConeFirstBest`, closing each case
+with the lemma that closes it there; at the leaf, `false_of_majorant_all` replaces
+`gap_noConeCover`. -/
+theorem valuable_of_informative_of_routeFacts_of_majorant (hdens : M.Density)
     (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ)
@@ -601,7 +602,7 @@ theorem valuable_of_informative_of_payoffUI_of_majorant (hdens : M.Density)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a)
     (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
-    (hUI : M.PayoffUINear a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
     (hmono : ∀ b ∈ M.A, a < b → ∀ w, 0 ≤ deriv (fun w => M.H w b) w)
     (hM : M.TemptationRatioMajorized s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
@@ -610,9 +611,6 @@ theorem valuable_of_informative_of_payoffUI_of_majorant (hdens : M.Density)
   have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
     hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
     hAD, hDc⟩
-  have hpay : M.RouteEIWitness s a := H.routeEIWitness_of_payoffUI hUI
-  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior
-    hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
   by_cases hRF : M.auxR1RouteF a
   · exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2
       hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
@@ -639,5 +637,73 @@ theorem valuable_of_informative_of_payoffUI_of_majorant (hdens : M.Density)
   · exact M.lcz_dominates_firstBest hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
       hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hFB
   exact (H.false_of_majorant_all hCD hFB hmono hM).elim
+
+/-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
+reference's bounded payoff). `PayoffUINear a` is a route witness (`routeEIWitness_of_payoffUI`),
+so both routes hold and this is a case of `valuable_of_informative_of_routeFacts`: the only debt
+left is `gap_noConeCover`. -/
+theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hUI : M.PayoffUINear a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
+    hAD, hDc⟩
+  have hpay : M.RouteEIWitness s a := H.routeEIWitness_of_payoffUI hUI
+  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
+  exact valuable_of_informative_of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hunique
+    hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI
+
+/-- **`H79-R1` with a uniformly integrable payoff and the majorant condition** (alternative
+proposal, extra hypotheses; no `sorry`). Besides the reference's hypotheses (minus `hunique`,
+which no step of this branch uses) it assumes:
+
+* `hUI : PayoffUINear a`: the payoff is uniformly integrable near `a`;
+* `hmono`: the agent's utility is nondecreasing in the wage at every action above `a`;
+* `hM : TemptationRatioMajorized s a`: the ratio `|∂H/∂w(s, b)|·f_b / f_a` has a measurable
+  majorant for the actions above `a`.
+
+Until 17/12 it also asked `R ≠ 0`; the subcase `R = 0` is now closed by
+`false_of_coneFilterCovers_of_RZero` (`H79R1ConeRZero.lean`). `PayoffUINear a` gives both routes
+(`routeEIWitness_of_payoffUI`), so this is a case of
+`valuable_of_informative_of_routeFacts_of_majorant`. -/
+theorem valuable_of_informative_of_payoffUI_of_majorant (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hUI : M.PayoffUINear a)
+    (hmono : ∀ b ∈ M.A, a < b → ∀ w, 0 ≤ deriv (fun w => M.H w b) w)
+    (hM : M.TemptationRatioMajorized s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
+    hAD, hDc⟩
+  have hpay : M.RouteEIWitness s a := H.routeEIWitness_of_payoffUI hUI
+  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior
+    hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
+  exact valuable_of_informative_of_routeFacts_of_majorant M hdens hderiv hFa h21 hGconc s a hsb
+    hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hmono hM
 
 end HolmstromProofs.H79R1

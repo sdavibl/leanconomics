@@ -538,3 +538,18 @@ alternativa) e atacar `gap_noRouteWitness`.
   valor-lixo da integral de Bochner. Com `G + κ` o modelo é economicamente idêntico, mas
   `DiffUnderIntegralAt` falha. `gap_noRouteE` é questão de regularidade (melhor resposta exata).
 - `lake build` passa (8600 jobs). README, `Checks.lean` e nota (seções 16.16 e 17) atualizados.
+
+## 2026-12-17 07:57 — Corolários com `RouteE` e `RouteI` como hipótese; folhas congeladas
+
+- Novo `valuable_of_informative_of_routeFacts` (proposta alternativa: hipóteses da referência
+  mais `RouteE` e `RouteI`), com a dívida só em `gap_noConeCover` [verificado com
+  `#print axioms`].
+- Novo `valuable_of_informative_of_routeFacts_of_majorant` (mais `H_w ≥ 0` nas ações altas e
+  `TemptationRatioMajorized`), **sem `sorry`** [verificado: só `propext`, `Classical.choice`,
+  `Quot.sound`].
+- As versões com `PayoffUINear a` viraram casos destas (o payoff UI dá as duas rotas); enunciados
+  inalterados e `valuable_of_informative_of_payoffUI_of_majorant` continua sem `sorry`
+  [verificado].
+- Congeladas as três folhas: `gap_noConeCover`, `gap_noRouteE` e `gap_routeIDegenerate`. Esta
+  última decorre da convenção do Mathlib `∫ = 0` para funções não integráveis (nota, seção 18).
+- `lake build` passa (8600 jobs). README, `Checks.lean` e nota (seção 18) atualizados.

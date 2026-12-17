@@ -1313,3 +1313,36 @@ que o artigo supõe implicitamente; as quatro testemunhas a dão.
 **Leitura do conjunto.** O desfecho honesto deste ramo é: **R1 vale sempre que `RouteE` e `RouteI`
 valem**, salvo a folha congelada `gap_noConeCover`. As duas folhas novas são de regularidade e de
 normalização, não de economia.
+
+## 18. Corolários com as rotas como hipótese; folhas congeladas [provado em Lean, 07:57 de 17/12]
+
+**Corolários** (em `HolmstromProofs/H79R1.lean`, propostas alternativas sinalizadas):
+
+- `valuable_of_informative_of_routeFacts`: as hipóteses da referência **mais** `RouteE` e
+  `RouteI`. A prova testa `RouteF`: com ele, `of_routeFacts`; sem ele, `gap_farActions`. A única
+  dívida é `gap_noConeCover` [verificado com `#print axioms`: tem `sorryAx`, e a árvore não passa
+  por `gap_noRouteFacts`].
+- `valuable_of_informative_of_routeFacts_of_majorant`: as hipóteses da referência (sem `hunique`)
+  **mais** `RouteE`, `RouteI`, `H_w ≥ 0` nas ações acima de `a` e `TemptationRatioMajorized s a`.
+  Refaz a análise de casos de `gap_farActions` … `gap_noConeFirstBest` e fecha a folha com
+  `false_of_majorant_all`. **Sem `sorry`** [verificado: só `propext`, `Classical.choice`,
+  `Quot.sound`].
+
+**Enfraquecimento de `PayoffUINear a`.** As duas versões com payoff UI
+(`valuable_of_informative_of_payoffUI` e `…_of_payoffUI_of_majorant`) passaram a ser provadas como
+casos das duas acima: `PayoffUINear a` dá uma testemunha (`routeEIWitness_of_payoffUI`), que dá as
+duas rotas (`routeE_routeI_of_pay`). Os enunciados não mudaram. A hipótese nova é mais fraca, pois é
+implicada por `PayoffUINear a`: qualquer uma das quatro testemunhas (payoff limitado, razão de verossimilhança
+local limitada, utilidade limitada com principal integrável, cauda superior UI com principal
+integrável) basta, e também modelos em que as rotas valem sem testemunha conhecida.
+
+**Folhas congeladas.** Ficam congeladas as três folhas com `sorry`:
+
+- `gap_noConeCover` (seção 16.16);
+- `gap_noRouteE` (seção 17): falha de semicontinuidade superior de uma integral finita, questão de
+  existência de melhor resposta exata;
+- `gap_routeIDegenerate` (seção 17): **decorre da convenção do Mathlib de que a integral de Bochner
+  de uma função não integrável vale `0`**. Só sob essa convenção `principalEU(s, b) = 0` nas ações
+  `b` não integráveis é compatível com a derivada que `DiffUnderIntegralAt` dá em `a`, e só quando
+  `R = 0` e `principalEU(s, a) = 0`. Com `G + κ` (o mesmo principal, outra normalização) a hipótese
+  de derivação falha. Não é um fenômeno econômico do modelo de Holmström.

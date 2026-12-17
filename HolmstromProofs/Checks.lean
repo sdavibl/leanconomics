@@ -30,9 +30,10 @@ Expected:
   `coneFilterCovers_of_majorant`, `false_of_majorant`, the subcase `R = 0`
   `noCone_score_or_firstBest`, `false_of_coneFilterCovers_of_RZero`,
   `false_of_coneFilterCovers_all`, `false_of_majorant_all`, the route facts
-  `agentIntegrable_near_of_quad` and `not_routeI_iff`, and
-  `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI and the
-  majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
+  `agentIntegrable_near_of_quad` and `not_routeI_iff`, the corollaries
+  `valuable_of_informative_of_routeFacts_of_majorant` (alternative proposal: `RouteE`, `RouteI`
+  and the majorant condition) and `valuable_of_informative_of_payoffUI_of_majorant` (payoff UI and
+  the majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
   `nm_payoffUI`, `nm_R_pos`, `nmModel_principalConcave`,
   `nmModel_principalMarginalUtilityPos` and `nmModel_majorantBranch`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
@@ -42,8 +43,8 @@ Expected:
   `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves `gap_noConeCover` (no
   majorant condition and `¬ ConeFilterCovers`, any sign of `R`), `gap_routeIDegenerate` (`RouteI`
   fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
-* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_noConeCover`
-  (its proof does not call `gap_noRouteFacts`).
+* `valuable_of_informative_of_routeFacts` and `valuable_of_informative_of_payoffUI`: also
+  `sorryAx`, coming only from `gap_noConeCover` (their proofs do not call `gap_noRouteFacts`).
 -/
 import HolmstromProofs
 
@@ -52,6 +53,8 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_compactUpperSlices
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_isClosed_of_bddAbove
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_candidate
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_majorant
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI_of_majorant
 #print axioms HolmstromProofs.H79R1RouteF.routeF_not_implied_by_utility_hypotheses

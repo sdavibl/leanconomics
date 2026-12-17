@@ -141,8 +141,10 @@ geral exige argumentos novos:
 | `gap_noRouteFacts` | `RouteE` ou `RouteI` falha. Substitui, desde 17/12 07:37, a antiga folha `gap_noRouteWitness` (nenhuma testemunha), que incluía modelos em que as duas rotas valem; a testemunha `hpay` saiu de toda a cadeia `gap_farActions` … `gap_noConeCover`, cujas dívidas ficaram mais gerais | provada por casos (nota, seção 17) |
 | `gap_routeIDegenerate` | `RouteI` falha, o que força `R = 0`, utilidade esperada do principal `0` em `a` e payoff do principal não integrável em ações que acumulam em `a` (`not_routeI_iff`): caso degenerado da integral de Bochner, artefato de normalização de `G` | **`sorry` — dívida aberta**; nota, seção 17 |
 | `gap_noRouteE` | `RouteI` vale e `RouteE` falha: a utilidade esperada do agente não é semicontínua superiormente em ações `b ≠ a` perto de `a`, embora seja integrável ali (`agentIntegrable_near_of_quad`); questão de regularidade (existência da melhor resposta) | **`sorry` — dívida aberta**; nota, seção 17 |
-| `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada a partir dos lemas acima, com a dívida **só** em `gap_noConeCover` |
-| `valuable_of_informative_of_payoffUI_of_majorant` | **proposta alternativa sinalizada**: as hipóteses da referência (sem `hunique`, que este ramo não usa) **mais** `PayoffUINear a`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` (até 17/12 07:19 pedia também `R ≠ 0`) | **provada, sem `sorry`**: refaz a análise de casos e fecha a folha com `false_of_majorant_all` (nota, seções 16.13 e 16.15) |
+| `valuable_of_informative_of_routeFacts` | **proposta alternativa sinalizada** (17/12 07:57): as hipóteses da referência **mais** `RouteE` e `RouteI` (as duas rotas locais perto de `a`), mais fraca que `PayoffUINear a` ou qualquer testemunha de `RouteEIWitness` | provada a partir dos lemas acima, com a dívida **só** em `gap_noConeCover` (nota, seção 18) |
+| `valuable_of_informative_of_routeFacts_of_majorant` | **proposta alternativa sinalizada** (17/12 07:57): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` | **provada, sem `sorry`**: refaz a análise de casos e fecha a folha com `false_of_majorant_all` (nota, seção 18) |
+| `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada como caso de `valuable_of_informative_of_routeFacts` (o payoff UI dá as duas rotas), com a dívida **só** em `gap_noConeCover` |
+| `valuable_of_informative_of_payoffUI_of_majorant` | **proposta alternativa sinalizada**: as hipóteses da referência (sem `hunique`, que este ramo não usa) **mais** `PayoffUINear a`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` (até 17/12 07:19 pedia também `R ≠ 0`) | **provada, sem `sorry`**, como caso de `valuable_of_informative_of_routeFacts_of_majorant` (nota, seções 16.13, 16.15 e 18) |
 | `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeCover`, `gap_routeIDegenerate` e `gap_noRouteE` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
@@ -331,11 +333,14 @@ só pode depender de `y` no núcleo desse filtro (`noCone_score_inter`; nota, se
 
 `lake build` passa (8600 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
-`valuable_of_informative_candidate`, `valuable_of_informative_of_payoffUI` e os `gap_*` provados
+`valuable_of_informative_candidate`, `valuable_of_informative_of_routeFacts`,
+`valuable_of_informative_of_payoffUI` e os `gap_*` provados
 por casos dependem de `sorryAx`, e isso vem apenas das três folhas `gap_noConeCover` (congelada),
-`gap_routeIDegenerate` e `gap_noRouteE`. Todas as
-outras declarações usam apenas `propext`,
-`Classical.choice` e `Quot.sound`.
+`gap_routeIDegenerate` e `gap_noRouteE` (os dois corolários com as rotas, só de
+`gap_noConeCover`). Todas as outras declarações usam apenas `propext`, `Classical.choice` e
+`Quot.sound`; entre elas os corolários sem `sorry` `valuable_of_informative_of_routeFacts_of_majorant`
+e `valuable_of_informative_of_payoffUI_of_majorant`. As três folhas estão **congeladas** desde
+17/12 07:57 (nota, seções 16.16, 17 e 18).
 
 ### Histórico: riscos previstos antes da primeira compilação
 
