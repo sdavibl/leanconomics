@@ -10,7 +10,7 @@ Expected:
   `routeFAbove_of_cliff`, `of_boundedPayoff_of_cliff`, `lc_dominates_of_safeBand`,
   `of_boundedPayoff_of_safeBand`, `exModel_routeFOn`, `lch_dominates`,
   `of_boundedPayoff_of_highActionUnattractive`, `of_boundedPayoff_of_payCeiling`,
-  `lch_far_excluded'` and `exH_highActionUnattractive`:
+  `lch_far_excluded'`, `exH_highActionUnattractive` and the `clModel_*` lemmas:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay` and
   `gap_noSafeBand`: also `sorryAx`, coming only from `gap_highActionsAttractive` and
@@ -42,3 +42,11 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.gap_noSafeBand
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_payCeiling
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lch_far_excluded'
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_agentRiskAverse
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_marginalDisutilityPos
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_isPreconnected
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_not_routeF
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_not_cliffAtOrBelowMinPay
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_routeFOn
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_H_gt
+#print axioms HolmstromProofs.H79R1CliffModel.clModel_not_payCeiling

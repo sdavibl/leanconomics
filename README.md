@@ -24,6 +24,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Cliff.lean` | caso "penhasco em `c` ou abaixo" de `gap_farActions`, provado; inclui cópias adaptadas de lemas da referência (duplicação sinalizada) |
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
+| `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo `gap_highActionsAttractive`; provado |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |

@@ -212,3 +212,14 @@ do penhasco), ou então atacar `gap_unboundedPayoff`.
   unilateral valer, nenhuma perturbação local domina, e só um argumento global decide R1.
 
 **Próximo passo:** `gap_unboundedPayoff`, ou a tricotomia em cone (trabalho grande).
+
+## 2026-12-16 21:25 — Modelo com penhasco e limite finito (lado da utilidade do resíduo)
+
+- Novo `HolmstromProofs/H79R1CliffModel.lean` [verificado com `lake build`, sem `sorryAx`]:
+  `H(w, b) = −exp(−w) − (exp(b(1−w)) − 2)/b`, `A = (1, ∞)`, `c = 0`. Para todo modelo com
+  esse `A`, `H` e `c`: valem as hipóteses de R1 que só envolvem `H`; `RouteF` falha; o penhasco
+  fica em `w = 1 > c`; a derivada é limitada acima do penhasco; e toda ação alta continua
+  atraente em pagamentos `≥ 1` (`H(w, b) > −exp(−w)`), logo o teto de `s` não é pouco atraente
+  quando `EU_s(a) ≤ −exp(−S)`.
+- Falta a parte que depende de `ν`, `f` e `G` (um `s` segundo melhor nesse modelo); teste
+  numérico em andamento.
