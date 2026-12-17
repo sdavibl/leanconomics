@@ -335,6 +335,103 @@ lemma lcz_dominates (M : GeneralSignalModel Y) (hdens : M.Density)
   obtain ⟨η, C, n, hm, hC0, hC, hn, hηZ, h1, h2, h3⟩ := H.lcz_coneDirection hZm hw₂Z hcert
   exact H.lcz_dominates_caseA hRE hRI hCT hm hC0 hC hn hηZ h1 h2 h3
 
+/-! ### What a Farkas certificate says -/
+
+namespace AuxR1Setup
+
+variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
+include H
+
+/-- The marginal rate of substitution of the shadow model is positive a.e. -/
+lemma lcz_mrs_pos : ∀ᵐ p ∂M.ν, 0 < SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 := by
+  filter_upwards [H.hG, H.hband, H.hH1] with p hGp hbp hHp
+  unfold SignalModel.auxGenMrs
+  exact div_pos (hGp (s p.1) ⟨hbp.1.le, hbp.2.le⟩) hHp
+
+/-- **Reading of the certificate.** If `Zᶜ` carries some of the first-order weight
+`w₂ = f_a' + κ f_a`, a Farkas certificate on `Z` means one of:
+
+* **(score)** off `Z`, the score at `a` depends on `x` only: `f_a = φ(x)·f` a.e. on `Zᶜ`
+  (`ψ₂ ≠ 0`); this is a *local* (at the action `a`) form of non-informativeness on `Zᶜ`;
+* **(first best)** off `Z` the sharing is first best, `mrs ≡ α > 0` a.e. on `Zᶜ`, and
+  `mrs ≤ α` a.e. on `Z` (`ψ₂ = 0`). -/
+lemma coneCertificate_cases {Z : Set (ℝ × Y)}
+    (hw₂Z : ¬ ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a = 0)
+    (hcert : M.ConeCertificate s a Z) :
+    (∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a) ∨
+    (∃ α : ℝ, 0 < α ∧
+      (∀ᵐ p ∂M.ν, p ∉ Z → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α) ∧
+      (∀ᵐ p ∂M.ν, p ∈ Z → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 ≤ α)) := by
+  obtain ⟨ψ₁, ψ₂, ψ₃, hψ₁, hψ₃, hψ, hoff, hon⟩ := hcert
+  -- `Zᶜ` is not null
+  have hZc : ¬ ∀ᵐ p ∂M.ν, p ∈ Z := fun h => hw₂Z (h.mono fun p hp hpZ => absurd hp hpZ)
+  by_cases hψ₂ : ψ₂ = 0
+  · subst hψ₂
+    have hf := H.support H.haA
+    have hm := H.lcz_mrs_pos
+    -- off `Z`: `ψ₁ + ψ₃ mrs = 0`
+    have hoff' : ∀ᵐ p ∂M.ν, p ∉ Z →
+        ψ₁ + ψ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = 0 := by
+      filter_upwards [hoff, hf] with p hp hfp hpZ
+      have e := hp hpZ
+      have e' : (ψ₁ + ψ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1) * M.f p.1 p.2 a = 0 := by
+        linarith
+      exact (mul_eq_zero.1 e').resolve_right hfp.ne'
+    have hψ₃pos : 0 < ψ₃ := by
+      rcases hψ₃.lt_or_eq with h | h
+      · exact h
+      · exfalso
+        have hψ₁' : ψ₁ ≠ 0 := hψ.resolve_right (fun h' => h' h.symm)
+        apply hZc
+        filter_upwards [hoff'] with p hp
+        by_contra hpZ
+        have := hp hpZ
+        rw [← h, zero_mul, add_zero] at this
+        exact hψ₁' this
+    refine Or.inr ⟨-ψ₁ / ψ₃, ?_, ?_, ?_⟩
+    · by_contra hα
+      push Not at hα
+      apply hZc
+      filter_upwards [hoff', hm] with p hp hmp
+      by_contra hpZ
+      have e := hp hpZ
+      have : SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = -ψ₁ / ψ₃ := by
+        field_simp; linarith
+      linarith
+    · filter_upwards [hoff'] with p hp hpZ
+      have e := hp hpZ
+      field_simp; linarith
+    · filter_upwards [hon, hf] with p hp hfp hpZ
+      have e := hp hpZ
+      have e' : (ψ₁ + ψ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1) * M.f p.1 p.2 a ≤ 0 := by
+        linarith
+      have e'' : ψ₁ + ψ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 ≤ 0 :=
+        nonpos_of_mul_nonpos_left e' hfp
+      rw [le_div_iff₀ hψ₃pos]
+      linarith
+  · refine Or.inl ⟨fun x => -(ψ₁ + ψ₂ * auxR1Kappa M s a x +
+      ψ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s x) / ψ₂, ?_⟩
+    filter_upwards [hoff] with p hp hpZ
+    have e := hp hpZ
+    field_simp
+    linarith
+
+/-- Under `¬ ConeDirectionAvailable` (the hypothesis of `gap_noConeDirection`), every measurable
+`Z` with bounded cone temptation and `w₂ ≢ 0` off `Z` falls into one of the two cases of
+`coneCertificate_cases`. -/
+lemma noConeDirection_cases (hCD : ¬ M.ConeDirectionAvailable s a) {Z : Set (ℝ × Y)}
+    (hZm : MeasurableSet Z) (hCT : M.ConeTemptationBounded s a Z)
+    (hw₂Z : ¬ ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a = 0) :
+    (∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a) ∨
+    (∃ α : ℝ, 0 < α ∧
+      (∀ᵐ p ∂M.ν, p ∉ Z → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α) ∧
+      (∀ᵐ p ∂M.ν, p ∈ Z → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 ≤ α)) := by
+  by_cases hcert : M.ConeCertificate s a Z
+  · exact H.coneCertificate_cases hw₂Z hcert
+  · exact absurd ⟨Z, hZm, hCT, hw₂Z, hcert⟩ hCD
+
+end AuxR1Setup
+
 end GeneralSignalModel
 
 end Papers.Holmstrom1979

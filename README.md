@@ -291,6 +291,11 @@ seção 15 da nota deixa de ser obstáculo para direções do cone. A direção 
 referência (`lcz_coneDirection`), e `lcz_dominates` dá R1 quando existe um cone utilizável
 (`ConeDirectionAvailable`). O resíduo é `gap_noConeDirection` (nota, seção 16.3).
 
+`coneCertificate_cases`, `noConeDirection_cases` e `lcz_mrs_pos` (provadas, sem `sorry`) dizem o
+que o certificado de Farkas em `Z` significa: o escore em `a` é função só de `x` em `Zᶜ`, ou a
+partilha é de primeiro ótimo em `Zᶜ` (`mrs ≡ α`, e `mrs ≤ α` em `Z`). O caso do escore é local (só a ação `a`), enquanto `IsInformative` da referência é global, então
+ele não contradiz `hinf` diretamente (nota, seção 16.4).
+
 ### Verificação
 
 `lake build` passa (8594 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do

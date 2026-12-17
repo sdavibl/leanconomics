@@ -652,7 +652,7 @@ e tem `ℓ₂ η₀ = 1`. Com isso, `aux_cone_trichotomy` dá:
   **`gap_noConeDirection`**, que tem todas as hipóteses anteriores mais
   `¬ ConeDirectionAvailable`.
 
-**O que o certificado diz** (esboço, não formalizado). Fora de `Z`, dividindo por `f > 0`:
+**O que o certificado diz** (formalizado em 00:14 de 17/12; ver seção 16.4). Fora de `Z`, dividindo por `f > 0`:
 
 `ψ₁ + ψ₂·(f_a/f + κ(x)) + ψ₃·mrs(x) = 0`.
 
@@ -675,8 +675,40 @@ estados pagos abaixo do penhasco, ou que a partilha seja de primeiro ótimo nos 
 
 **Próximos passos possíveis:**
 
-1. formalizar a leitura acima: certificado com `ψ₂ ≠ 0` ⇒ `f_a/f` mensurável em `x` em `Zᶜ`;
+1. formalizar a leitura acima [feito, seção 16.4];
 2. versão do caso C da referência para `Z` (`mrs` constante em `Zᶜ`, `mrs ≤ const` em `Z`);
 3. testar a leitura no modelo do penhasco com `y` informativo só abaixo do penhasco: se a
    tentação explode ali, é um candidato a contraexemplo do caminho local, não necessariamente de
    R1.
+
+### 16.4. Leitura formal do certificado [provado em Lean, 00:14 de 17/12]
+
+`coneCertificate_cases` (em `H79R1ConeFar.lean`, sem `sorry`). Suponha que `w₂ ≢ 0` fora de `Z`.
+Então um certificado de Farkas em `Z` implica uma de duas:
+
+- **(escore)** existe `φ : ℝ → ℝ` com `f_a(x, y, a) = φ(x)·f(x, y, a)` q.c. em `Zᶜ` (caso
+  `ψ₂ ≠ 0`, pura álgebra);
+- **(primeiro ótimo)** existe `α > 0` com `mrs ≡ α` q.c. em `Zᶜ` e `mrs ≤ α` q.c. em `Z` (caso
+  `ψ₂ = 0`).
+
+Pontos da prova:
+
+- `w₂ ≢ 0` fora de `Z` garante que `Zᶜ` não é nulo. Sem isso, o certificado `ψ₁ < 0`, `ψ₃ = 0`
+  valeria de forma vazia.
+- `ψ₃ > 0` no caso `ψ₂ = 0`: se `ψ₃ = 0`, então `ψ₁ ≠ 0` e `ψ₁ f = 0` em `Zᶜ` com `f > 0`, o que
+  força `Zᶜ` nulo.
+- `α > 0` usa `lcz_mrs_pos`: `mrs = G'(x − s)/H_w(s, a) > 0` q.c., por `hG`, `hband` e `hH1`.
+
+`noConeDirection_cases`: sob `¬ ConeDirectionAvailable` (a hipótese de `gap_noConeDirection`),
+todo `Z` mensurável com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` cai num dos dois casos.
+
+**Ressalva sobre "informativo".** O caso (escore) é **local**: fala só da ação `a`. Já
+`IsInformative` da referência é global: nega a fatoração `f(x, y, b) = g(x, y)·h(x, b)` para todo
+`b ∈ A`. Um sinal pode ser informativo no sentido global e ainda ter escore em `a` função de `x`
+em parte do espaço. Então o caso (escore) **não** contradiz `hinf` diretamente. Fechar
+`gap_noConeDirection` por aqui exige uma de duas coisas:
+
+1. uma hipótese local de informatividade em `a` (proposta alternativa, a sinalizar como tal);
+2. ou mostrar que, sob as hipóteses de regularidade da referência, o escore em `a` ser função de
+   `x` em `Zᶜ` para **todos** os `Z` admissíveis contradiz a informatividade global. Isso parece
+   exigir mais do que temos.

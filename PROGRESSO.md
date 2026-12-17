@@ -343,3 +343,15 @@ para reduzir `gap_temptationUnbounded`.
   primeiro ótimo em `Zᶜ` (`ψ₂ = 0`) [esboço, não formalizado].
 
 **Próximo passo:** formalizar essa leitura do certificado e a versão do caso C para `Z`.
+
+## 2026-12-17 00:14 — Leitura formal do certificado
+
+- `H79R1ConeFar.lean` [verificado, sem `sorryAx`]: `lcz_mrs_pos`, `coneCertificate_cases` e
+  `noConeDirection_cases`. O certificado em `Z` significa escore em `a` função só de `x` em `Zᶜ`,
+  ou `mrs ≡ α > 0` em `Zᶜ` com `mrs ≤ α` em `Z`. Compilou de primeira.
+- A dívida não mudou: `gap_noConeDirection` e `gap_noRouteWitness`.
+- Nota, seção 16.4: o caso do escore é local, e `IsInformative` é global, então não há
+  contradição direta com `hinf`.
+
+**Próximo passo:** decidir entre propor uma hipótese local de informatividade em `a` (proposta
+alternativa) e tratar o caso de primeiro ótimo em `Zᶜ` (versão do caso C para `Z`).
