@@ -461,3 +461,14 @@ alternativa) e atacar `gap_noRouteWitness`.
   - `R ≠ 0` sem cobertura vai para `gap_noConeCover`.
 - Folhas abertas de R1: `gap_coneRZero`, `gap_noConeCover` e `gap_noRouteWitness`. README,
   `Checks.lean` e nota (seção 16.11) atualizados.
+
+## 2026-12-17 01:56 — Cobertura a partir da condição suficiente
+
+- Provados em `HolmstromProofs/H79R1ConeCover.lean` [verificado, sem `sorryAx`]:
+  `TemptationRatioMajorized`, `coneTemptationBounded_univ_of_mono`,
+  `coneTemptationBounded_of_majorant`, `coneFilterCovers_of_majorant` e `false_of_majorant`.
+- Com `H_w ≥ 0` nas ações altas e um majorante mensurável `K` da razão de tentação, os conjuntos
+  `{n < K}` estão no filtro e têm interseção vazia. Logo `ConeFilterCovers`, e o ramo `R ≠ 0` cai
+  em contradição.
+- `gap_noConeCover` fica restrito aos casos sem esse majorante (ou com `H_w < 0` em alguma ação
+  alta). A árvore de casos não foi alterada. Nota, seção 16.12.

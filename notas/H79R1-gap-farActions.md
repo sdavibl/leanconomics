@@ -991,3 +991,45 @@ vazio. Aí o resíduo do escore é vazio e o cone não dá informação nenhuma.
 As folhas com `sorry` de toda a árvore de R1 são agora três: `gap_coneRZero`, `gap_noConeCover` e
 `gap_noRouteWitness`. A primeira é o análogo local de `μ = 0`. A segunda é uma condição só sobre a
 tentação das ações altas, sem escore. A terceira só existe se o payoff não for UI perto de `a`.
+
+### 16.12. Cobertura a partir da condição suficiente [provado em Lean, 01:56 de 17/12]
+
+Arquivo `HolmstromProofs/H79R1ConeCover.lean`, sem `sorry`.
+
+**Forma da condição.** O supremo `sup_{b > a} |H_w(s, b)|·f_b/f_a` pode não ser mensurável, e
+o setup não dá continuidade de `H_w` em `b` para reduzi-lo ao denso enumerável. Por isso a
+condição é enunciada com um **majorante mensurável**:
+
+`TemptationRatioMajorized s a`: existe `K` mensurável tal que, para cada `b ∈ A` com `b > a`,
+`|H_w(s(x), b)|·f(·, b) ≤ K·f(·, a)` q.c.
+
+Quando o supremo é mensurável e finito q.c., ele próprio serve de `K`. O conjunto nulo pode
+depender de `b`.
+
+**Lemas.**
+
+- `coneTemptationBounded_univ_of_mono`: se `H_w(·, b) ≥ 0` para todo `b > a` em `A`, o espaço
+  inteiro tem tentação em cone limitada (o peso `max(−H_w, 0)` é zero). É a condição que impede o
+  filtro de ser vazio (seção 16.10, ressalva técnica).
+- `coneTemptationBounded_of_majorant`: se `univ ∈ 𝓕`, então `{n < K} ∈ 𝓕` para todo `n ≥ 0`.
+  Em `{K ≤ n}` o peso `|H_w|·f_b` é no máximo `n·f_a`, que integra a `n`. Fora dele o peso é o
+  de `univ`. A cota é `L_univ + n`.
+- `coneFilterCovers_of_majorant`: `Z_n = {n < K}`, `n ∈ ℕ`. A interseção é **vazia** (todo real
+  é menor que algum natural), não só nula.
+- `false_of_majorant`: no resíduo com `R ≠ 0`, `H_w ≥ 0` nas ações altas e o majorante dão uma
+  contradição (via `false_of_coneFilterCovers`).
+
+**Consequência para `gap_noConeCover`.** Lá se tem `¬ ConeFilterCovers`, logo falha
+`H_w ≥ 0` nas ações altas ou falha o majorante mensurável. Com utilidade crescente no salário (o
+caso econômico usual, que vale no modelo do penhasco), o resíduo exige que a razão de tentação
+`|H_w(s, b)|·f_b/f_a` **não** tenha majorante mensurável finito. Na prática, ela explode em `b` num
+conjunto de medida positiva.
+
+**Exemplo em que a condição vale (hipótese, não formalizado).** Família normal de locação,
+`f_b/f_a = exp((b − a)x − (b² − a²)/2)`, com o penhasco
+`H_w(w, b) = exp(−w) + exp(b(1 − w))`. Com `s ≥ c` limitado inferiormente, o expoente é
+quadrático negativo em `b`, então o supremo em `b` é finito para cada `x`. Ele é contínuo em
+`x`, portanto mensurável.
+
+**Ainda não feito.** `gap_noConeCover` não foi reestruturado: a condição suficiente não entrou
+como caso na árvore. Ela só entra como fato derivado (`false_of_majorant`).

@@ -25,7 +25,9 @@ Expected:
   `coneWeight_anti`, `coneWeight_inter_le`, `coneTemptationBounded_empty_iff`,
   `coneTemptationBounded_mono`, `coneTemptationBounded_inter`, `noCone_score_inter`,
   `coneAccInter_subset`, `coneAccInter_antitone`, `coneAccInter_mem`,
-  `eq16At_of_coneFilterCovers` and `false_of_coneFilterCovers`:
+  `eq16At_of_coneFilterCovers`, `false_of_coneFilterCovers`,
+  `coneTemptationBounded_univ_of_mono`, `coneTemptationBounded_of_majorant`,
+  `coneFilterCovers_of_majorant` and `false_of_majorant`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
@@ -130,3 +132,7 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneAccInter_mem
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.eq16At_of_coneFilterCovers
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_coneFilterCovers
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneTemptationBounded_univ_of_mono
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_of_majorant
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneFilterCovers_of_majorant
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_majorant
