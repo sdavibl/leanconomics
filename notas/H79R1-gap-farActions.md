@@ -779,16 +779,20 @@ Pontos da prova:
 `noConeDirection_cases`: sob `¬ ConeDirectionAvailable` (a hipótese de `gap_noConeDirection`),
 todo `Z` mensurável com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` cai num dos dois casos.
 
-**Ressalva sobre "informativo".** O caso (escore) é **local**: fala só da ação `a`. Já
-`IsInformative` da referência é global: nega a fatoração `f(x, y, b) = g(x, y)·h(x, b)` para todo
-`b ∈ A`. Um sinal pode ser informativo no sentido global e ainda ter escore em `a` função de `x`
-em parte do espaço. Então o caso (escore) **não** contradiz `hinf` diretamente. Fechar
-`gap_noConeDirection` por aqui exige uma de duas coisas:
+**Ressalva sobre "informativo" — corrigida às 01:39 de 17/12 (ver seção 16.10).** A versão
+anterior desta ressalva dizia que o caso (escore), por ser local, não contradiz `hinf`, e que
+fechá-lo exigiria uma hipótese local de informatividade. **Isso estava errado.** A ponte do local
+para o global já existe na referência:
 
-1. uma hipótese local de informatividade em `a` (proposta alternativa, a sinalizar como tal);
-2. ou mostrar que, sob as hipóteses de regularidade da referência, o escore em `a` ser função de
-   `x` em `Zᶜ` para **todos** os `Z` admissíveis contradiz a informatividade global. Isso parece
-   exigir mais do que temos.
+- `aux_r1_not_eq16At` (`NonseparableSignalModel.lean`) usa a classe da nota de rodapé 21
+  (`h21`: a equação (16) vale em toda ação de `A` ou em nenhuma) e `hinf` para dar
+  `¬ Eq16At a`;
+- no setup, `AuxR1Setup.no16 : ¬ Eq16At a`, isto é, o escore em `a` **não** é q.c. uma função só
+  de `x` no espaço inteiro. `Eq16At` não exige mensurabilidade da função de `x`.
+
+Logo não falta hipótese local. O que falta é passar de "escore função de `x` em `Zᶜ`, para cada
+`Z`" a "escore função de `x` em quase todo o espaço". A seção 16.10 faz isso sob uma cobertura
+enumerável.
 
 ### 16.5. Caso C fora de `Z` [provado em Lean, 00:28 de 17/12]
 
@@ -893,14 +897,11 @@ uniões finitas. O sinal `y` só pode ser informativo em `a` dentro do "núcleo"
 conjunto dos estados que todo `Z ∈ 𝓕` contém. Pela seção 15, nesses estados a tentação
 integrada das ações altas explode.
 
-**Ressalva.** O filtro não é necessariamente fechado para interseções enumeráveis (as cotas `L`
-podem crescer), então o "núcleo" não é, em geral, um elemento de `𝓕`. Fechar o resíduo pede uma de
-duas coisas:
-
-- uma hipótese de que alguma região onde `y` é informativo tenha tentação limitada (proposta
-  alternativa, a sinalizar como tal);
-- ou um argumento global, não local, para os estados do núcleo, ou um contraexemplo a R1 nesses
-  termos.
+**Ressalva (revista às 01:39 de 17/12).** O filtro não é necessariamente fechado para
+interseções enumeráveis (as cotas `L` podem crescer), então o "núcleo" não é, em geral, um
+elemento de `𝓕`. Isso **não** é o obstáculo: a seção 16.10 mostra que basta uma sequência em `𝓕`
+de interseção nula, sem que essa interseção esteja em `𝓕`. O "argumento global" que esta ressalva
+pedia é `AuxR1Setup.no16` (seção 16.4, ressalva corrigida).
 
 ### 16.8. O subcaso `R = 0` e a Proposição 1 [análise, 01:20 de 17/12; hipótese]
 
@@ -937,3 +938,43 @@ de `gap_farActions`.
 Para modelos com resultado de segundo momento limitado perto de `a`, portanto, R1 se reduz
 inteiramente ao resíduo do cone: `R = 0` (seção 16.8) ou escore localmente não informativo fora
 de todo `Z` com tentação em cone limitada (seção 16.7).
+
+### 16.10. Colagem: cobertura enumerável fecha o ramo do escore [provado em Lean, 01:39 de 17/12]
+
+Arquivo `HolmstromProofs/H79R1ConeCover.lean`, sem `sorry`. O subcaso `R = 0` segue congelado
+(seção 16.8). Aqui `R ≠ 0`.
+
+**Definição.** `ConeFilterCovers s a`: existe uma sequência `Z_n` de conjuntos mensuráveis com
+tentação em cone limitada e `ν(⋂ Z_n) = 0`. Equivalente: os complementos `Z_nᶜ`, onde o cone não
+restringe a perturbação, cobrem quase todo o espaço. A interseção não precisa estar em `𝓕`.
+
+**Prova (`eq16At_of_coneFilterCovers`).**
+
+1. Troque `Z_n` pelas interseções parciais `W_n = Z_0 ∩ ⋯ ∩ Z_n` (`coneAccInter`). Elas seguem
+   mensuráveis e em `𝓕` (`coneAccInter_mem`, por `coneTemptationBounded_inter`), decrescem e
+   `ν(⋂ W_n) = 0`.
+2. `noCone_score` dá, para cada `n`, uma `φ_n` com `f_a = φ_n(x)·f` q.c. fora de `W_n`. Por
+   `ae_all_iff`, isso vale para todo `n` simultaneamente, q.c.
+3. Q.c. o ponto está fora de algum `W_{n₀}`, logo fora de todo `W_m` com `m ≥ n₀`. Como
+   `f > 0` q.c. em `a`, vale `φ_m(x) = f_a/f` para todo `m ≥ n₀`: a sequência é eventualmente
+   constante.
+4. `ψ(x) = limUnder (φ_m(x))` satisfaz `f_a/f = ψ(x)` q.c., ou seja, `Eq16At a`.
+
+`false_of_coneFilterCovers`: com `AuxR1Setup.no16`, isso é uma contradição. **Logo, no resíduo de
+`gap_noConeFirstBest` com `R ≠ 0`, o filtro não cobre o espaço.**
+
+**O que sobra do ramo do escore.** Uma obstrução só de tentação, sem escore: não existe sequência
+em `𝓕` de interseção nula. Equivalentemente, a união essencial dos conjuntos "mansos" (os
+complementos dos elementos de `𝓕`) deixa de fora um conjunto `B` de medida positiva. Para isso é
+preciso que todo subconjunto de medida positiva de `B` tenha tentação ilimitada; exemplo: tentação
+explodindo uniformemente em `b` num conjunto de medida positiva.
+
+**Condição suficiente para a cobertura (hipótese, não formalizada).** Se
+`sup_{b > a} |H_w(s(x), b)|·f(·, b)/f(·, a) < ∞` q.c. e `∫ max(−H_w(s, b), 0) f_b` é limitada nas
+ações altas (automático com `H_w ≥ 0`), os conjuntos `{sup ≤ K}`, `K ∈ ℕ`, são complementos de
+elementos de `𝓕` e cobrem o espaço. A mensurabilidade desses conjuntos pede supremo sobre o denso
+enumerável `D` do setup e continuidade de `H_w` em `b`, que o setup não dá. Exemplo: família normal
+de locação com o penhasco, onde a razão de verossimilhança cai como `exp(−b²/2)`.
+
+**Ressalva técnica.** Se `max(−H_w, 0)` não tiver integral limitada nas ações altas, `𝓕` pode ser
+vazio. Aí o resíduo do escore é vazio e o cone não dá informação nenhuma.

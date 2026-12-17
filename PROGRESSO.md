@@ -438,3 +438,17 @@ alternativa) e atacar `gap_noRouteWitness`.
 - `valuable_of_informative_of_payoffUI` [verificado; `sorryAx` só via `gap_noConeFirstBest`]:
   as hipóteses da referência mais `PayoffUINear a`, proposta alternativa sinalizada no README e
   na nota (seção 16.9).
+
+## 2026-12-17 01:39 — Colagem: cobertura enumerável fecha o ramo do escore
+
+- Novo `HolmstromProofs/H79R1ConeCover.lean` [verificado, sem `sorryAx`]: `ConeFilterCovers`,
+  `coneAccInter`, `coneAccInter_subset`, `coneAccInter_antitone`, `coneAccInter_mem`,
+  `eq16At_of_coneFilterCovers` e `false_of_coneFilterCovers`.
+- No resíduo de `gap_noConeFirstBest` com `R ≠ 0`, uma sequência em `𝓕` de interseção nula dá
+  `Eq16At a` (colagem por `limUnder`), o que contradiz `AuxR1Setup.no16`. O ramo do escore se
+  reduz a uma obstrução só de tentação: `𝓕` não cobre o espaço.
+- **Correção:** a ressalva "local vs global" (nota, seção 16.4, e README) estava errada. A
+  referência já liga o escore local à informatividade global via `aux_r1_not_eq16At` e `h21`.
+  Ressalva corrigida e marcada como tal.
+- O subcaso `R = 0` segue congelado. `gap_noConeFirstBest` não foi reestruturado: o lema está
+  provado, mas ainda não corta o `sorry`. Build com 8597 jobs.

@@ -23,7 +23,9 @@ Expected:
   `noConeDirection_cases`, `aux_cone_offZ_direction`, `lcz_dominates_caseC`,
   `lcz_offZ_direction`, `lcz_dominates_caseC_neg`, `lcz_dominates_firstBest`, `noCone_score`,
   `coneWeight_anti`, `coneWeight_inter_le`, `coneTemptationBounded_empty_iff`,
-  `coneTemptationBounded_mono`, `coneTemptationBounded_inter` and `noCone_score_inter`:
+  `coneTemptationBounded_mono`, `coneTemptationBounded_inter`, `noCone_score_inter`,
+  `coneAccInter_subset`, `coneAccInter_antitone`, `coneAccInter_mem`,
+  `eq16At_of_coneFilterCovers` and `false_of_coneFilterCovers`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
@@ -120,3 +122,8 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_mono
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_inter
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score_inter
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneAccInter_subset
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.coneAccInter_antitone
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneAccInter_mem
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.eq16At_of_coneFilterCovers
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_coneFilterCovers

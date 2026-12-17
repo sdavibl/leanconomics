@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1ConeCover.lean` | colagem: uma sequência de conjuntos com tentação em cone limitada e interseção nula dá `Eq16At a`, que contradiz `no16`; fecha o ramo do escore de `gap_noConeFirstBest` sob cobertura (nota, seção 16.10); provado |
 | `HolmstromProofs/H79R1ConeFilter.lean` | estrutura de filtro dos conjuntos com tentação em cone limitada; provado |
 | `HolmstromProofs/H79R1ConeC.lean` | caso C da referência (primeiro ótimo) fora de `Z`; provado |
 | `HolmstromProofs/H79R1ConeFar.lean` | ações distantes excluídas para perturbações que só baixam o pagamento em `Z`; provado |
@@ -300,8 +301,10 @@ referência (`lcz_coneDirection`), e `lcz_dominates` dá R1 quando existe um con
 
 `coneCertificate_cases`, `noConeDirection_cases` e `lcz_mrs_pos` (provadas, sem `sorry`) dizem o
 que o certificado de Farkas em `Z` significa: o escore em `a` é função só de `x` em `Zᶜ`, ou a
-partilha é de primeiro ótimo em `Zᶜ` (`mrs ≡ α`, e `mrs ≤ α` em `Z`). O caso do escore é local (só a ação `a`), enquanto `IsInformative` da referência é global, então
-ele não contradiz `hinf` diretamente (nota, seção 16.4).
+partilha é de primeiro ótimo em `Zᶜ` (`mrs ≡ α`, e `mrs ≤ α` em `Z`). O caso do escore é local
+(só a ação `a`), mas a referência já faz a ponte para a informatividade global:
+`AuxR1Setup.no16 : ¬ Eq16At a` vem de `hinf` e da classe da nota de rodapé 21. Uma versão
+anterior deste README dizia o contrário; ver a nota, seção 16.4, ressalva corrigida.
 
 O caso de primeiro ótimo é fechado em `HolmstromProofs/H79R1ConeC.lean` (sem `sorry`):
 `aux_cone_offZ_direction` constrói uma direção nula em `Z` com `ℓ₁ = 0` e `ℓ₂ = 1`, e
@@ -318,7 +321,7 @@ só pode depender de `y` no núcleo desse filtro (`noCone_score_inter`; nota, se
 
 ### Verificação
 
-`lake build` passa (8596 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8597 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
 isso vem apenas de `gap_noConeFirstBest` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
