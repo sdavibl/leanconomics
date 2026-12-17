@@ -330,3 +330,16 @@ uma tricotomia em cone.
 
 **Próximo passo:** produzir `η₀` (nula em `Z`, `ℓ₂ η₀ = 1`) e tratar o certificado de Farkas,
 para reduzir `gap_temptationUnbounded`.
+
+## 2026-12-17 00:04 — Direção `η₀` e corte de `gap_temptationUnbounded`
+
+- `H79R1ConeFar.lean` [verificado, sem `sorryAx`]: `ConeCertificate`, `ConeDirectionAvailable`,
+  `lcz_coneDirection` (constrói `η₀` nula em `Z` com `ℓ₂ η₀ = 1` e aplica a tricotomia em cone) e
+  `lcz_dominates` (R1 com cone utilizável).
+- `gap_temptationUnbounded` agora é provado por casos; a dívida passou para
+  `gap_noConeDirection` [`sorry`]. Build e `Checks.lean`: `sorryAx` só via `gap_noConeDirection`
+  e `gap_noRouteWitness`.
+- Nota, seção 16.3: o certificado significa `y` não informativo em `Zᶜ` (`ψ₂ ≠ 0`) ou partilha de
+  primeiro ótimo em `Zᶜ` (`ψ₂ = 0`) [esboço, não formalizado].
+
+**Próximo passo:** formalizar essa leitura do certificado e a versão do caso C para `Z`.

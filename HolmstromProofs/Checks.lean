@@ -16,11 +16,13 @@ Expected:
   `lcu_routeE_routeI`, `clModel_utilityBoundedNear`, `routeE_routeI_of_pay`, `lci_delta_le`,
   `lci_far_excluded`, `lci_dominates`, `cone_alternative`, `aux_cone_indicator_mem`,
   `aux_cone_trichotomy`, `lcFarExcl.toPos`, `lc_dominates_caseA'`, `lc_dominates_caseC'`,
-  `lcz_sigma_le`, `lcz_delta_le`, `lcz_far_excluded` and `lcz_dominates_caseA`:
+  `lcz_sigma_le`, `lcz_delta_le`, `lcz_far_excluded`, `lcz_dominates_caseA`,
+  `lcz_coneDirection` and `lcz_dominates`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
-  `gap_noSafeBand`, `gap_highActionsAttractive` and `gap_payTouchesCliff`: also `sorryAx`,
-  coming only from `gap_temptationUnbounded` and `gap_noRouteWitness`.
+  `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff` and
+  `gap_temptationUnbounded`: also `sorryAx`, coming only from `gap_noConeDirection` and
+  `gap_noRouteWitness`.
 -/
 import HolmstromProofs
 
@@ -84,3 +86,6 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_delta_le
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_far_excluded
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_dominates_caseA
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_coneDirection
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcz_dominates
+#print axioms HolmstromProofs.H79R1.gap_noConeDirection

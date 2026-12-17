@@ -39,6 +39,7 @@ import HolmstromProofs.H79R1HighAction
 import HolmstromProofs.H79R1BelowCliff
 import HolmstromProofs.H79R1Unbounded
 import HolmstromProofs.H79R1Temptation
+import HolmstromProofs.H79R1ConeFar
 
 open MeasureTheory Set Filter Topology
 
@@ -170,12 +171,38 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     hAD, hDc⟩
   exact H.lcu_routeE_routeI hpay
 
-/-- **OPEN — far actions, unbounded integrated temptation.** Everything of
-`gap_payTouchesCliff`, and moreover `IntegratedTemptationBounded` fails: along the high actions,
-the expected marginal utility at the contract, `E_b[|∂H/∂w (s, b)|]` over the states paid in some
-band `[c + γ, m]`, is unbounded. In the cliff model this needs states paid strictly below the
-cliff whose mass under the high actions vanishes, but more slowly than
-`exp(−b·(cliff − s))`. See `notas/H79R1-gap-farActions.md`, section 15. -/
+/-- **OPEN — no usable cone.** Everything of `gap_temptationUnbounded`, and moreover
+`ConeDirectionAvailable` fails: for every measurable `Z` with bounded cone temptation (only the
+negative part of `∂H/∂w` counts on `Z`) and with the first-order weight `f_a' + κ f_a` not a.e.
+zero off `Z`, the Farkas certificate `ConeCertificate` holds — a one-sided version of the
+first-order condition (16) of the paper. See `notas/H79R1-gap-farActions.md`, section 16.3. -/
+theorem gap_noConeDirection
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hpay : M.RouteEIWitness s a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hCD : ¬ M.ConeDirectionAvailable s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **Far actions, unbounded integrated temptation**, proved by cases: with a usable cone it is
+closed by `lcz_dominates` (`H79R1ConeFar.lean`); otherwise it rests on `gap_noConeDirection`.
+Here `IntegratedTemptationBounded` fails: along the high actions, `E_b[|∂H/∂w (s, b)|]` over the
+states paid in some band `[c + γ, m]` is unbounded. See `notas/H79R1-gap-farActions.md`,
+sections 15–16. -/
 theorem gap_temptationUnbounded
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -195,7 +222,12 @@ theorem gap_temptationUnbounded
     (hBC : ¬ M.BelowCliffMass s a)
     (hIT : ¬ M.IntegratedTemptationBounded s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hCD : M.ConeDirectionAvailable s a
+  · exact M.lcz_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2
+      hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hCD
+  · exact gap_noConeDirection M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
+      hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU hBC
+      hIT hCD
 
 /-- **Far actions, pay touching the cliff**, proved by cases: with a bounded integrated
 temptation it is closed by `lci_dominates` (`H79R1Temptation.lean`); otherwise it rests on

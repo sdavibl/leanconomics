@@ -211,6 +211,130 @@ lemma lcz_dominates_caseA (hRE : auxR1RouteE M s a) (hRI : auxR1RouteI M s a)
 
 end AuxR1Setup
 
+/-- **Farkas certificate on `Z`** (one-sided (16)): multipliers `ψ₁ ≤ 0 ≤ ψ₃`, not both zero, and
+`ψ₂` such that `g = ψ₁ f_a + ψ₂ (f_a' + κ f_a) + ψ₃ mrs·f_a` vanishes a.e. off `Z` and is `≤ 0` a.e.
+on `Z`. -/
+def ConeCertificate (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (Z : Set (ℝ × Y)) : Prop :=
+  ∃ ψ₁ ψ₂ ψ₃ : ℝ, ψ₁ ≤ 0 ∧ 0 ≤ ψ₃ ∧ (ψ₁ ≠ 0 ∨ ψ₃ ≠ 0) ∧
+    (∀ᵐ p ∂M.ν, p ∉ Z → ψ₁ * M.f p.1 p.2 a +
+      ψ₂ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+      ψ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a) = 0) ∧
+    (∀ᵐ p ∂M.ν, p ∈ Z → ψ₁ * M.f p.1 p.2 a +
+      ψ₂ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+      ψ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a) ≤ 0)
+
+/-- **A usable cone.** A measurable set `Z` where the perturbation may only lower the pay, with
+bounded cone temptation, with the first-order weight `f_a' + κ f_a` not a.e. zero off `Z`, and
+**without** a Farkas certificate. -/
+def ConeDirectionAvailable (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) : Prop :=
+  ∃ Z : Set (ℝ × Y), MeasurableSet Z ∧ M.ConeTemptationBounded s a Z ∧
+    (¬ ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a = 0) ∧
+    ¬ M.ConeCertificate s a Z
+
+namespace AuxR1Setup
+
+variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
+include H
+
+/-- The cone trichotomy in the model: with a usable cone, a direction of case A exists. -/
+lemma lcz_coneDirection {Z : Set (ℝ × Y)} (hZm : MeasurableSet Z)
+    (hw₂Z : ¬ ∀ᵐ p ∂M.ν, p ∉ Z → M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a = 0)
+    (hcert : ¬ M.ConeCertificate s a Z) :
+    ∃ (η : ℝ × Y → ℝ) (C : ℝ) (n : ℕ), AEStronglyMeasurable η M.ν ∧ 0 ≤ C ∧
+      (∀ᵐ p ∂M.ν, |η p| ≤ C) ∧ (∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0) ∧
+      (∀ᵐ p ∂M.ν, p ∈ Z → η p ≤ 0) ∧
+      0 < ∫ p, η p * M.f p.1 p.2 a ∂M.ν ∧
+      ∫ p, η p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = 0 ∧
+      ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p * M.f p.1 p.2 a ∂M.ν < 0 := by
+  classical
+  set E := auxR1Good M s a D with hEdef
+  have hE : Monotone E := H.good_mono
+  set mrs : ℝ → ℝ := fun x => SignalModel.auxGenMrs (M.auxR1Shadow a) s x with hmrs
+  set w₂ : ℝ × Y → ℝ := fun p => M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a
+    with hw₂def
+  have hw₁ : ∀ n, IntegrableOn (fun p : ℝ × Y => M.f p.1 p.2 a) (E n) M.ν :=
+    fun n => (H.hdens a H.haA).1.integrableOn
+  have hw₂ : ∀ n, IntegrableOn w₂ (E n) M.ν := by
+    intro n
+    refine H.hreg.1.integrableOn.add ?_
+    refine Integrable.bdd_mul (c := ((n : ℝ) + 1) ^ 2) (H.hdens a H.haA).1.restrict
+      H.aemeas_kappa.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem₀ (H.good_null n)] with p hp
+    rw [Real.norm_eq_abs]; exact H.good_kappa hp
+  have hw₃ : ∀ n, IntegrableOn (fun p : ℝ × Y => mrs p.1 * M.f p.1 p.2 a) (E n) M.ν := by
+    intro n
+    refine Integrable.bdd_mul (c := (n : ℝ) + 1) (H.hdens a H.haA).1.restrict
+      H.aemeas_mrs.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem₀ (H.good_null n)] with p hp
+    rw [Real.norm_eq_abs]; exact hp.1.2.2.2.2.1
+  -- the direction `η₀`, vanishing on `Z`, with `∫ η₀ w₂ = 1`
+  obtain ⟨η₁, hη₁T, hη₁⟩ : ∃ η ∈ auxGenTest M.ν E hE, ∫ p, η p * Zᶜ.indicator w₂ p ∂M.ν ≠ 0 := by
+    by_contra hall
+    push Not at hall
+    have h0 := aux_gen_ae_eq_zero_of_ell (hE := hE) H.good_null H.good_cover
+      (fun n => (hw₂ n).indicator hZm.compl) hall
+    apply hw₂Z
+    filter_upwards [h0] with p hp hpZ
+    have := hp
+    rw [Set.indicator_of_mem hpZ] at this
+    exact this
+  set c : ℝ := (∫ p, η₁ p * Zᶜ.indicator w₂ p ∂M.ν)⁻¹ with hc
+  set η₀ : ℝ × Y → ℝ := c • Zᶜ.indicator η₁ with hη₀def
+  have hη₀T : η₀ ∈ auxGenTest M.ν E hE :=
+    (auxGenTest M.ν E hE).smul_mem c (aux_cone_indicator_mem hη₁T hZm.compl)
+  have hη₀Z : ∀ᵐ p ∂M.ν, p ∈ Z → η₀ p = 0 := Filter.Eventually.of_forall fun p hpZ => by
+    rw [hη₀def, Pi.smul_apply, Set.indicator_of_notMem (Set.notMem_compl_iff.2 hpZ),
+      smul_zero]
+  have hη₀2 : ∫ p, η₀ p * w₂ p ∂M.ν = 1 := by
+    have e : (fun p => η₀ p * w₂ p) = fun p => c * (η₁ p * Zᶜ.indicator w₂ p) := by
+      funext p
+      rw [hη₀def, Pi.smul_apply, smul_eq_mul]
+      by_cases hp : p ∈ Zᶜ
+      · rw [Set.indicator_of_mem hp, Set.indicator_of_mem hp]; ring
+      · rw [Set.indicator_of_notMem hp, Set.indicator_of_notMem hp]; ring
+    rw [e, integral_const_mul, hc, inv_mul_cancel₀ hη₁]
+  have hunpack : ∀ η ∈ auxGenTest M.ν E hE, ∃ C : ℝ, ∃ n : ℕ, AEStronglyMeasurable η M.ν ∧
+      0 ≤ C ∧ (∀ᵐ p ∂M.ν, |η p| ≤ C) ∧ ∀ᵐ p ∂M.ν, p ∉ E n → η p = 0 := by
+    rintro η ⟨hm, ⟨C, hC⟩, ⟨n, hn⟩⟩
+    refine ⟨max C 0, n, hm, le_max_right _ _, ?_, hn⟩
+    filter_upwards [hC] with p hp
+    rw [← Real.norm_eq_abs]; exact hp.trans (le_max_left _ _)
+  rcases aux_cone_trichotomy hE H.good_null H.good_cover hZm hw₁ hw₂ hw₃ hη₀T hη₀Z hη₀2 with
+    ⟨η, hηT, hηZ, h1, h2, h3⟩ | ⟨ψ₁, ψ₂, ψ₃, hψ₁, hψ₃, hψ, hoff, hon⟩
+  · obtain ⟨C, n, hm, hC0, hC, hn⟩ := hunpack η hηT
+    refine ⟨η, C, n, hm, hC0, hC, hn, hηZ, h1, h2, ?_⟩
+    have e : (fun p : ℝ × Y => SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p *
+        M.f p.1 p.2 a) = fun p => η p * (mrs p.1 * M.f p.1 p.2 a) := by funext p; ring
+    rw [e]; exact h3
+  · exact absurd ⟨ψ₁, ψ₂, ψ₃, hψ₁, hψ₃, hψ, hoff, hon⟩ hcert
+
+end AuxR1Setup
+
+/-- **R1 from a usable cone**: `RouteE`, `RouteI` and `ConeDirectionAvailable` (no bound on the
+payoff, no `RouteF`, no `IntegratedTemptationBounded`). -/
+lemma lcz_dominates (M : GeneralSignalModel Y) (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hCD : M.ConeDirectionAvailable s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb, hinterior, hband, hG,
+    hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
+  obtain ⟨Z, hZm, hCT, hw₂Z, hcert⟩ := hCD
+  obtain ⟨η, C, n, hm, hC0, hC, hn, hηZ, h1, h2, h3⟩ := H.lcz_coneDirection hZm hw₂Z hcert
+  exact H.lcz_dominates_caseA hRE hRI hCT hm hC0 hC hn hηZ h1 h2 h3
+
 end GeneralSignalModel
 
 end Papers.Holmstrom1979

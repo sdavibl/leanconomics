@@ -127,10 +127,11 @@ geral exige argumentos novos:
 | `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
 | `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | provada por casos sobre a massa abaixo do penhasco; a dívida ficou em `gap_payTouchesCliff` |
 | `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | provada por casos sobre a tentação integrada; a dívida ficou em `gap_temptationUnbounded` |
-| `gap_temptationUnbounded` | o anterior, com `E_b[|∂H/∂w (s, b)|]` ilimitada nas ações altas: estados pagos logo abaixo do penhasco com massa que some, mas devagar | **`sorry` — dívida aberta**; nota, seções 11–15 |
+| `gap_temptationUnbounded` | o anterior, com `E_b[|∂H/∂w (s, b)|]` ilimitada nas ações altas: estados pagos logo abaixo do penhasco com massa que some, mas devagar | provada por casos sobre o cone (`ConeDirectionAvailable`, `lcz_dominates`); a dívida ficou em `gap_noConeDirection` |
+| `gap_noConeDirection` | o anterior, sem cone utilizável: todo `Z` com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` tem certificado de Farkas (`y` não informativo em `Zᶜ`, ou partilha de primeiro ótimo em `Zᶜ`) | **`sorry` — dívida aberta**; nota, seção 16.3 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado, razão de verossimilhança ilimitada perto de `a`, e utilidade do agente ilimitada perto de `a` ou principal não integrável | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_temptationUnbounded` e `gap_noRouteWitness` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeDirection` e `gap_noRouteWitness` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
 `RouteI` (com `hpay : RouteEIWitness`: payoff limitado, razão de verossimilhança limitada, ou
@@ -286,15 +287,16 @@ Hahn–Banach em dimensão finita.
 | `ConeTemptationBounded`, `lcz_far_excluded`, `lcz_dominates_caseA` | ações distantes excluídas e R1 para uma direção do cone | provadas, sem `sorry` |
 
 No modelo do penhasco, `∂H/∂w > 0`, e a condição só olha os estados fora de `Z`. O exemplo da
-seção 15 da nota deixa de ser obstáculo para direções do cone. Falta produzir a direção `η₀` e
-tratar o certificado de Farkas para reduzir `gap_temptationUnbounded` (nota, seção 16.2).
+seção 15 da nota deixa de ser obstáculo para direções do cone. A direção `η₀` vem do lema da
+referência (`lcz_coneDirection`), e `lcz_dominates` dá R1 quando existe um cone utilizável
+(`ConeDirectionAvailable`). O resíduo é `gap_noConeDirection` (nota, seção 16.3).
 
 ### Verificação
 
 `lake build` passa (8594 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
-isso vem apenas de `gap_temptationUnbounded` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
+isso vem apenas de `gap_noConeDirection` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação

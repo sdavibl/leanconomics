@@ -632,3 +632,51 @@ ser obstáculo para direções do cone.**
 - produzir `η₀` nula em `Z` com `ℓ₂ η₀ = 1` (sinal informativo fora de `Z`, ou variação em `x`
   fora de `Z`);
 - tratar o certificado (F), que é a versão unilateral de (16), e o caso C da referência.
+
+### 16.3. A direção `η₀` e o resíduo do certificado [provado em Lean, 00:04 de 17/12]
+
+**`η₀`** (`lcz_coneDirection`). Seja `w₂ = f_a' + κ f_a` o peso da condição de primeira ordem. Se
+`w₂` não é nulo q.c. fora de `Z`, o lema da referência `aux_gen_ae_eq_zero_of_ell` (aplicado a
+`1_{Zᶜ} w₂`) dá uma função-teste `η₁` com `∫ η₁ 1_{Zᶜ} w₂ ≠ 0`. Então
+`η₀ = (∫ η₁ 1_{Zᶜ} w₂)⁻¹ · 1_{Zᶜ} η₁` é nula em `Z`, está nas funções-teste (`aux_cone_indicator_mem`)
+e tem `ℓ₂ η₀ = 1`. Com isso, `aux_cone_trichotomy` dá:
+
+- o caso A com `η ≤ 0` em `Z`, que é fechado por `lcz_dominates_caseA`;
+- ou o certificado `ConeCertificate s a Z`.
+
+**Corte em Lean.**
+
+- `ConeDirectionAvailable s a`: existe `Z` mensurável com `ConeTemptationBounded`, com `w₂ ≢ 0`
+  fora de `Z`, e sem certificado. Nesse caso R1 vale (`lcz_dominates`, sem `sorry`).
+- `gap_temptationUnbounded` agora é provado por casos. A dívida passou para
+  **`gap_noConeDirection`**, que tem todas as hipóteses anteriores mais
+  `¬ ConeDirectionAvailable`.
+
+**O que o certificado diz** (esboço, não formalizado). Fora de `Z`, dividindo por `f > 0`:
+
+`ψ₁ + ψ₂·(f_a/f + κ(x)) + ψ₃·mrs(x) = 0`.
+
+Como `κ` e `mrs` dependem só de `x`:
+
+- **`ψ₂ ≠ 0`**: em `Zᶜ`, `f_a/f` é função de `x` apenas, isto é, `y` não é informativo fora de `Z`
+  (a condição (16) do artigo restrita a `Zᶜ`).
+- **`ψ₂ = 0`**: `ψ₁ + ψ₃·mrs = 0` em `Zᶜ`. Com `ψ₁ ≤ 0 ≤ ψ₃` não ambos nulos e `mrs > 0`, isso
+  força `ψ₃ > 0` e `mrs ≡ −ψ₁/ψ₃` em `Zᶜ`: partilha de risco de primeiro ótimo fora de `Z` (o
+  análogo do caso C da referência). Em `Z` vale ainda `ψ₁ + ψ₃·mrs ≤ 0`, isto é, `mrs ≤ −ψ₁/ψ₃`.
+
+**Leitura do resíduo.** `gap_noConeDirection` só pode ocorrer se, para todo `Z` com tentação em
+cone limitada e `w₂ ≢ 0` fora de `Z`, vale uma de duas: `y` não é informativo em `Zᶜ`, ou a
+partilha é de primeiro ótimo em `Zᶜ`. Como `y` é informativo no todo, todo conjunto `Z` que deixa
+fora a parte informativa precisa ter tentação ilimitada. Ou seja, a parte informativa precisa
+estar justamente nos estados de tentação alta, onde `∂H/∂w (s, b)` é grande e positiva para as
+ações altas. No modelo do penhasco, `∂H/∂w ≤ 2` acima do penhasco, e `Z` = estados abaixo do
+penhasco tem tentação em cone limitada. O resíduo então exige que `y` só seja informativo nos
+estados pagos abaixo do penhasco, ou que a partilha seja de primeiro ótimo nos demais.
+
+**Próximos passos possíveis:**
+
+1. formalizar a leitura acima: certificado com `ψ₂ ≠ 0` ⇒ `f_a/f` mensurável em `x` em `Zᶜ`;
+2. versão do caso C da referência para `Z` (`mrs` constante em `Zᶜ`, `mrs ≤ const` em `Z`);
+3. testar a leitura no modelo do penhasco com `y` informativo só abaixo do penhasco: se a
+   tentação explode ali, é um candidato a contraexemplo do caminho local, não necessariamente de
+   R1.
