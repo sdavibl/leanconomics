@@ -712,3 +712,61 @@ em parte do espaço. Então o caso (escore) **não** contradiz `hinf` diretament
 2. ou mostrar que, sob as hipóteses de regularidade da referência, o escore em `a` ser função de
    `x` em `Zᶜ` para **todos** os `Z` admissíveis contradiz a informatividade global. Isso parece
    exigir mais do que temos.
+
+### 16.5. Caso C fora de `Z` [provado em Lean, 00:28 de 17/12]
+
+**Onde a referência usa `mrs` constante.** Em `dominates_caseC`, a hipótese global `mrs ≡ α`
+aparece duas vezes:
+
+1. em `R_pos`, para obter `α > 0` e `R = ∫ G(x − s)·f_a > 0`, pela regra de Borch;
+2. em `∫ mrs·η·f_{a'} = α·∫ η·f_{a'}`, onde basta `mrs = α` no suporte de `η`.
+
+**`lcz_dominates_caseC`.** Cópia de `lc_dominates_caseC'` com três hipóteses no lugar de `mrs ≡ α`
+global: `α > 0`, `R > 0` e `mrs = α` onde `η ≠ 0`. A prova é a mesma; só muda o passo de `hmrs`.
+
+**A direção** (`aux_cone_offZ_direction`, lema geral de teoria da medida). Se `w₁` e `w₂` são
+linearmente independentes em `Zᶜ`, existe uma função-teste nula em `Z` com `∫ η w₁ = 0` e
+`∫ η w₂ = 1`.
+
+- Prova: tome `L = (ℓ₁, ℓ₂)` com pesos `1_{Zᶜ} w_i`. Se `L` não é sobrejetora, existe um
+  funcional `g ≠ 0` que anula a imagem (`Submodule.exists_le_ker_of_lt_top`). Escrevendo
+  `g(x, y) = u x + v y`, vale `∫ η·1_{Zᶜ}(u w₁ + v w₂) = 0` para toda função-teste. O lema da
+  referência dá `u w₁ + v w₂ = 0` q.c. em `Zᶜ`, e a independência força `u = v = 0`, ou seja,
+  `g = 0`, absurdo. Corta-se então a pré-imagem de `(0, 1)` a `Zᶜ`.
+- No modelo (`lcz_offZ_direction`), com `w₁ = f` e `w₂ = f_a + κ f`: uma combinação nula em `Zᶜ`
+  com `v ≠ 0` dá `f_a = −(u/v + κ(x))·f`, que é o caso do escore. Com `v = 0`, dá `u f = 0`, e
+  `f > 0` força `u = 0`. Assim, **"escore em `a` não é função de `x` em `Zᶜ`"** basta para ter a
+  direção. Essa hipótese também garante que `Zᶜ` não é nulo.
+
+**Montagem** (`ConeFirstBestAvailable`, `lcz_dominates_firstBest`). As hipóteses são:
+
+- `R > 0`;
+- um `Z` mensurável com tentação em cone limitada;
+- escore em `a` que não é função de `x` em `Zᶜ`;
+- `mrs ≡ α > 0` em `Zᶜ`.
+
+Com isso, R1 vale. A direção é nula em `Z`, portanto `≤ 0` em `Z`, e `lcz_far_excluded` exclui as
+ações distantes.
+
+**Novo corte.** `gap_noConeDirection` agora é provado por casos, e a dívida passou para
+**`gap_noConeFirstBest`**. `noCone_score` descreve esse resíduo: se `R > 0`, então em **todo** `Z`
+mensurável com tentação em cone limitada, o escore em `a` é função de `x` em `Zᶜ`.
+
+**Leitura do resíduo.** `gap_noConeFirstBest` só pode acontecer em um de dois casos:
+
+- **(a)** `R ≤ 0`: o principal não ganharia, em primeira ordem, com uma ação mais alta. A
+  referência só obtém `R > 0` sob `mrs` constante global (Borch). No caso geral, `R > 0` é o sinal
+  do multiplicador `μ > 0` da condição de primeira ordem do problema só com `x`, que é a
+  Proposição 1 de Holmström. Não está disponível aqui.
+- **(b)** `R > 0` e a parte de `y` que informa sobre `a` (o escore) vive só onde a tentação em cone
+  é ilimitada: todo `Z` com tentação limitada deixa fora dele um escore que só depende de `x`.
+
+**Próximos passos possíveis:**
+
+1. Tomar `Z = ∅` e `Z = ` todo o espaço em `noCone_score`, e ver o que sai. Com `Z = ∅`, a
+   tentação em cone é a integrada, que é ilimitada no resíduo, então não dá nada. Com `Z` = todo o
+   espaço, `Zᶜ` é vazio, então também não dá nada. O ganho tem que vir de `Z` intermediários: por
+   exemplo, `Z` = estados onde `∂H/∂w (s, b) ≥ 0` para todas as ações altas.
+2. Tratar o caso `R ≤ 0`: com `R < 0`, a direção espelhada (agente descendo) daria R1, se as
+   ações abaixo de `a` forem controláveis. Isso pede versões espelhadas de `caseC_bump` e
+   `caseC_loc`. `R = 0` parece genuinamente de segunda ordem.

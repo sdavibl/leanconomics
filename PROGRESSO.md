@@ -355,3 +355,18 @@ para reduzir `gap_temptationUnbounded`.
 
 **Próximo passo:** decidir entre propor uma hipótese local de informatividade em `a` (proposta
 alternativa) e tratar o caso de primeiro ótimo em `Zᶜ` (versão do caso C para `Z`).
+
+## 2026-12-17 00:28 — Caso C fora de `Z`
+
+- Novo `HolmstromProofs/H79R1ConeC.lean` [verificado, sem `sorryAx`]: `aux_cone_offZ_direction`
+  (direção nula em `Z` com `ℓ₁ = 0` e `ℓ₂ = 1`, via funcional que anula a imagem),
+  `lcz_dominates_caseC` (caso C com `mrs ≡ α` só no suporte de `η`, e `α > 0`, `R > 0` como
+  hipóteses), `lcz_offZ_direction`, `ConeFirstBestAvailable`, `lcz_dominates_firstBest` e
+  `noCone_score`. Compilou de primeira.
+- `gap_noConeDirection` agora é provado por casos; a dívida passou para `gap_noConeFirstBest`
+  [`sorry`]. Build com 8595 jobs; `sorryAx` só via `gap_noConeFirstBest` e `gap_noRouteWitness`.
+- Nota, seção 16.5: o resíduo é `R ≤ 0`, ou escore em `a` só dependente de `x` fora de todo `Z`
+  com tentação em cone limitada.
+
+**Próximo passo:** `R < 0` com a direção espelhada (agente descendo), e testar um `Z`
+intermediário (estados com `∂H/∂w (s, b) ≥ 0` nas ações altas).

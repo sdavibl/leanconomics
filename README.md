@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1ConeC.lean` | caso C da referência (primeiro ótimo) fora de `Z`; provado |
 | `HolmstromProofs/H79R1ConeFar.lean` | ações distantes excluídas para perturbações que só baixam o pagamento em `Z`; provado |
 | `HolmstromProofs/H79R1Cone.lean` | alternativa em cone (Farkas em dimensão finita) para perturbações de sinal restrito; parte abstrata provada |
 | `HolmstromProofs/H79R1Temptation.lean` | resíduo: ações distantes excluídas por cota na utilidade marginal integrada no contrato; provado |
@@ -128,10 +129,11 @@ geral exige argumentos novos:
 | `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | provada por casos sobre a massa abaixo do penhasco; a dívida ficou em `gap_payTouchesCliff` |
 | `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | provada por casos sobre a tentação integrada; a dívida ficou em `gap_temptationUnbounded` |
 | `gap_temptationUnbounded` | o anterior, com `E_b[|∂H/∂w (s, b)|]` ilimitada nas ações altas: estados pagos logo abaixo do penhasco com massa que some, mas devagar | provada por casos sobre o cone (`ConeDirectionAvailable`, `lcz_dominates`); a dívida ficou em `gap_noConeDirection` |
-| `gap_noConeDirection` | o anterior, sem cone utilizável: todo `Z` com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` tem certificado de Farkas (`y` não informativo em `Zᶜ`, ou partilha de primeiro ótimo em `Zᶜ`) | **`sorry` — dívida aberta**; nota, seção 16.3 |
+| `gap_noConeDirection` | o anterior, sem cone utilizável: todo `Z` com tentação em cone limitada e `w₂ ≢ 0` fora de `Z` tem certificado de Farkas (`y` não informativo em `Zᶜ`, ou partilha de primeiro ótimo em `Zᶜ`) | provada por casos sobre o primeiro ótimo fora de `Z` (`ConeFirstBestAvailable`, `lcz_dominates_firstBest`); a dívida ficou em `gap_noConeFirstBest` |
+| `gap_noConeFirstBest` | o anterior, sem primeiro ótimo fora de um `Z` utilizável: `R ≤ 0`, ou em todo `Z` com tentação em cone limitada o escore em `a` só depende de `x` em `Zᶜ` (`noCone_score`) | **`sorry` — dívida aberta**; nota, seção 16.5 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado, razão de verossimilhança ilimitada perto de `a`, e utilidade do agente ilimitada perto de `a` ou principal não integrável | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeDirection` e `gap_noRouteWitness` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeFirstBest` e `gap_noRouteWitness` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
 `RouteI` (com `hpay : RouteEIWitness`: payoff limitado, razão de verossimilhança limitada, ou
@@ -296,12 +298,18 @@ que o certificado de Farkas em `Z` significa: o escore em `a` é função só de
 partilha é de primeiro ótimo em `Zᶜ` (`mrs ≡ α`, e `mrs ≤ α` em `Z`). O caso do escore é local (só a ação `a`), enquanto `IsInformative` da referência é global, então
 ele não contradiz `hinf` diretamente (nota, seção 16.4).
 
+O caso de primeiro ótimo é fechado em `HolmstromProofs/H79R1ConeC.lean` (sem `sorry`):
+`aux_cone_offZ_direction` constrói uma direção nula em `Z` com `ℓ₁ = 0` e `ℓ₂ = 1`, e
+`lcz_dominates_caseC` é o caso C da referência com `mrs ≡ α` só no suporte da direção, e com
+`α > 0` e `R > 0` como hipóteses. Juntos dão `lcz_dominates_firstBest`. O resíduo é
+`gap_noConeFirstBest` (nota, seção 16.5).
+
 ### Verificação
 
-`lake build` passa (8594 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8595 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
-isso vem apenas de `gap_noConeDirection` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
+isso vem apenas de `gap_noConeFirstBest` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação
