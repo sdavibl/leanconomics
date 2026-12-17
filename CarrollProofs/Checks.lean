@@ -16,7 +16,16 @@ import CarrollProofs
 -- Theorem 2.3, first part
 #print axioms CarrollProofs.C15.Setup.exists_optimal_linear
 #print axioms CarrollProofs.C15.Setup.optimal_guarantee_pos
+-- Theorem 2.3, second part: under full support every optimal contract is linear
+#print axioms CarrollProofs.C15.exists_slope
+#print axioms CarrollProofs.C15.two_point
+#print axioms CarrollProofs.C15.intercept_eq_zero
+#print axioms CarrollProofs.C15.Setup.optimal_is_linear
 -- the example `Y = {0, 1}`, `A₀ = {(δ₁, 1/4)}`
 #print axioms CarrollProofs.C15.Example.exSetup_nontrivial
 #print axioms CarrollProofs.C15.Example.exSetup_VP_half
 #print axioms CarrollProofs.C15.Example.exSetup_optimal
+-- the example with full support: `A₀ = {(uniform on {0, 1}, 1/8)}`
+#print axioms CarrollProofs.C15.Example.exSetup₂_nontrivial
+#print axioms CarrollProofs.C15.Example.exSetup₂_fullSupport
+#print axioms CarrollProofs.C15.Example.exSetup₂_optimal_is_linear

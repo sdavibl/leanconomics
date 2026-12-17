@@ -3,20 +3,25 @@ Apenas um repositório de testes para tentar achar alguma descoberta em Economia
 
 ## Carroll (2015), *Robustness and Linear Contracts* (branch `carroll-2015`)
 
-Formalização do Teorema 2.3, primeira parte, de Carroll (2015), *American Economic Review*
-105(2), 536–563, na versão com espaço de resultados finito. A numeração segue a versão de
-trabalho de dezembro de 2012 (Seção 2 e Apêndice A). O enunciado é: existe um contrato linear
-`w(y) = α y` que maximiza a garantia *maxmin* do principal entre todos os contratos com
-responsabilidade limitada.
+Formalização do Teorema 2.3 de Carroll (2015), *American Economic Review* 105(2), 536–563, nas
+suas duas partes, na versão com espaço de resultados finito. A numeração segue a versão de
+trabalho de dezembro de 2012 (Seção 2 e Apêndice A). O enunciado é:
+
+1. existe um contrato linear `w(y) = α y` que maximiza a garantia *maxmin* do principal entre
+   todos os contratos com responsabilidade limitada;
+2. sob a condição de suporte completo em `A₀`, todo contrato que maximiza a garantia é linear.
 
 - O modelo segue a Seção 2.2. `Y` é finito, com `min Y = 0`. Uma ação é um par `(F, c)` com
   `F ∈ Δ(Y)` e `c ≥ 0`. As tecnologias são compactas e contêm o conjunto finito e não vazio
   `A₀` das ações conhecidas. O agente desempata a favor do principal.
-- A etapa principal segue a prova alternativa do Apêndice A, que não usa separação de
-  hiperplanos. A separação do texto principal só é necessária para a segunda parte do
-  teorema (unicidade sob suporte completo), que ainda não foi formalizada.
-- A hipótese de não trivialidade não é usada na existência do contrato ótimo. Ela só garante
-  que a garantia ótima é positiva (`optimal_guarantee_pos`).
+- A primeira parte segue a prova alternativa do Apêndice A, que não usa separação de
+  hiperplanos.
+- A segunda parte substitui a separação em `ℝ²` do texto principal por um argumento de
+  viabilidade em uma variável (`exists_slope`). O Lema 2.1, aplicado a massas pontuais e a
+  misturas de dois pontos, dá uma reta `w(y) - u₀ ≤ α (y - u₀ - V)`. A cota (2.1) e a
+  otimalidade de `w` forçam o intercepto a ser `0`, e o suporte completo força `w = α y`.
+- A hipótese de não trivialidade não é usada na existência do contrato ótimo. Ela garante que
+  a garantia ótima é positiva (`optimal_guarantee_pos`) e é usada na unicidade.
 - O projeto depende do Mathlib `v4.31.0`, trazido por transitividade de
   [`formal-economics`](https://github.com/formal-economics/formal-economics), clonado como
   pasta irmã (`../formal-economics`). Nada nele é usado além do Mathlib.
@@ -34,7 +39,8 @@ responsabilidade limitada.
 | `CarrollProofs/Compare.lean` | Apêndice A: todo contrato é superado (fracamente) por um contrato linear (`exists_linear_ge`) |
 | `CarrollProofs/Linear.lean` | cota inferior (2.1), contrato zero e cota superior `V_P(α y) ≤ M`, com `M` o máximo de (2.11) sobre `A₀` |
 | `CarrollProofs/Theorem.lean` | Teorema 2.3, primeira parte (`exists_optimal_linear`, `optimal_guarantee_pos`) |
-| `CarrollProofs/Example.lean` | exemplo `Y = {0, 1}`, `A₀ = {(δ₁, 1/4)}`: participação ótima `1/2`, garantia `1/4` |
+| `CarrollProofs/Uniqueness.lean` | Teorema 2.3, segunda parte (`optimal_is_linear`): com não trivialidade e suporte completo, todo contrato ótimo é linear |
+| `CarrollProofs/Example.lean` | exemplo `Y = {0, 1}`, `A₀ = {(δ₁, 1/4)}`: participação ótima `1/2`, garantia `1/4`; exemplo com suporte completo, `A₀ = {(uniforme, 1/8)}`, onde vale a unicidade |
 | `CarrollProofs/Checks.lean` | `#print axioms` dos resultados; fora da biblioteca |
 
 ### Como verificar

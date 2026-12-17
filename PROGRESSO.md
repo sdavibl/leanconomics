@@ -59,8 +59,22 @@ Cada entrada tem data (fuso local); o horário aparece quando foi registrado. St
 - `Checks.lean`: todos os resultados dependem só de `propext`, `Classical.choice` e
   `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]
 
-## Em aberto
+## 2026-12-17 — Teorema 2.3, segunda parte
 
-- Teorema 2.3, segunda parte: com suporte completo em `A₀`, todo contrato ótimo é linear.
-  Pede a separação do texto principal (`geometric_hahn_banach_open` no Mathlib) ou trabalho
-  extra sobre a prova do Apêndice A. [hipótese]
+- `Uniqueness.lean :: Setup.optimal_is_linear`: com não trivialidade e suporte completo
+  (`FullSupport`: toda ação de `A₀` diferente de `(δ₀, 0)` tem `F i > 0` em todo `i`), todo
+  contrato ótimo é linear. [verificado com `lake build`]
+- A separação em `ℝ²` do texto principal foi trocada por `exists_slope`, viabilidade linear em
+  uma variável: se `e i > 0 ⇒ e i ≤ d i` e `d k > 0 > d i ⇒ d k e i ≤ d i e k`, existe
+  `α ∈ [0,1]` com `e ≤ α d`. Aqui `e = w - u₀` e `d = y - u₀ - V`; as duas hipóteses saem do
+  Lema 2.1 em massas pontuais e misturas de dois pontos (`two_point`). [verificado com
+  `lake build`]
+- Conclusão: com `β = u₀ - α (u₀ + V) ≥ w(0) ≥ 0` e `D = E_{F₀}[α y + β - w] ≥ 0`, a cota
+  (2.1) para `α y` e a otimalidade de `w` dão `(1 - α) D + α β ≤ 0` (`intercept_eq_zero`),
+  logo `β = 0` e `D = 0`; o suporte completo de `F₀` dá `w = α y`. O caso `w ≤ u₀` em todo
+  ponto dá `w = 0` ou contradiz a otimalidade via contrato zero. [verificado com `lake build`]
+- `Example.lean`: segundo exemplo, `A₀ = {(uniforme em {0,1}, 1/8)}`, satisfaz não
+  trivialidade e suporte completo (`exSetup₂_optimal_is_linear`). O primeiro exemplo não tem
+  suporte completo. [verificado com `lake build`]
+- `Checks.lean`: todos os resultados, inclusive a segunda parte, dependem só de `propext`,
+  `Classical.choice` e `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]

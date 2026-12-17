@@ -7,4 +7,5 @@ import CarrollProofs.Choice
 import CarrollProofs.Compare
 import CarrollProofs.Linear
 import CarrollProofs.Theorem
+import CarrollProofs.Uniqueness
 import CarrollProofs.Example

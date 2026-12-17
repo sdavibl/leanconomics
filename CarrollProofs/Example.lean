@@ -4,7 +4,7 @@ A concrete instance of Carroll (2015), to show the hypotheses are satisfiable: o
 (2.11) gives the optimal share `α* = √(1/4) / √1 = 1/2` and the optimal guarantee
 `(√1 - √(1/4))² = 1/4`.
 -/
-import CarrollProofs.Theorem
+import CarrollProofs.Uniqueness
 
 open Finset
 
@@ -75,5 +75,57 @@ theorem exSetup_optimal (w : exSetup.Y → ℝ) (hw : IsContract w) :
   obtain ⟨α, _, hval, hopt⟩ := exSetup.exists_optimal_linear
   rw [exSetup_VP_half, ← exSetup_M, ← hval]
   exact hopt w hw
+
+/-! ### A second example, with full support
+
+The known action is uniform on `{0, 1}` at cost `1/8`. It satisfies nontriviality and the
+full-support condition, so the second part of Theorem 2.3 applies: every optimal contract is
+linear. -/
+
+lemma sum_exY (f : ℝ → ℝ) : ∑ i : exY, f i = f 0 + f 1 := by
+  rw [Finset.sum_coe_sort exY f, exY, Finset.sum_pair (by norm_num)]
+
+/-- The known action of the second example: uniform on `{0, 1}`, at cost `1/8`. -/
+noncomputable def exAction₂ : Action exY := (fun _ => 1 / 2, 1 / 8)
+
+lemma exAction₂_mem : exAction₂ ∈ Actions exY := by
+  refine ⟨⟨fun _ => by norm_num [exAction₂], ?_⟩, by norm_num [exAction₂]⟩
+  exact (sum_exY fun _ => 1 / 2).trans (by norm_num)
+
+lemma mean_out_exAction₂ : mean exAction₂.1 out = 1 / 2 :=
+  (sum_exY fun x => 1 / 2 * x).trans (by norm_num)
+
+/-- The model with `Y = {0, 1}` and `A₀ = {(uniform, 1/8)}`. -/
+noncomputable abbrev exSetup₂ : Setup where
+  Y := exY
+  zero_mem := by simp [exY]
+  nonneg := by
+    intro y hy
+    simp only [exY, Finset.mem_insert, Finset.mem_singleton] at hy
+    rcases hy with rfl | rfl <;> norm_num
+  A₀ := {exAction₂}
+  A₀_nonempty := Finset.singleton_nonempty _
+  A₀_sub := by
+    intro a ha
+    rw [Finset.mem_singleton.1 ha]
+    exact exAction₂_mem
+
+lemma exSetup₂_nontrivial : exSetup₂.Nontrivial :=
+  ⟨exAction₂, Finset.mem_singleton_self _, by
+    rw [mean_out_exAction₂]
+    show (0 : ℝ) < 1 / 2 - 1 / 8
+    norm_num⟩
+
+lemma exSetup₂_fullSupport : exSetup₂.FullSupport := by
+  intro a ha _ i
+  rw [Finset.mem_singleton.1 ha]
+  show (0 : ℝ) < 1 / 2
+  norm_num
+
+/-- In the second example every optimal contract is linear. -/
+theorem exSetup₂_optimal_is_linear (w : exSetup₂.Y → ℝ) (hw : IsContract w)
+    (hopt : ∀ w' : exSetup₂.Y → ℝ, IsContract w' → exSetup₂.VP w' ≤ exSetup₂.VP w) :
+    ∃ α ∈ Set.Icc (0 : ℝ) 1, w = lin α :=
+  exSetup₂.optimal_is_linear exSetup₂_nontrivial exSetup₂_fullSupport w hw hopt
 
 end CarrollProofs.C15.Example
