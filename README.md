@@ -24,7 +24,8 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Cliff.lean` | caso "penhasco em `c` ou abaixo" de `gap_farActions`, provado; inclui cópias adaptadas de lemas da referência (duplicação sinalizada) |
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
-| `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo `gap_highActionsAttractive`; provado |
+| `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
@@ -120,12 +121,13 @@ geral exige argumentos novos:
 | `gap_farActions` | payoff limitado e `¬ RouteF` | provada por casos sobre o penhasco; a dívida ficou em `gap_cliffAboveMinPay` |
 | `gap_cliffAboveMinPay` | payoff limitado, `¬ RouteF` e penhasco acima de `c` | provada por casos sobre a faixa segura informativa; a dívida ficou em `gap_noSafeBand` |
 | `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
-| `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | **`sorry` — dívida aberta**; análise na nota, seção 11 |
+| `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | provada por casos sobre a massa abaixo do penhasco; a dívida ficou em `gap_payTouchesCliff` |
+| `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | **`sorry` — dívida aberta**; nota, seções 11–13 |
 | `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_highActionsAttractive` e `gap_unboundedPayoff` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_payTouchesCliff` e `gap_unboundedPayoff` |
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
-("ações distantes com ações altas sempre atraentes" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
+("ações distantes com pagamento encostando no penhasco" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -194,12 +196,41 @@ contrato. Entre `a` e `B`, `H` fica presa entre `H(·, B)` e `H(·, a)`, o que l
 | `of_boundedPayoff_of_payCeiling`, `of_boundedPayoff_of_highActionUnattractive` | **propostas alternativas** (hipótese `hHU`, que não está no artigo) | provadas, sem `sorry` |
 | `exH_highActionUnattractive` | o exemplo `−exp(b(1−w)) − b` satisfaz a condição (`H(w, B) ≤ −B`) | provada, sem `sorry` |
 
+### Modelo do penhasco (`HolmstromProofs/H79R1CliffModel.lean`)
+
+`H(w, b) = −exp(−w) − (exp(b(1−w)) − 2)/b`, `A = (1, ∞)`, `c = 0`: penhasco em `w = 1 > c` e
+limite finito acima dele. Os lemas valem para todo modelo com esse `A`, `H` e `c`.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `clModel_agentRiskAverse`, `clModel_marginalDisutilityPos`, `clModel_isPreconnected` | hipóteses de R1 que só envolvem `H` | provadas, sem `sorry` |
+| `clModel_not_routeF`, `clModel_not_cliffAtOrBelowMinPay` | `RouteF` falha e o penhasco fica acima de `c` | provadas, sem `sorry` |
+| `clModel_routeFOn` | derivada limitada acima do penhasco | provada, sem `sorry` |
+| `clModel_H_gt`, `clModel_not_payCeiling` | toda ação alta continua atraente em pagamentos `≥ 1` | provadas, sem `sorry` |
+| `clModel_belowCliffMass` | estados pagos `≤ w₀ < 1` com massa limitada por baixo dão `BelowCliffMass` | provada, sem `sorry` |
+
+Instância numérica: `notas/h79r1_cliff_numeric.py` (nota, seção 12).
+
+### Massa abaixo do penhasco (`HolmstromProofs/H79R1BelowCliff.lean`)
+
+Uma ação alta pode ser muito atraente em pagamentos altos, desde que seja punida o bastante nos
+estados pagos perto ou abaixo do penhasco. Se uma ação `b ≥ B` põe massa `≥ P` num conjunto
+`Z` onde `s ≤ w₀`, e `H(·, b) ≤ m` nos pagamentos de `Z` e `≤ T` em todos, então
+`EU_σ(b) ≤ T + (m − T)·P` para todo contrato perto de `s`.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `BelowCliffMass` | a cota acima fica `κ` abaixo de `EU_s(a)` para toda `b ≥ B` | definição |
+| `belowCliffMass_of_payCeiling` | o teto pouco atraente é o caso `Z = ∅` | provada, sem `sorry` |
+| `lcm_far_excluded`, `lcm_dominates` | exclusão das ações distantes e R1, sem payoff limitado e sem `RouteF` | provadas, sem `sorry` |
+| `of_boundedPayoff_of_belowCliffMass` | **proposta alternativa** (hipótese `hBC`, que não está no artigo) | provada, sem `sorry` |
+
 ### Verificação
 
-`lake build` passa (8588 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8590 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
-isso vem apenas de `gap_highActionsAttractive` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
+isso vem apenas de `gap_payTouchesCliff` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação

@@ -236,3 +236,20 @@ do penhasco), ou então atacar `gap_unboundedPayoff`.
 
 **Próximo passo:** formalizar o caso "pagamento estritamente abaixo do penhasco com massa não
 desprezível", ou `gap_unboundedPayoff`.
+
+## 2026-12-16 21:58 — Massa abaixo do penhasco provada; lacuna reduzida a `gap_payTouchesCliff`
+
+- Novo `HolmstromProofs/H79R1BelowCliff.lean` [verificado com `lake build`, sem `sorryAx`]:
+  - `BelowCliffMass`: uma ação alta pode ser atraente em pagamentos altos, desde que seja punida
+    o bastante nos estados pagos perto ou abaixo do penhasco (`EU_σ(b) ≤ T + (m − T)·P`).
+  - `belowCliffMass_of_payCeiling`: generaliza o teto pouco atraente (caso `Z = ∅`).
+  - `lcm_far_excluded`, `lcm_dominates`, `of_boundedPayoff_of_belowCliffMass` (**proposta
+    alternativa**).
+  - `clModel_belowCliffMass`: no modelo do penhasco, estados pagos `≤ w₀ < 1` com massa
+    limitada por baixo bastam, mesmo com as ações altas atraentes em pagamentos altos.
+- `H79R1.lean`: `gap_highActionsAttractive` provado por casos. A dívida ficou em
+  `gap_payTouchesCliff` (sem `BelowCliffMass`: o pagamento dos estados informativos encosta no
+  penhasco, ou a massa abaixo dele some sob as ações altas).
+- Nota, seção 13. Modo de trabalho: autônomo, com leitura e edição pelas ferramentas dedicadas.
+
+**Próximo passo:** `gap_unboundedPayoff`.

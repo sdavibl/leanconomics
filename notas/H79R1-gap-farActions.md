@@ -363,4 +363,47 @@ O item 2 sugere **mais um caso fechável**, que ainda não está em Lean. Suponh
 estados com pagamento `≤ penhasco − γ`, cuja massa sob as ações distantes não some rápido demais.
 Então a utilidade dessas ações vai a `−∞` uniformemente para contratos perto de `s`, e a
 exclusão vale. O resíduo encolheria para "pagamento encostando no penhasco nos estados
-informativos", que é onde um contraexemplo, se existir, teria de morar.
+informativos", que é onde um contraexemplo, se existir, teria de morar. (Feito: seção 13.)
+
+## 13. Massa abaixo do penhasco [provado em Lean, 21:58]
+
+**Condição** (`BelowCliffMass`, em `H79R1BelowCliff.lean`). Existem `S` (teto de `s`), `ε > 0`,
+`κ > 0` e `B ≥ a` em `A` tais que, para cada ação `b ≥ B`, há um conjunto mensurável `Z` e números
+`w₀, m, T, P` com:
+
+- `s ≤ w₀` q.c. em `Z` e `∫_Z f(·, b) ≥ P ≥ 0`;
+- `H(·, b) ≤ m` em `[c, w₀ + ε]` (os pagamentos de `Z` depois da perturbação);
+- `H(·, b) ≤ T` em `[c, S + ε]` (todos os pagamentos), com `m ≤ T`;
+- `T + (m − T)·P ≤ EU_s(a) − κ`.
+
+**Por que exclui.** Para `σ` a menos de `ε` de `s`, com `q = ∫_Z f(·, b)`:
+`EU_σ(b) ≤ m·q + T·(1 − q) = T + (m − T)·q ≤ T + (m − T)·P ≤ EU_s(a) − κ`, enquanto
+`EU_σ(a) ≥ EU_s(a) − C|t|`. Entre `a` e `B` vale o mesmo aperto de derivada da seção 10, e abaixo
+de `a` o lema `far_below` da referência.
+
+**O que está provado** (sem `sorry`):
+
+- `belowCliffMass_of_payCeiling`: o teto pouco atraente da seção 11 é o caso `Z = ∅`, `m = T`.
+- `lcm_far_excluded` e `lcm_dominates`: R1 com `RouteE`, `RouteI` e `BelowCliffMass`, sem payoff
+  limitado e sem `RouteF`.
+- `of_boundedPayoff_of_belowCliffMass` (**proposta alternativa**, hipótese que não está no
+  artigo).
+- `clModel_belowCliffMass`: no modelo do penhasco, um conjunto de estados pagos `≤ w₀ < 1` com
+  massa `≥ P > 0` a partir de alguma ação dá `BelowCliffMass`. Ali,
+  `H(w, b) ≤ (2 − exp(bγ))/b → −∞` com `γ = (1 − w₀)/2`, e `H ≤ 2` em toda parte. Isso vale
+  **mesmo com toda ação alta atraente em pagamentos altos**; a instância numérica da seção 12
+  está nesse caso, exceto pela banda estrita.
+- `gap_highActionsAttractive` agora é provado por casos, e a dívida ficou em
+  **`gap_payTouchesCliff`**: além de tudo o que já se assumia, `BelowCliffMass` falha.
+
+**Como é o resíduo agora.** No modelo do penhasco, `¬BelowCliffMass` diz que, ao longo das ações
+altas, a massa de **todo** conjunto pago estritamente abaixo do penhasco vai a zero (mais
+precisamente: não fica limitada por baixo por nenhum `P > 0`). Em geral, sem um modelo fixo, diz
+que nenhum conjunto pago abaixo de algum nível pune as ações altas o bastante. Junto com
+`¬SafeInformativeBand`, isso força os estados onde o sinal é útil a ficarem com pagamento
+**encostado no penhasco** (ou abaixo dele, mas com massa evanescente sob as ações altas). Um
+contraexemplo a R1, se existir, precisa dessa configuração fina.
+
+**Por que não fecha com a mesma ideia.** Se a massa abaixo do penhasco some na velocidade certa,
+`m·q` pode ficar limitado, e a perturbação que sobe o pagamento desses estados recupera a
+utilidade das ações altas (mecanismo da seção 7.5). A cota uniforme em `t` deixa de existir.
