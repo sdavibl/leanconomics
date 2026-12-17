@@ -927,7 +927,7 @@ de primeiro ótimo (`mrs < α` significa salário relativamente alto para o agen
 suficiente, a sinalizar como proposta alternativa, seria `F_a ≤ 0` restrito a `Zᶜ` com `Z` de
 medida desprezível sob `f_a`. Ela não foi formalizada.
 
-### 16.9. Corolário: com payoff UI resta só o cone [provado em Lean, 01:22 de 17/12]
+### 16.9. Corolário: com payoff UI resta só o cone [provado em Lean, 01:24 de 17/12]
 
 `valuable_of_informative_of_payoffUI` tem as hipóteses e a conclusão de `valuable_of_informative`
 **mais** `PayoffUINear a`. Isso é uma proposta alternativa: não altera o enunciado original. A

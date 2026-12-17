@@ -433,7 +433,7 @@ alternativa) e atacar `gap_noRouteWitness`.
   e `Zᶜ`. Nota, seção 16.8, sem Lean novo.
 - README: a linha de `gap_noRouteWitness` agora descreve o resíduo atual (payoff não UI).
 
-## 2026-12-17 01:22 — R1 com payoff UI depende só do cone
+## 2026-12-17 01:24 — R1 com payoff UI depende só do cone
 
 - `valuable_of_informative_of_payoffUI` [verificado; `sorryAx` só via `gap_noConeFirstBest`]:
   as hipóteses da referência mais `PayoffUINear a`, proposta alternativa sinalizada no README e
