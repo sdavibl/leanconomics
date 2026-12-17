@@ -405,6 +405,172 @@ lemma lcu_routeE_of_upperTail (hT : M.UtilityUpperTailUI s a) : auxR1RouteE M s 
 
 end AuxR1Setup
 
+/-- The payoff is **uniformly integrable** near `a`: it has a first moment under `f(·, b)` and
+`∫ (|x| − N)⁺ f(·, b)` is small, uniformly in `b`, for `N` large. It holds, for instance, with a
+bounded payoff (the reference's hypothesis) or with `E_b[x²]` bounded near `a`. -/
+def PayoffUINear (M : GeneralSignalModel Y) (a : ℝ) : Prop :=
+  ∃ r > 0, (∀ b ∈ M.A, |b - a| < r → Integrable (fun p => p.1 * M.f p.1 p.2 b) M.ν) ∧
+    ∀ ε > 0, ∃ N : ℝ, ∀ b ∈ M.A, |b - a| < r →
+      ∫ p, max (|p.1| - N) 0 * M.f p.1 p.2 b ∂M.ν ≤ ε
+
+/-- With a negative marginal disutility, `H(w, ·)` is antitone on any interval inside `A`. -/
+lemma aux_H_antitoneOn (M : GeneralSignalModel Y) (hH2 : M.MarginalDisutilityPos) (w : ℝ)
+    {lo hi : ℝ} (hsub : Icc lo hi ⊆ M.A) : AntitoneOn (fun b => M.H w b) (Icc lo hi) := by
+  have hcont : ContinuousOn (fun b => M.H w b) (Icc lo hi) := fun b hb =>
+    ((hH2 w b (hsub hb)).1.continuousWithinAt).mono hsub
+  have hnhds : ∀ b ∈ interior (Icc lo hi), M.A ∈ 𝓝 b := by
+    intro b hb
+    rw [interior_Icc] at hb
+    exact mem_of_superset (Ioo_mem_nhds hb.1 hb.2) (Ioo_subset_Icc_self.trans hsub)
+  have hmem : ∀ b ∈ interior (Icc lo hi), b ∈ M.A := fun b hb =>
+    hsub (interior_subset hb)
+  refine antitoneOn_of_deriv_nonpos (convex_Icc lo hi) hcont ?_ ?_
+  · intro b hb
+    exact ((hH2 w b (hmem b hb)).1.differentiableAt (hnhds b hb)).differentiableWithinAt
+  · intro b hb
+    have h := (hH2 w b (hmem b hb)).2
+    rw [derivWithin_of_mem_nhds (hnhds b hb)] at h
+    exact h.le
+
+namespace AuxR1Setup
+
+variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
+include H
+
+/-- A first moment of the payoff near `a` makes the principal's utility integrable near `a`:
+on the band, `G(−d) ≤ G(x − s) ≤ G(0) + G′(0)(x − s)`, so `|G(x − s)| ≤ C₀ + C₁|x|`. -/
+lemma principalIntegrableNear_of_moment
+    (hx : ∃ r > 0, ∀ b ∈ M.A, |b - a| < r → Integrable (fun p => p.1 * M.f p.1 p.2 b) M.ν) :
+    M.PrincipalIntegrableNear s a := by
+  obtain ⟨r, hr, hx⟩ := hx
+  have hcG : ConcaveOn ℝ univ M.G := concaveOn_univ_of_deriv2_nonpos H.hGconc.1 H.hGconc.2.1
+    (fun x => by simpa using H.hGconc.2.2 x)
+  set g1 : ℝ := deriv M.G 0 with hg1
+  set C₀ : ℝ := |M.G (-M.d)| + |M.G 0| + |g1| * (|M.d| + |M.c|) with hC₀
+  set C₁ : ℝ := |g1| with hC₁
+  refine ⟨r, hr, fun b hb hbr => ?_⟩
+  have hm : AEStronglyMeasurable (fun p : ℝ × Y => M.G (p.1 - s p.1) * M.f p.1 p.2 b) M.ν :=
+    ((H.hGconc.1.continuous.measurable.comp_aemeasurable
+      (measurable_fst.aemeasurable.sub H.hsm)).mul (H.hdens b hb).1.aemeasurable).aestronglyMeasurable
+  refine Integrable.mono' (((H.hdens b hb).1.const_mul C₀).add ((hx b hb hbr).abs.const_mul C₁))
+    hm ?_
+  filter_upwards [H.hband, H.hG, H.support hb] with p hband hGp hp
+  show ‖M.G (p.1 - s p.1) * M.f p.1 p.2 b‖ ≤
+    C₀ * M.f p.1 p.2 b + C₁ * |p.1 * M.f p.1 p.2 b|
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos hp, abs_mul, abs_of_pos hp]
+  have hlow : M.G (-M.d) ≤ M.G (p.1 - s p.1) := by
+    have t := aux_gen_tangent_le hcG H.hGconc.1 (p.1 - s p.1) (-M.d)
+    have hpos := hGp (s p.1) ⟨hband.1.le, hband.2.le⟩
+    have : deriv M.G (p.1 - s p.1) * (-M.d - (p.1 - s p.1)) ≤ 0 :=
+      mul_nonpos_of_nonneg_of_nonpos hpos.le (by linarith [hband.2])
+    linarith
+  have hup : M.G (p.1 - s p.1) ≤ M.G 0 + g1 * (p.1 - s p.1 - 0) :=
+    aux_gen_tangent_le hcG H.hGconc.1 0 (p.1 - s p.1)
+  have hxs : |p.1 - s p.1| ≤ |M.d| + |M.c| + |p.1| := by
+    rw [abs_le]
+    constructor <;> linarith [hband.1, hband.2, le_abs_self M.d, neg_abs_le M.d,
+      le_abs_self M.c, neg_abs_le M.c, le_abs_self p.1, neg_abs_le p.1]
+  have hGabs : |M.G (p.1 - s p.1)| ≤ C₀ + C₁ * |p.1| := by
+    rw [abs_le]
+    constructor
+    · have := neg_abs_le (M.G (-M.d))
+      have := abs_nonneg (M.G 0)
+      have := mul_nonneg (abs_nonneg g1) (add_nonneg (abs_nonneg M.d) (abs_nonneg M.c))
+      have := mul_nonneg (abs_nonneg g1) (abs_nonneg p.1)
+      linarith
+    · have h1 : g1 * (p.1 - s p.1 - 0) ≤ |g1| * |p.1 - s p.1| := by
+        rw [sub_zero, ← abs_mul]; exact le_abs_self _
+      have h2 : |g1| * |p.1 - s p.1| ≤ |g1| * (|M.d| + |M.c|) + |g1| * |p.1| := by
+        rw [← mul_add]; exact mul_le_mul_of_nonneg_left (by linarith) (abs_nonneg _)
+      have := le_abs_self (M.G 0)
+      have := abs_nonneg (M.G (-M.d))
+      linarith
+  calc |M.G (p.1 - s p.1)| * M.f p.1 p.2 b ≤ (C₀ + C₁ * |p.1|) * M.f p.1 p.2 b :=
+        mul_le_mul_of_nonneg_right hGabs hp.le
+    _ = C₀ * M.f p.1 p.2 b + C₁ * (|p.1| * M.f p.1 p.2 b) := by ring
+
+/-- A uniformly integrable payoff near `a` gives a uniformly integrable upper tail of the agent's
+utility: `H(s, b) ≤ H(s, a − ρ)` (antitone in the action) and, by concavity in the wage,
+`H(s, a − ρ) ≤ α + β|x|` on the band. -/
+lemma upperTailUI_of_payoffUI (hP : M.PayoffUINear a) : M.UtilityUpperTailUI s a := by
+  obtain ⟨r, hr, hint, hUI⟩ := hP
+  obtain ⟨ρw, hρw, hsub'⟩ := H.window
+  set ρ : ℝ := min ρw (r / 2) with hρdef
+  have hρ : 0 < ρ := lt_min hρw (by positivity)
+  have hρw' : ρ ≤ ρw := min_le_left _ _
+  have hρr : ρ ≤ r / 2 := min_le_right _ _
+  have hsub : Icc (a - ρ) (a + ρ) ⊆ M.A := fun b hb =>
+    hsub' ⟨by linarith [hb.1], by linarith [hb.2]⟩
+  have hlo : a - ρ ∈ M.A := hsub ⟨le_rfl, by linarith⟩
+  have hcv := M.aux_r1_concaveOn H.hconc hlo
+  have hdiff := (H.hconc (a - ρ) hlo).1
+  set β0 : ℝ := deriv (fun w => M.H w (a - ρ)) M.c with hβ0
+  set β : ℝ := |β0| with hβ
+  set α : ℝ := M.H M.c (a - ρ) + |β0| * |M.d - M.c| with hα
+  have hβnn : 0 ≤ β := abs_nonneg _
+  have hbound : ∀ b ∈ Icc (a - ρ) (a + ρ), ∀ᵐ p ∂M.ν, M.H (s p.1) b ≤ α + β * |p.1| := by
+    intro b hb
+    filter_upwards [H.hband] with p hp
+    have h1 : M.H (s p.1) b ≤ M.H (s p.1) (a - ρ) :=
+      M.aux_H_antitoneOn H.hH2 (s p.1) hsub ⟨le_rfl, by linarith⟩ hb hb.1
+    have h2 : M.H (s p.1) (a - ρ) ≤ M.H M.c (a - ρ) + β0 * (s p.1 - M.c) :=
+      aux_gen_tangent_le hcv hdiff M.c (s p.1)
+    have hsc : |s p.1 - M.c| ≤ |M.d - M.c| + |p.1| := by
+      rw [abs_le]
+      constructor <;> linarith [hp.1, hp.2, le_abs_self (M.d - M.c), le_abs_self p.1,
+        abs_nonneg (M.d - M.c), abs_nonneg p.1]
+    have h3 : β0 * (s p.1 - M.c) ≤ |β0| * |M.d - M.c| + |β0| * |p.1| := by
+      calc β0 * (s p.1 - M.c) ≤ |β0| * |s p.1 - M.c| := by
+            rw [← abs_mul]; exact le_abs_self _
+        _ ≤ |β0| * (|M.d - M.c| + |p.1|) := mul_le_mul_of_nonneg_left hsc (abs_nonneg _)
+        _ = |β0| * |M.d - M.c| + |β0| * |p.1| := by ring
+    linarith
+  refine ⟨ρ, hρ, fun ε hε => ?_⟩
+  obtain ⟨N, hN⟩ := hUI (ε / (β + 1)) (by positivity)
+  refine ⟨α + β * N, fun b hbA hb => ?_⟩
+  have hbr : |b - a| < r := by
+    rw [abs_lt]; constructor <;> linarith [hb.1, hb.2]
+  have hNb := hN b hbA hbr
+  have hxi := hint b hbA hbr
+  have hgi : Integrable (fun p => β * (max (|p.1| - N) 0 * M.f p.1 p.2 b)) M.ν := by
+    refine Integrable.mono' ((hxi.abs.add ((H.hdens b hbA).1.const_mul |N|)).const_mul β)
+      (aemeasurable_const.mul ((((continuous_abs.measurable.comp measurable_fst).sub_const
+        N).max measurable_const).aemeasurable.mul
+          (H.hdens b hbA).1.aemeasurable)).aestronglyMeasurable ?_
+    filter_upwards [H.support hbA] with p hp
+    show ‖β * (max (|p.1| - N) 0 * M.f p.1 p.2 b)‖ ≤
+      β * (|p.1 * M.f p.1 p.2 b| + |N| * M.f p.1 p.2 b)
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hβnn (mul_nonneg (le_max_right _ _) hp.le)),
+      abs_mul, abs_of_pos hp]
+    have hm : max (|p.1| - N) 0 ≤ |p.1| + |N| :=
+      max_le (by linarith [neg_abs_le N]) (by positivity)
+    have h1 := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right hm hp.le) hβnn
+    have e : β * ((|p.1| + |N|) * M.f p.1 p.2 b) =
+        β * (|p.1| * M.f p.1 p.2 b + |N| * M.f p.1 p.2 b) := by ring
+    linarith
+  calc ∫ p, max (M.H (s p.1) b - (α + β * N)) 0 * M.f p.1 p.2 b ∂M.ν
+      ≤ ∫ p, β * (max (|p.1| - N) 0 * M.f p.1 p.2 b) ∂M.ν := by
+        refine integral_mono_of_nonneg ?_ hgi ?_
+        · filter_upwards [H.support hbA] with p hp
+          exact mul_nonneg (le_max_right _ _) hp.le
+        · filter_upwards [hbound b hb, H.support hbA] with p hp1 hp2
+          have hmx : max (M.H (s p.1) b - (α + β * N)) 0 ≤ β * max (|p.1| - N) 0 := by
+            refine max_le ?_ (mul_nonneg hβnn (le_max_right _ _))
+            have h4 := mul_le_mul_of_nonneg_left (le_max_left (|p.1| - N) 0) hβnn
+            have e : β * (|p.1| - N) = β * |p.1| - β * N := by ring
+            linarith
+          calc max (M.H (s p.1) b - (α + β * N)) 0 * M.f p.1 p.2 b
+              ≤ (β * max (|p.1| - N) 0) * M.f p.1 p.2 b :=
+                mul_le_mul_of_nonneg_right hmx hp2.le
+            _ = β * (max (|p.1| - N) 0 * M.f p.1 p.2 b) := by ring
+    _ = β * ∫ p, max (|p.1| - N) 0 * M.f p.1 p.2 b ∂M.ν := integral_const_mul _ _
+    _ ≤ β * (ε / (β + 1)) := mul_le_mul_of_nonneg_left hNb hβnn
+    _ ≤ ε := by
+        rw [mul_div_assoc', div_le_iff₀ (by positivity : (0 : ℝ) < β + 1)]
+        nlinarith
+
+end AuxR1Setup
+
 /-- Hypotheses that give `RouteE` and `RouteI`: a bounded payoff (reference), a local
 likelihood-ratio bound, a bounded utility near `a` with an integrable principal, or a uniformly
 integrable upper tail of the agent's utility with an integrable principal. -/
@@ -473,6 +639,16 @@ lemma lcu_routeE_routeI (hW : M.RouteEIWitness s a) :
   · exact ⟨H.lcu_routeE hL, H.lcu_routeI hL⟩
   · exact ⟨H.lcu_routeE_of_utility hU, lcu_routeI_of_principal hP⟩
   · exact ⟨H.lcu_routeE_of_upperTail hTl, lcu_routeI_of_principal hP⟩
+
+/-- A uniformly integrable payoff near `a` is a witness: it falls in the fourth case. This
+generalizes the reference's bounded payoff. -/
+lemma routeEIWitness_of_payoffUI (hP : M.PayoffUINear a) : M.RouteEIWitness s a := by
+  have hm : ∃ r > 0, ∀ b ∈ M.A, |b - a| < r →
+      Integrable (fun p => p.1 * M.f p.1 p.2 b) M.ν := by
+    obtain ⟨r, hr, h1, _⟩ := hP
+    exact ⟨r, hr, h1⟩
+  exact Or.inr (Or.inr (Or.inr
+    ⟨H.upperTailUI_of_payoffUI hP, H.principalIntegrableNear_of_moment hm⟩))
 
 end AuxR1Setup
 

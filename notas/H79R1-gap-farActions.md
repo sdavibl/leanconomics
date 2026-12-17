@@ -526,6 +526,31 @@ perto de `a`, e uma de duas coisas:
 
 A falha de `RouteE`, portanto, só pode vir de massa de utilidade alta escapando ao infinito.
 
+### 14.3. Payoff uniformemente integrável [provado em Lean, 01:24 de 17/12]
+
+A cauda UI da utilidade e a integrabilidade do principal decorrem de **uma** hipótese natural
+sobre o resultado, que generaliza o payoff limitado da referência:
+
+`PayoffUINear a`: para `b` perto de `a`, `x·f(·, b)` é integrável e
+`∫ (|x| − N)⁺ f(·, b) ≤ ε` uniformemente para `N` grande. Isso vale, por exemplo, com `E_b[x²]`
+limitado perto de `a`.
+
+- **Principal** (`principalIntegrableNear_of_moment`; basta o primeiro momento). Na faixa
+  `c < s < d + x` vale `x − s ∈ (−d, x − c)`. Por `G′ > 0` nesse intervalo e pela tangente,
+  `G(−d) ≤ G(x − s)`. Pela tangente em 0, `G(x − s) ≤ G(0) + G′(0)(x − s)`. Logo
+  `|G(x − s)| ≤ C₀ + C₁|x|`.
+- **Agente** (`upperTailUI_of_payoffUI`). Por `MarginalDisutilityPos`, `H(w, ·)` é decrescente
+  em todo intervalo dentro de `A` (`aux_H_antitoneOn`), e então `H(s, b) ≤ H(s, a − ρ)` na
+  janela. Por concavidade em `w` (tangente em `c`) e pela faixa, `H(s, a − ρ) ≤ α + β|x|`, de
+  modo que `(H − α − βN)⁺ ≤ β(|x| − N)⁺`.
+- `routeEIWitness_of_payoffUI`: `PayoffUINear a → RouteEIWitness s a`, pelo quarto disjunto.
+
+**Estado de `gap_noRouteWitness`.** Além das condições anteriores, o payoff **não** é
+uniformemente integrável perto de `a`. Com payoff UI (qualquer segundo momento limitado), tudo
+recai nos ramos com `RouteE` e `RouteI`, isto é, em `gap_farActions`. O resíduo é o caso em que a
+massa de `x` escapa ao infinito quando `b → a` ou em que já falta o primeiro momento: situações
+em que até a utilidade esperada do agente pode ser descontínua na ação.
+
 ## 15. Tentação integrada [provado em Lean, 22:39]
 
 **Ideia.** `RouteF` limita `∂H/∂w (w, b)` **ponto a ponto**, em toda uma faixa de pagamentos.

@@ -13,7 +13,8 @@ Expected:
   `lch_far_excluded'`, `exH_highActionUnattractive`, the `clModel_*` lemmas,
   `belowCliffMass_of_payCeiling`, `lcm_far_excluded`, `lcm_dominates` and
   `of_boundedPayoff_of_belowCliffMass`, `lcu_routeE`, `lcu_routeI`, `lcu_routeE_of_utility`,
-  `lcu_routeE_of_tail`, `lcu_routeE_of_upperTail`,
+  `lcu_routeE_of_tail`, `lcu_routeE_of_upperTail`, `aux_H_antitoneOn`,
+  `principalIntegrableNear_of_moment`, `upperTailUI_of_payoffUI`, `routeEIWitness_of_payoffUI`,
   `lcu_routeE_routeI`, `clModel_utilityBoundedNear`, `routeE_routeI_of_pay`, `lci_delta_le`,
   `lci_far_excluded`, `lci_dominates`, `cone_alternative`, `aux_cone_indicator_mem`,
   `aux_cone_trichotomy`, `lcFarExcl.toPos`, `lc_dominates_caseA'`, `lc_dominates_caseC'`,
@@ -75,6 +76,10 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_of_utility
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_of_tail
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_of_upperTail
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.aux_H_antitoneOn
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.principalIntegrableNear_of_moment
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.upperTailUI_of_payoffUI
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.routeEIWitness_of_payoffUI
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_routeI
 #print axioms HolmstromProofs.H79R1CliffModel.clModel_utilityBoundedNear
 #print axioms HolmstromProofs.H79R1.gap_noRouteWitness

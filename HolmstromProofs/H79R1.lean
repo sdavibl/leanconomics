@@ -396,7 +396,8 @@ theorem gap_farActions
 ratios `f(·, b')/f(·, b)` are unbounded for actions arbitrarily close to `a`, the principal's
 utility is not integrable near `a` or the upper tail of the agent's utility at `s` is not
 uniformly integrable near `a` (`lcu_routeE_of_upperTail` covers the uniformly integrable case,
-with no lower bound). Neither `RouteE` (upper semicontinuity of the agent's
+with no lower bound). In particular the payoff is not uniformly integrable near `a`
+(`routeEIWitness_of_payoffUI`). Neither `RouteE` (upper semicontinuity of the agent's
 expected utility near `a`) nor `RouteI` is known there: mass can escape to infinity, and the
 Bochner integral of a non-integrable function is `0` in Mathlib. -/
 theorem gap_noRouteWitness (hdens : M.Density) (hderiv : M.DerivsWellDefined)
