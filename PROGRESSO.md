@@ -415,7 +415,7 @@ alternativa) e atacar `gap_noRouteWitness`.
   `gap_noRouteWitness` fica restrito a uma cauda superior não UI ou a um principal não
   integrável (nota, seção 14.2).
 
-## 2026-12-17 01:24 — Payoff uniformemente integrável basta
+## 2026-12-17 01:19 — Payoff uniformemente integrável basta
 
 - `PayoffUINear a`: primeiro momento e cauda `(|x| − N)⁺` uniformemente pequena perto de `a`.
   Generaliza o payoff limitado da referência.

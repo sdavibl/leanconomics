@@ -526,7 +526,7 @@ perto de `a`, e uma de duas coisas:
 
 A falha de `RouteE`, portanto, só pode vir de massa de utilidade alta escapando ao infinito.
 
-### 14.3. Payoff uniformemente integrável [provado em Lean, 01:24 de 17/12]
+### 14.3. Payoff uniformemente integrável [provado em Lean, 01:19 de 17/12]
 
 A cauda UI da utilidade e a integrabilidade do principal decorrem de **uma** hipótese natural
 sobre o resultado, que generaliza o payoff limitado da referência:
