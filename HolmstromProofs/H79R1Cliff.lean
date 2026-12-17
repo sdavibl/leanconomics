@@ -49,6 +49,21 @@ def lcFarExcl (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (η : ℝ �
     M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) b <
       M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) a
 
+/-- One-sided version of `lcFarExcl`: only `0 ≤ t ≤ t₁`. The dominance arguments
+(`lc_dominates_caseA'`, `lc_dominates_caseC'`) only perturb with `t > 0`, and a direction that
+only **lowers** the pay on some states (`η ≤ 0` there) controls the far actions only for `t ≥ 0`. -/
+def lcFarExclPos (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (η : ℝ × Y → ℝ) : Prop :=
+  ∀ ρ : ℝ, 0 < ρ → ∃ t₁ > 0, ∀ t, 0 ≤ t → t ≤ t₁ → ∀ b ∈ M.A, ρ ≤ |b - a| →
+    M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) b <
+      M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) a
+
+/-- The two-sided exclusion gives the one-sided one. -/
+lemma lcFarExcl.toPos {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {η : ℝ × Y → ℝ}
+    (h : lcFarExcl M s a η) : lcFarExclPos M s a η := by
+  intro ρ hρ
+  obtain ⟨t₁, ht₁, h⟩ := h ρ hρ
+  exact ⟨t₁, ht₁, fun t ht0 ht => h t (by rw [abs_of_nonneg ht0]; exact ht)⟩
+
 namespace AuxR1Setup
 
 variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
@@ -165,12 +180,13 @@ lemma lc_far_excluded (hRF : lcRouteFAbove M a) {η : ℝ × Y → ℝ} {C : ℝ
 
 /-! ### Verbatim copies of the reference, with `hRF` replaced by `hfar` (flagged duplication) -/
 
--- Copy of `best_response` (`NonseparableBestResponse.lean`), `hRF` replaced by `hfar`.
-lemma lc_best_response (hRE : auxR1RouteE M s a) {η : ℝ × Y → ℝ} (hfar : lcFarExcl M s a η)
-    {C : ℝ}
+-- Copy of `best_response` (`NonseparableBestResponse.lean`), `hRF` replaced by `hfar`, and
+-- only for `0 ≤ t` (one-sided exclusion `lcFarExclPos`).
+lemma lc_best_response (hRE : auxR1RouteE M s a) {η : ℝ × Y → ℝ}
+    (hfar : lcFarExclPos M s a η) {C : ℝ}
     {n : ℕ} (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
     (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0) :
-    ∃ ρw > 0, ∀ ρ, 0 < ρ → ρ ≤ ρw → ∃ t₁ > 0, ∀ t, |t| ≤ t₁ →
+    ∃ ρw > 0, ∀ ρ, 0 < ρ → ρ ≤ ρw → ∃ t₁ > 0, ∀ t, 0 ≤ t → t ≤ t₁ →
       ∃ a' ∈ Icc (a - ρ) (a + ρ), Rubinstein.Lecture03.IsArgmax
         (M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t)) M.A a' := by
   obtain ⟨rE, hrE, hE⟩ := hRE
@@ -184,12 +200,13 @@ lemma lc_best_response (hRE : auxR1RouteE M s a) {η : ℝ × Y → ℝ} (hfar :
     hsub2 ⟨by linarith [hb.1], by linarith [hb.2]⟩
   obtain ⟨t₁, ht₁, hfar⟩ := hfar ρ hρ
   set K : ℝ := (n : ℝ) + 1 with hK
-  refine ⟨min t₁ (K⁻¹ ^ 2 / 2 / (C + 1)), by positivity, fun t ht => ?_⟩
+  refine ⟨min t₁ (K⁻¹ ^ 2 / 2 / (C + 1)), by positivity, fun t ht0 ht => ?_⟩
   have ht1 : |t| * (C + 1) ≤ K⁻¹ ^ 2 / 2 := by
     have := ht.trans (min_le_right _ _)
+    rw [abs_of_nonneg ht0]
     rwa [le_div_iff₀ (by linarith)] at this
   refine aux_r1_exists_argmax hρ.le hsub1 (fun b hb => ?_)
-    (fun b hb hab => hfar t (ht.trans (min_le_left _ _)) b hb hab.le)
+    (fun b hb hab => hfar t ht0 (ht.trans (min_le_left _ _)) b hb hab.le)
   have hΔ := H.delta_cont hηm hC hn ht1 hsub2 hb hρ
   have hW : UpperSemicontinuousWithinAt (M.agentEU (payoffOnly s)) M.A b := by
     by_cases hba : b = a
@@ -200,9 +217,10 @@ lemma lc_best_response (hRE : auxR1RouteE M s a) {η : ℝ × Y → ℝ} (hfar :
   have := hW.add hΔ.upperSemicontinuousWithinAt
   simpa using this
 
--- Copy of `dominates_caseA` (`NonseparableDomination.lean`), `hRF` replaced by `hfar`.
-lemma lc_dominates_caseA (hRE : auxR1RouteE M s a)
-    (hRI : auxR1RouteI M s a) {η : ℝ × Y → ℝ} (hfar : lcFarExcl M s a η) {C : ℝ} {n : ℕ}
+-- Copy of `dominates_caseA` (`NonseparableDomination.lean`), `hRF` replaced by `hfar`
+-- (one-sided: only `t > 0` is used).
+lemma lc_dominates_caseA' (hRE : auxR1RouteE M s a)
+    (hRI : auxR1RouteI M s a) {η : ℝ × Y → ℝ} (hfar : lcFarExclPos M s a η) {C : ℝ} {n : ℕ}
     (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
     (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
     (h1 : 0 < ∫ p, η p * M.f p.1 p.2 a ∂M.ν)
@@ -270,7 +288,7 @@ lemma lc_dominates_caseA (hRE : auxR1RouteE M s a)
   have ht1 : |t| * (C + 1) ≤ K⁻¹ ^ 2 / 2 := by
     rw [hta]; rw [lt_div_iff₀ (by linarith)] at htK; exact htK.le
   set σ := SignalModel.auxGenPert (M.auxR1Shadow a) s η t with hσdef
-  obtain ⟨a', ha'I, hmax⟩ := hBRt t (by rw [hta]; exact htt₁.le)
+  obtain ⟨a', ha'I, hmax⟩ := hBRt t ht.le htt₁.le
   have ha'A : a' ∈ M.A := hmax.1
   have he : |a' - a| ≤ ρ := abs_le.2 ⟨by linarith [ha'I.1], by linarith [ha'I.2]⟩
   have hW := H.pert_agentEU_a hηm hC hn ht1
@@ -330,11 +348,12 @@ lemma lc_dominates_caseA (hRE : auxR1RouteE M s a)
     have := mul_pos ht h1
     linarith
 
--- Copy of `dominates_caseC` (`NonseparableDomination.lean`), `hRF` replaced by `hfar`.
-lemma lc_dominates_caseC (hRE : auxR1RouteE M s a)
+-- Copy of `dominates_caseC` (`NonseparableDomination.lean`), `hRF` replaced by `hfar`
+-- (one-sided: only `t > 0` is used).
+lemma lc_dominates_caseC' (hRE : auxR1RouteE M s a)
     (hRI : auxR1RouteI M s a) {α : ℝ}
     (hα : ∀ᵐ p ∂M.ν, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α)
-    {η : ℝ × Y → ℝ} (hfar : lcFarExcl M s a η) {C : ℝ} {n : ℕ}
+    {η : ℝ × Y → ℝ} (hfar : lcFarExclPos M s a η) {C : ℝ} {n : ℕ}
     (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
     (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
     (h1 : ∫ p, η p * M.f p.1 p.2 a ∂M.ν = 0)
@@ -407,7 +426,7 @@ lemma lc_dominates_caseC (hRE : auxR1RouteE M s a)
   have ht1 : |t| * (C + 1) ≤ K⁻¹ ^ 2 / 2 := by
     rw [hta]; rw [lt_div_iff₀ (by linarith)] at htK; exact htK.le
   set σ := SignalModel.auxGenPert (M.auxR1Shadow a) s η t with hσdef
-  obtain ⟨a', ha'I, hmax⟩ := hBRt t (by rw [hta]; exact htt₁.le)
+  obtain ⟨a', ha'I, hmax⟩ := hBRt t ht.le htt₁.le
   have ha'A : a' ∈ M.A := hmax.1
   have he : |a' - a| ≤ ρ := abs_le.2 ⟨by linarith [ha'I.1], by linarith [ha'I.2]⟩
   have hW := H.pert_agentEU_a hηm hC hn ht1
@@ -494,6 +513,28 @@ lemma lc_dominates_caseC (hRE : auxR1RouteE M s a)
   · have : 0 < t ^ 2 / (8 * Kq) := by positivity
     linarith
 
+/-- `lc_dominates_caseA'` from the two-sided exclusion `lcFarExcl`. -/
+lemma lc_dominates_caseA (hRE : auxR1RouteE M s a)
+    (hRI : auxR1RouteI M s a) {η : ℝ × Y → ℝ} (hfar : lcFarExcl M s a η) {C : ℝ} {n : ℕ}
+    (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
+    (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
+    (h1 : 0 < ∫ p, η p * M.f p.1 p.2 a ∂M.ν)
+    (h2 : ∫ p, η p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = 0)
+    (h3 : ∫ p, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * η p * M.f p.1 p.2 a ∂M.ν < 0) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  H.lc_dominates_caseA' hRE hRI hfar.toPos hηm hC0 hC hn h1 h2 h3
+
+/-- `lc_dominates_caseC'` from the two-sided exclusion `lcFarExcl`. -/
+lemma lc_dominates_caseC (hRE : auxR1RouteE M s a)
+    (hRI : auxR1RouteI M s a) {α : ℝ}
+    (hα : ∀ᵐ p ∂M.ν, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α)
+    {η : ℝ × Y → ℝ} (hfar : lcFarExcl M s a η) {C : ℝ} {n : ℕ}
+    (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C) (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C)
+    (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
+    (h1 : ∫ p, η p * M.f p.1 p.2 a ∂M.ν = 0)
+    (h2 : ∫ p, η p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = 1) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  H.lc_dominates_caseC' hRE hRI hα hfar.toPos hηm hC0 hC hn h1 h2
 
 end AuxR1Setup
 
