@@ -575,8 +575,28 @@ semiespaço aberto `{φ < 0}`, que corta o alvo (A). Logo, **com `μ ≠ 0` e `y
 
 1. `cone_alternative` [feito, abstrato];
 2. instanciar `K` com os testes da referência (`auxGenTest`) e `η ≤ 0` em `Z`, e traduzir (F)
-   em afirmações q.c. sobre `g`;
+   em afirmações q.c. sobre `g` [feito, 23:37: `aux_cone_trichotomy`];
 3. exclusão das ações distantes para `η ≤ 0` em `Z`: a cota de tentação só precisa de
    `E_b[|∂H/∂w|]` fora de `Z` e da parte negativa de `∂H/∂w` em `Z`;
 4. ligar a `lc_dominates_caseA` da referência e reduzir `gap_temptationUnbounded` ao certificado
    (F).
+
+### 16.1. Versão em teoria da medida [provado em Lean, 23:37]
+
+`aux_cone_trichotomy` (em `H79R1Cone.lean`) tem as mesmas hipóteses de `aux_r1_trichotomy` da
+referência (conjuntos bons `E n` crescentes que cobrem quase tudo, pesos `w₁, w₂, w₃` integráveis
+em cada `E n`), mais um conjunto mensurável `Z` e uma função-teste `η₀` nula em `Z` com
+`∫ η₀ w₂ = 1`. A conclusão é uma de duas:
+
+- **(A)** existe função-teste `η` com `η ≤ 0` q.c. em `Z`, `∫ η w₁ > 0`, `∫ η w₂ = 0` e
+  `∫ η w₃ < 0`;
+- **(F)** existem `ψ₁ ≤ 0 ≤ ψ₃`, não ambos nulos, e `ψ₂` tais que `g = ψ₁w₁ + ψ₂w₂ + ψ₃w₃` é
+  `= 0` q.c. fora de `Z` e `≤ 0` q.c. em `Z`.
+
+A tradução de (F) testa o certificado com `±1_{Zᶜ}·η` (que estão no cone) para obter `g = 0` fora
+de `Z`. Em `Z`, usa `−1_{B ∩ E n ∩ Z}` e `ae_nonneg_of_forall_setIntegral_nonneg`. O lema auxiliar
+`aux_cone_indicator_mem` mostra que cortar uma função-teste num conjunto mensurável dá outra
+função-teste.
+
+Com `w₁ = f_a`, `w₂ = f_a' + κ f_a` e `w₃ = mrs·f_a`, o caso (F) com `ψ₂ ≠ 0` é exatamente a
+versão unilateral de (16) da seção 11.3 (b′).

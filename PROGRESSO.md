@@ -306,3 +306,13 @@ uma tricotomia em cone.
   de melhora. O certificado é a versão unilateral de (16).
 
 **Próximo passo:** instanciar o cone com `auxGenTest` e traduzir o certificado em afirmações q.c.
+
+## 2026-12-16 23:37 — Tricotomia em cone, versão em teoria da medida
+
+- `H79R1Cone.lean` [verificado, sem `sorryAx`]: `aux_cone_indicator_mem` e
+  `aux_cone_trichotomy`. O certificado de Farkas vira `g = 0` q.c. fora de `Z` e `g ≤ 0` q.c. em `Z`.
+- Retomado às 23:31 por temporizador, depois da pausa por limite de uso da sessão.
+- Nota, seção 16.1.
+
+**Próximo passo:** exclusão das ações distantes para `η ≤ 0` em `Z` (tentação integrada fora de
+`Z` e parte negativa de `∂H/∂w` em `Z`) e ligação com `lc_dominates_caseA`.

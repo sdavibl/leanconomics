@@ -14,7 +14,8 @@ Expected:
   `belowCliffMass_of_payCeiling`, `lcm_far_excluded`, `lcm_dominates` and
   `of_boundedPayoff_of_belowCliffMass`, `lcu_routeE`, `lcu_routeI`, `lcu_routeE_of_utility`,
   `lcu_routeE_routeI`, `clModel_utilityBoundedNear`, `routeE_routeI_of_pay`, `lci_delta_le`,
-  `lci_far_excluded`, `lci_dominates` and `cone_alternative`:
+  `lci_far_excluded`, `lci_dominates`, `cone_alternative`, `aux_cone_indicator_mem` and
+  `aux_cone_trichotomy`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive` and `gap_payTouchesCliff`: also `sorryAx`,
@@ -73,3 +74,5 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1.gap_payTouchesCliff
 #print axioms HolmstromProofs.H79R1.gap_temptationUnbounded
 #print axioms HolmstromProofs.H79R1.cone_alternative
+#print axioms Papers.Holmstrom1979.aux_cone_indicator_mem
+#print axioms Papers.Holmstrom1979.aux_cone_trichotomy

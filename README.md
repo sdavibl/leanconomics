@@ -278,9 +278,10 @@ Hahn–Banach em dimensão finita.
 | Declaração | Papel | Status |
 |---|---|---|
 | `cone_alternative` | ou existe direção do cone com `ℓ₁ > 0`, `ℓ₂ = 0`, `ℓ₃ < 0`, ou existe certificado de Farkas `ψ₁ ≤ 0 ≤ ψ₃` com `ψ₁ℓ₁ + ψ₂ℓ₂ + ψ₃ℓ₃ ≥ 0` no cone | provada, sem `sorry` (abstrata) |
+| `aux_cone_trichotomy` | a mesma alternativa com as funções-teste da referência e `η ≤ 0` q.c. em `Z`; o certificado vira `g = 0` q.c. fora de `Z` e `g ≤ 0` q.c. em `Z` | provada, sem `sorry` |
 
-Falta instanciar com as funções-teste da referência, adaptar a exclusão das ações distantes a
-`η ≤ 0` em `Z` e ligar à dominação (nota, seção 16).
+Falta adaptar a exclusão das ações distantes a `η ≤ 0` em `Z` e ligar à dominação (nota,
+seção 16).
 
 ### Verificação
 
