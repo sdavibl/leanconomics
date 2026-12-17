@@ -474,6 +474,31 @@ e `b ∈ [a − ρ, a + ρ]` com `ρ = (a − 1)/2` vale `−1 − exp(a + ρ) �
 podem gerar os buracos de semicontinuidade, e só quando a razão de verossimilhança também é
 ilimitada.
 
+### 14.2. Quarta testemunha: cauda superior uniformemente integrável [provado em Lean, 00:56 de 17/12]
+
+Para utilidades ilimitadas acima (log, CRRA com `γ < 1`) com payoff e razões de verossimilhança
+ilimitados, `RouteE` continua valendo se:
+
+- `UtilityLowerBoundedNear s a`: `L₀ ≤ H(s, b)` q.c. para `b ∈ [a − ρ, a + ρ]`. Isso vale, por
+  exemplo, com `H(·, b)` crescente e `s ≥ c`, que já é a situação do modelo;
+- `UtilityUpperTailUI s a`: para todo `ε > 0` existe `M₀` tal que
+  `∫ (H(s, b) − M₀)⁺ f(·, b) ≤ ε` para todo `b ∈ A ∩ [a − ρ, a + ρ]`. Isso vale, por exemplo, se
+  `E_b[|H(s, b)|^{1+δ}]` é limitado perto de `a` (Markov: a cauda é `≤ C / M₀^δ`).
+
+**Prova (`lcu_routeE_of_tail`).** Escreva `H = min(H, M₀) + (H − M₀)⁺`. A truncada é limitada por
+`|L₀| + |M₀|`, então sua esperança é contínua em `b` (a mesma `aux_r1_moving_integral`, por
+Scheffé). A cauda é `≥ 0` em `b₀` e `≤ ε` perto de `b₀`. Logo
+`EU(b) ≤ E_b[min(H, M₀)] + ε/3 < E_{b₀}[min(H, M₀)] + 2ε/3 ≤ EU(b₀) + 2ε/3`, que é a
+semicontinuidade superior. Só se precisa do lado de cima: a cauda inferior poderia escapar sem
+prejuízo, mas a cota inferior é usada para limitar a truncada.
+
+**Efeito.** `RouteEIWitness` ganha um quarto disjunto: (cota inferior ∧ cauda UI ∧ principal
+integrável perto de `a`). `gap_noRouteWitness` agora exige que a cauda superior da utilidade do
+agente **não** seja uniformemente integrável perto de `a`, ou que o principal não seja
+integrável, ou que a utilidade não tenha cota inferior. Essa é exatamente a situação em que
+`EU_σ` pode ter um salto para baixo no limite (massa de utilidade alta escapando ao infinito), e
+em que a semicontinuidade superior pode de fato falhar.
+
 ## 15. Tentação integrada [provado em Lean, 22:39]
 
 **Ideia.** `RouteF` limita `∂H/∂w (w, b)` **ponto a ponto**, em toda uma faixa de pagamentos.

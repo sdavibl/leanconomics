@@ -395,3 +395,13 @@ intermediário (estados com `∂H/∂w (s, b) ≥ 0` nas ações altas).
 
 **Próximo passo:** decidir entre uma hipótese de informatividade com tentação limitada (proposta
 alternativa) e atacar `gap_noRouteWitness`.
+
+## 2026-12-17 00:56 — Quarta testemunha para `RouteE`/`RouteI`
+
+- `lcu_routeE_of_tail` em `HolmstromProofs/H79R1Unbounded.lean` [verificado, sem `sorryAx`]:
+  `RouteE` vale com utilidade do agente limitada inferiormente e cauda superior uniformemente
+  integrável perto de `a`. A prova trunca em `M₀`, aplica Scheffé à parte limitada e soma a
+  cauda.
+- `RouteEIWitness` ganhou o quarto disjunto (com `PrincipalIntegrableNear`), e a árvore de casos
+  não mudou. O resíduo `gap_noRouteWitness` agora exige uma cauda superior não UI (ou um
+  principal não integrável, ou uma utilidade sem cota inferior). Nota, seção 14.2.

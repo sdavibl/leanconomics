@@ -393,11 +393,12 @@ theorem gap_farActions
   · exact gap_cliffAboveMinPay M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl
 
 /-- **OPEN — no witness for `RouteE` and `RouteI`.** The payoff is unbounded, the likelihood
-ratios `f(·, b')/f(·, b)` are unbounded for actions arbitrarily close to `a`, and either the
-agent's utility at `s` is unbounded near `a` or the principal's utility is not integrable near
-`a`. Neither `RouteE` (upper semicontinuity of the agent's expected utility near `a`) nor `RouteI`
-is known there: mass can escape to infinity, and the Bochner integral of a non-integrable
-function is `0` in Mathlib. -/
+ratios `f(·, b')/f(·, b)` are unbounded for actions arbitrarily close to `a`, the principal's
+utility is not integrable near `a` or the agent's utility at `s` is unbounded near `a`, and in
+the latter case it is not both bounded below and with a uniformly integrable upper tail
+(`lcu_routeE_of_tail` covers that). Neither `RouteE` (upper semicontinuity of the agent's
+expected utility near `a`) nor `RouteI` is known there: mass can escape to infinity, and the
+Bochner integral of a non-integrable function is `0` in Mathlib. -/
 theorem gap_noRouteWitness (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
