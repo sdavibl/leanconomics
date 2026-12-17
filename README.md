@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de uma razão de verossimilhança localmente limitada; provado |
 | `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
@@ -123,11 +124,18 @@ geral exige argumentos novos:
 | `gap_noSafeBand` | o anterior, sem faixa segura informativa | provada por casos sobre uma ação alta pouco atraente; a dívida ficou em `gap_highActionsAttractive` |
 | `gap_highActionsAttractive` | o anterior, com toda ação alta ainda atraente em algum pagamento até o teto de `s` | provada por casos sobre a massa abaixo do penhasco; a dívida ficou em `gap_payTouchesCliff` |
 | `gap_payTouchesCliff` | o anterior, sem `BelowCliffMass`: nos estados informativos o pagamento encosta no penhasco, ou a massa das ações altas abaixo dele some | **`sorry` — dívida aberta**; nota, seções 11–13 |
-| `gap_unboundedPayoff` | payoff ilimitado | **`sorry` — dívida aberta** |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_payTouchesCliff` e `gap_unboundedPayoff` |
+| `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
+| `gap_unboundedNoLikelihoodBound` | payoff ilimitado **e** razão de verossimilhança `f(·, b')/f(·, b)` ilimitada para ações arbitrariamente perto de `a` | **`sorry` — dívida aberta** |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_payTouchesCliff` e `gap_unboundedNoLikelihoodBound` |
+
+Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
+`RouteI` (com `hpay`: payoff limitado ou razão de verossimilhança limitada) em vez do payoff
+limitado. Assim a mesma árvore de casos cobre também o payoff ilimitado com razão de
+verossimilhança limitada.
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
-("ações distantes com pagamento encostando no penhasco" e "payoff ilimitado"). Tudo o que está fora delas está provado. Nenhuma
+("ações distantes com pagamento encostando no penhasco" e "payoff ilimitado sem razão de
+verossimilhança limitada"). Tudo o que está fora delas está provado. Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -225,12 +233,23 @@ estados pagos perto ou abaixo do penhasco. Se uma ação `b ≥ B` põe massa `�
 | `lcm_far_excluded`, `lcm_dominates` | exclusão das ações distantes e R1, sem payoff limitado e sem `RouteF` | provadas, sem `sorry` |
 | `of_boundedPayoff_of_belowCliffMass` | **proposta alternativa** (hipótese `hBC`, que não está no artigo) | provada, sem `sorry` |
 
+### Payoff ilimitado: razão de verossimilhança limitada (`HolmstromProofs/H79R1Unbounded.lean`)
+
+O payoff limitado só servia para obter `RouteE` e `RouteI`; os lemas de ações distantes nunca o
+usam de outro modo. Uma razão de verossimilhança localmente limitada também dá as duas rotas.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `LocalLikelihoodRatioBound` | para `b, b'` perto de `a`, `f(·, b') ≤ K·f(·, b)` q.c. | definição |
+| `lcu_routeI` | `RouteI`: `|G(x − s)·f(·, b)| ≤ K·|G(x − s)·f(·, a)|`, integrável pela viabilidade de `(s, a)` | provada, sem `sorry` |
+| `lcu_routeE` | `RouteE` por convergência dominada: `H(s, ·)` fica entre os extremos da janela e a razão limita a densidade | provada, sem `sorry` |
+
 ### Verificação
 
-`lake build` passa (8590 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8591 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
-isso vem apenas de `gap_payTouchesCliff` e `gap_unboundedPayoff`. Todas as outras declarações usam apenas `propext`,
+isso vem apenas de `gap_payTouchesCliff` e `gap_unboundedNoLikelihoodBound`. Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
 ### Histórico: riscos previstos antes da primeira compilação

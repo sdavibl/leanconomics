@@ -253,3 +253,19 @@ desprezível", ou `gap_unboundedPayoff`.
 - Nota, seção 13. Modo de trabalho: autônomo, com leitura e edição pelas ferramentas dedicadas.
 
 **Próximo passo:** `gap_unboundedPayoff`.
+
+## 2026-12-16 22:08 — Payoff ilimitado com razão de verossimilhança limitada
+
+- Novo `HolmstromProofs/H79R1Unbounded.lean` [verificado com `lake build`, sem `sorryAx`]:
+  `LocalLikelihoodRatioBound` (`f(·, b') ≤ K·f(·, b)` para ações perto de `a`), `lcu_routeI` e
+  `lcu_routeE` (convergência dominada). Compilou de primeira.
+- `H79R1.lean` reorganizado: `routeE_routeI_of_pay` dá as rotas a partir de payoff limitado ou
+  razão limitada; a árvore `gap_farActions` … `gap_payTouchesCliff` recebe `RouteE` e `RouteI`, e
+  passa a cobrir o payoff ilimitado com razão limitada. `gap_unboundedPayoff` foi substituído por
+  `gap_unboundedNoLikelihoodBound` (payoff ilimitado **e** razão ilimitada perto de `a`).
+- Dívida de `valuable_of_informative_candidate`: só `gap_payTouchesCliff` e
+  `gap_unboundedNoLikelihoodBound`.
+- Nota, seção 14.
+
+**Próximo passo:** analisar `gap_unboundedNoLikelihoodBound` (truncamento ou escolha de `t` fora
+dos buracos de semicontinuidade).

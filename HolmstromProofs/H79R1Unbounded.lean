@@ -1,0 +1,133 @@
+/-
+`H79-R1` — unbounded payoff: `RouteE` and `RouteI` from a **local likelihood-ratio bound**.
+
+Mathematical notes: `notas/H79R1-gap-farActions.md`, section 14.
+
+With a bounded payoff the reference obtains `RouteE` (upper semicontinuity of `EU_s` near `a`)
+and `RouteI` (integrability of `G(x − s)·f(·, b)` near `a`) from the boundedness of `H(s, ·)` and
+`G(x − s)`. Every lemma on far actions in this project (`lc_dominates_of_routeFAbove`,
+`lc_dominates_of_safeBand`, `lch_dominates`, `lcm_dominates`) takes `RouteE` and `RouteI` as
+hypotheses and **never** uses the bound on the payoff otherwise. So the payoff bound can be
+replaced by any hypothesis that gives the two routes.
+
+`LocalLikelihoodRatioBound`: for actions `b, b'` close to `a`, `f(·, b') ≤ K·f(·, b)` a.e. The
+likelihood ratio between nearby actions is bounded. Then:
+
+* `RouteI`: `|G(x − s)·f(·, b)| ≤ K·|G(x − s)·f(·, a)|`, integrable by feasibility of `(s, a)`;
+* `RouteE`: for `b` in a window `[a − ρ, a + ρ]`, `H(s, a + ρ) ≤ H(s, b) ≤ H(s, a − ρ)`, so
+  `|H(s, b)·f(·, b)| ≤ K·(|H(s, a − ρ)·f(·, a − ρ)| + |H(s, a + ρ)·f(·, a + ρ)|)`, integrable
+  because `s` is in the class. Dominated convergence gives continuity of `EU_s` on the window.
+
+Declarations with the `lcu` prefix live in the reference's namespace, as in `H79R1Cliff.lean`.
+-/
+import HolmstromProofs.H79R1BelowCliff
+
+open MeasureTheory Set Filter Topology
+
+namespace Papers.Holmstrom1979
+
+namespace GeneralSignalModel
+
+variable {Y : Type*} [MeasurableSpace Y]
+
+/-- Near `a` the likelihood ratio between actions is bounded: for `b, b'` within `r` of `a`,
+`f(·, b') ≤ K·f(·, b)` a.e. -/
+def LocalLikelihoodRatioBound (M : GeneralSignalModel Y) (a : ℝ) : Prop :=
+  ∃ r > 0, ∃ K : ℝ, ∀ b ∈ M.A, |b - a| ≤ r → ∀ b' ∈ M.A, |b' - a| ≤ r →
+    ∀ᵐ p ∂M.ν, M.f p.1 p.2 b' ≤ K * M.f p.1 p.2 b
+
+namespace AuxR1Setup
+
+variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
+include H
+
+/-- `RouteI` from a local likelihood-ratio bound. -/
+lemma lcu_routeI (hL : M.LocalLikelihoodRatioBound a) : auxR1RouteI M s a := by
+  intro _ _
+  obtain ⟨r, hr, K, hK⟩ := hL
+  have hm : AEStronglyMeasurable (fun p : ℝ × Y => M.G (p.1 - s p.1)) M.ν :=
+    (H.hGconc.1.continuous.measurable.comp_aemeasurable
+      (measurable_fst.aemeasurable.sub H.hsm)).aestronglyMeasurable
+  have hia : Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 a) M.ν := H.hsb.1.2.1
+  refine ⟨r, hr, fun b hb _ hbr => ?_⟩
+  refine Integrable.mono' (hia.norm.const_mul K)
+    (hm.mul (H.hdens b hb).1.aestronglyMeasurable) ?_
+  filter_upwards [hK a H.haA (by simp [hr.le]) b hb hbr.le, H.support hb, H.support H.haA]
+    with p hp hfb hfa
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos hfb, Real.norm_eq_abs, abs_mul, abs_of_pos hfa]
+  have := abs_nonneg (M.G (p.1 - s p.1))
+  nlinarith
+
+/-- `RouteE` from a local likelihood-ratio bound, by dominated convergence. -/
+lemma lcu_routeE (hL : M.LocalLikelihoodRatioBound a) : auxR1RouteE M s a := by
+  obtain ⟨r, hr, K, hK⟩ := hL
+  obtain ⟨ρ₀, hρ₀, hsub⟩ := H.window
+  set ρ : ℝ := min ρ₀ r with hρ
+  have hρpos : 0 < ρ := lt_min hρ₀ hr
+  have hρρ₀ : ρ ≤ ρ₀ := min_le_left _ _
+  have hρr : ρ ≤ r := min_le_right _ _
+  have hwin : Icc (a - ρ) (a + ρ) ⊆ M.A := fun b hb =>
+    hsub ⟨by linarith [hb.1], by linarith [hb.2]⟩
+  have hlo : a - ρ ∈ M.A := hwin ⟨le_rfl, by linarith⟩
+  have hhi : a + ρ ∈ M.A := hwin ⟨by linarith, le_rfl⟩
+  have hlo_r : |a - ρ - a| ≤ r := by
+    rw [show a - ρ - a = -ρ by ring, abs_neg, abs_of_pos hρpos]; exact hρr
+  have hhi_r : |a + ρ - a| ≤ r := by
+    rw [show a + ρ - a = ρ by ring, abs_of_pos hρpos]; exact hρr
+  have hanti := M.aux_r1_strictAntiOn H.hA H.hH2
+  set g : ℝ × Y → ℝ := fun p =>
+    K * (|M.H (s p.1) (a - ρ) * M.f p.1 p.2 (a - ρ)| +
+      |M.H (s p.1) (a + ρ) * M.f p.1 p.2 (a + ρ)|) with hg
+  have hgi : Integrable g M.ν :=
+    ((H.hsb.1.1.2 _ hlo).abs.add (H.hsb.1.1.2 _ hhi).abs).const_mul K
+  have hbound : ∀ b ∈ Icc (a - ρ) (a + ρ),
+      ∀ᵐ p ∂M.ν, ‖M.H (s p.1) b * M.f p.1 p.2 b‖ ≤ g p := by
+    intro b hb
+    have hbA := hwin hb
+    have hbr : |b - a| ≤ r := by
+      rw [abs_le]; constructor <;> linarith [hb.1, hb.2]
+    filter_upwards [hK _ hlo hlo_r b hbA hbr, hK _ hhi hhi_r b hbA hbr, H.support hbA,
+      H.support hlo, H.support hhi] with p h1 h2 hfb hflo hfhi
+    have u1 : M.H (s p.1) b ≤ M.H (s p.1) (a - ρ) :=
+      (hanti (s p.1)).antitoneOn hlo hbA hb.1
+    have u2 : M.H (s p.1) (a + ρ) ≤ M.H (s p.1) b :=
+      (hanti (s p.1)).antitoneOn hbA hhi hb.2
+    have hHb : |M.H (s p.1) b| ≤ |M.H (s p.1) (a - ρ)| + |M.H (s p.1) (a + ρ)| := by
+      rw [abs_le]
+      constructor
+      · linarith [neg_abs_le (M.H (s p.1) (a + ρ)), abs_nonneg (M.H (s p.1) (a - ρ))]
+      · linarith [le_abs_self (M.H (s p.1) (a - ρ)), abs_nonneg (M.H (s p.1) (a + ρ))]
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos hfb, hg]
+    simp only
+    rw [abs_mul, abs_mul, abs_of_pos hflo, abs_of_pos hfhi]
+    have e1 := abs_nonneg (M.H (s p.1) (a - ρ))
+    have e2 := abs_nonneg (M.H (s p.1) (a + ρ))
+    have k1 : |M.H (s p.1) (a - ρ)| * M.f p.1 p.2 b ≤
+        |M.H (s p.1) (a - ρ)| * (K * M.f p.1 p.2 (a - ρ)) :=
+      mul_le_mul_of_nonneg_left h1 e1
+    have k2 : |M.H (s p.1) (a + ρ)| * M.f p.1 p.2 b ≤
+        |M.H (s p.1) (a + ρ)| * (K * M.f p.1 p.2 (a + ρ)) :=
+      mul_le_mul_of_nonneg_left h2 e2
+    have k3 : |M.H (s p.1) b| * M.f p.1 p.2 b ≤
+        (|M.H (s p.1) (a - ρ)| + |M.H (s p.1) (a + ρ)|) * M.f p.1 p.2 b :=
+      mul_le_mul_of_nonneg_right hHb hfb.le
+    nlinarith
+  refine ⟨ρ / 2, by positivity, fun b₀ hb₀ _ hab => ?_⟩
+  refine ContinuousWithinAt.upperSemicontinuousWithinAt ?_
+  have hevK : ∀ᶠ b in 𝓝[M.A] b₀, b ∈ Icc (a - ρ) (a + ρ) ∧ b ∈ M.A := by
+    refine (Filter.Eventually.filter_mono nhdsWithin_le_nhds ?_).and self_mem_nhdsWithin
+    exact Icc_mem_nhds (by linarith [(abs_lt.1 hab).1]) (by linarith [(abs_lt.1 hab).2])
+  unfold agentEU
+  refine continuousWithinAt_of_dominated (bound := g)
+    (hevK.mono fun b hb => ((H.aemeas_H hb.2 H.hsm).aestronglyMeasurable.mul
+      (H.hdens b hb.2).1.aestronglyMeasurable))
+    (hevK.mono fun b hb => hbound b hb.1) hgi ?_
+  exact Eventually.of_forall fun p =>
+    ((H.hH2 _ b₀ hb₀).1.continuousWithinAt).mul
+      ((H.hderiv b₀ hb₀).2 p.1 p.2).1.continuousWithinAt
+
+end AuxR1Setup
+
+end GeneralSignalModel
+
+end Papers.Holmstrom1979

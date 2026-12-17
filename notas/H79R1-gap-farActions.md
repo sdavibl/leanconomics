@@ -407,3 +407,42 @@ contraexemplo a R1, se existir, precisa dessa configuração fina.
 **Por que não fecha com a mesma ideia.** Se a massa abaixo do penhasco some na velocidade certa,
 `m·q` pode ficar limitado, e a perturbação que sobe o pagamento desses estados recupera a
 utilidade das ações altas (mecanismo da seção 7.5). A cota uniforme em `t` deixa de existir.
+
+## 14. Payoff ilimitado: razão de verossimilhança limitada [provado em Lean, 22:08]
+
+**Observação estrutural.** O payoff limitado entra na prova só para obter `RouteE` e `RouteI`
+(`routeE_of_bounded`, `routeI_of_bounded` da referência). Todos os lemas de ações distantes deste
+projeto (`lc_dominates_of_routeFAbove`, `lc_dominates_of_safeBand`, `lch_dominates`,
+`lcm_dominates`) recebem as duas rotas como hipótese e nunca usam a cota do payoff de outra
+forma: no conjunto bom da perturbação, `|x| ≤ K` vem do próprio conjunto.
+
+**Condição** (`LocalLikelihoodRatioBound`, em `H79R1Unbounded.lean`): existem `r > 0` e `K` com
+`f(·, b') ≤ K·f(·, b)` q.c. para todas as ações `b, b'` a menos de `r` de `a`.
+
+- **`RouteI`** (`lcu_routeI`): `|G(x − s)·f(·, b)| ≤ K·|G(x − s)·f(·, a)|`, e o lado direito é
+  integrável porque `(s, a)` é viável.
+- **`RouteE`** (`lcu_routeE`): numa janela `[a − ρ, a + ρ] ⊆ A`, a monotonicidade em `b` dá
+  `H(s, a + ρ) ≤ H(s, b) ≤ H(s, a − ρ)`, logo
+  `|H(s, b)·f(·, b)| ≤ K·(|H(s, a − ρ)·f(·, a − ρ)| + |H(s, a + ρ)·f(·, a + ρ)|)`, integrável
+  porque `s` está na classe. Pela convergência dominada (`continuousWithinAt_of_dominated`),
+  `EU_s` é contínua na janela, em particular semicontínua superiormente.
+
+**Reorganização.** `routeE_routeI_of_pay` dá as duas rotas a partir de "payoff limitado **ou**
+razão limitada" (`hpay`). Os lemas `gap_farActions` … `gap_payTouchesCliff` agora recebem
+`hpay`, `RouteE` e `RouteI` em vez do payoff limitado, e a mesma árvore de casos cobre o payoff
+ilimitado com razão limitada. Isso não enfraquece a dívida em relação a R1: cada lema continua
+carregando todas as hipóteses de R1, então é implicado por R1.
+
+**Dívida restante**:
+
+- `gap_payTouchesCliff` (seção 13), agora também para payoff ilimitado com razão limitada;
+- `gap_unboundedNoLikelihoodBound`: payoff ilimitado **e** razões `f(·, b')/f(·, b)` ilimitadas
+  para ações arbitrariamente perto de `a`. É o regime dos "buracos" de semicontinuidade da etapa 2
+  (massa que escapa para `x → ∞`). Um exemplo típico é uma família com cauda que se desloca com a
+  ação. Ali `RouteE` pode falhar de fato, e a prova pediria escolher o tamanho da perturbação fora
+  dos buracos.
+
+**Leitura econômica.** Razão de verossimilhança limitada entre ações próximas é uma hipótese
+comum (vale, por exemplo, em famílias exponenciais com suporte comum e parâmetro numa vizinhança
+compacta, quando a estatística suficiente é limitada, ou em misturas finitas com pesos positivos).
+Ela diz que uma pequena mudança de esforço não cria do nada eventos que eram quase impossíveis.

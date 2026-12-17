@@ -17,13 +17,16 @@ Structure (each piece is a separate declaration):
 * `of_boundedPayoff_of_compactUpperSlices` — proved: the reference's bounded regime.
 * `isCompact_inter_Ici_of_isClosed_of_bddAbove`, `of_boundedPayoff_of_isClosed_of_bddAbove`
   — proved, new: a sufficient condition on `A` that is easy to check.
-* `gap_farActions`           — bounded payoff, `RouteF` false: proved by cases on the cliff
-  (`H79R1Cliff.lean`); above `c`, by cases on a safe informative band (`H79R1Band.lean`), with
-  then by cases on an unattractive pay ceiling (`H79R1HighAction.lean`) and on mass below the
-  cliff (`H79R1BelowCliff.lean`), with the debt left in `gap_payTouchesCliff` — OPEN (`sorry`).
-* `gap_unboundedPayoff`      — OPEN (`sorry`): unbounded payoff.
+* `routeE_routeI_of_pay`     — proved, new: `RouteE` and `RouteI` from a bounded payoff or from
+  a local likelihood-ratio bound (`H79R1Unbounded.lean`).
+* `gap_farActions`           — `RouteE`, `RouteI`, `RouteF` false: proved by cases on the cliff
+  (`H79R1Cliff.lean`); above `c`, by cases on a safe informative band (`H79R1Band.lean`), then
+  on an unattractive pay ceiling (`H79R1HighAction.lean`) and on mass below the cliff
+  (`H79R1BelowCliff.lean`), with the debt left in `gap_payTouchesCliff` — OPEN (`sorry`).
+* `gap_unboundedNoLikelihoodBound` — OPEN (`sorry`): unbounded payoff and no local
+  likelihood-ratio bound.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_payTouchesCliff` and `gap_unboundedPayoff`.
+  its only debt is `gap_payTouchesCliff` and `gap_unboundedNoLikelihoodBound`.
 
 That `RouteF` does not follow from the hypotheses on `H` is shown in `H79R1RouteF.lean`.
 -/
@@ -32,6 +35,7 @@ import HolmstromProofs.H79R1Cliff
 import HolmstromProofs.H79R1Band
 import HolmstromProofs.H79R1HighAction
 import HolmstromProofs.H79R1BelowCliff
+import HolmstromProofs.H79R1Unbounded
 
 open MeasureTheory Set Filter Topology
 
@@ -136,18 +140,44 @@ theorem of_boundedPayoff_of_isClosed_of_bddAbove (hdens : M.Density)
 
 /-! ### 3. The remaining debt — named, top-level lemmas
 
-Both lemmas below carry **all** the hypotheses of R1 (the same as
-`GeneralSignalModel.valuable_of_informative`) plus the case hypothesis. Neither is known to be
-false; see the README for why the reference's route (`RouteE/F/I`) does not close them. -/
+The lemmas below carry **all** the hypotheses of R1 (the same as
+`GeneralSignalModel.valuable_of_informative`) plus the case hypotheses. The far-action lemmas
+also carry `RouteE` and `RouteI`, which hold with a bounded payoff (reference) **or** with a
+local likelihood-ratio bound (`H79R1Unbounded.lean`); `hpay` records which. Neither open lemma
+is known to be false. -/
 
-/-- **OPEN — far actions, pay touching the cliff.** Bounded payoff, `RouteF` fails, the cliff
-is above `c`, there is no safe informative band, every high action stays attractive at the pay
-ceiling of `s`, **and** `BelowCliffMass` fails: no set of states paid at most some level carries
-enough mass, along the high actions, to make them unattractive. In the cliff model
-(`H79R1CliffModel.lean`) this means that, along the high actions, the mass of every set paid
-strictly below the cliff vanishes (`clModel_belowCliffMass`): the informative states are paid
-at the cliff or approach it. See `notas/H79R1-gap-farActions.md`, section 13. -/
-theorem gap_payTouchesCliff (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+/-- `RouteE` and `RouteI` from a bounded payoff (reference) or from a local likelihood-ratio
+bound (`lcu_routeE`, `lcu_routeI`). -/
+theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a) :
+    M.auxR1RouteE s a ∧ M.auxR1RouteI s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : GeneralSignalModel.AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb,
+    hinterior, hband, hG, hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA,
+    hAD, hDc⟩
+  rcases hpay with ⟨X, hX⟩ | hL
+  · exact ⟨H.routeE_of_bounded hX, H.routeI_of_bounded hX⟩
+  · exact ⟨H.lcu_routeE hL, H.lcu_routeI hL⟩
+
+/-- **OPEN — far actions, pay touching the cliff.** `RouteE` and `RouteI` hold (bounded payoff
+or local likelihood-ratio bound), `RouteF` fails, the cliff is above `c`, there is no safe
+informative band, every high action stays attractive at the pay ceiling of `s`, **and**
+`BelowCliffMass` fails: no set of states paid at most some level carries enough mass, along the
+high actions, to make them unattractive. In the cliff model (`H79R1CliffModel.lean`) this means
+that, along the high actions, the mass of every set paid strictly below the cliff vanishes
+(`clModel_belowCliffMass`). See `notas/H79R1-gap-farActions.md`, sections 13–14. -/
+theorem gap_payTouchesCliff
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -158,19 +188,20 @@ theorem gap_payTouchesCliff (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
-    (hcl : ¬ CliffAtOrBelowMinPay M a)
-    (hSB : ¬ M.SafeInformativeBand s a)
-    (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
     (hBC : ¬ M.BelowCliffMass s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   sorry
 
 /-- **Far actions, attractive high actions**, proved by cases: with mass below the cliff it is
-closed by `of_boundedPayoff_of_belowCliffMass` (`H79R1BelowCliff.lean`); otherwise it rests on
+closed by `lcm_dominates` (`H79R1BelowCliff.lean`); otherwise it rests on
 `gap_payTouchesCliff`. The example of `H79R1RouteF.lean` is **not** in this case
 (`exH_highActionUnattractive`). See `notas/H79R1-gap-farActions.md`, sections 10–13. -/
-theorem gap_highActionsAttractive (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+theorem gap_highActionsAttractive
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -181,21 +212,20 @@ theorem gap_highActionsAttractive (hdens : M.Density) (hderiv : M.DerivsWellDefi
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
-    (hcl : ¬ CliffAtOrBelowMinPay M a)
-    (hSB : ¬ M.SafeInformativeBand s a)
-    (hHU : ¬ M.PayCeilingUnattractive s a) :
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   by_cases hBC : M.BelowCliffMass s a
-  · exact of_boundedPayoff_of_belowCliffMass M hdens hderiv hFa h21 hGconc s a hsb
-      hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX.choose_spec hBC
-  · exact gap_payTouchesCliff M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
-      hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl hSB hHU hBC
+  · exact M.lcm_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hBC
+  · exact gap_payTouchesCliff M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU hBC
 
 /-- **Far actions, no safe informative band**, proved by cases: with an unattractive pay ceiling
-it is closed by `of_boundedPayoff_of_payCeiling` (`H79R1HighAction.lean`); otherwise
-it rests on `gap_highActionsAttractive`. -/
-theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+it is closed by `lch_dominates` (`H79R1HighAction.lean`); otherwise it rests on
+`gap_highActionsAttractive`. -/
+theorem gap_noSafeBand
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -206,20 +236,20 @@ theorem gap_noSafeBand (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
-    (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
     (hSB : ¬ M.SafeInformativeBand s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   by_cases hHU : M.PayCeilingUnattractive s a
-  · exact of_boundedPayoff_of_payCeiling M hdens hderiv hFa h21 hGconc s a hsb
-      hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX.choose_spec hHU
-  · exact gap_highActionsAttractive M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband
-      hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl hSB hHU
+  · exact M.lch_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hHU
+  · exact gap_highActionsAttractive M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB hHU
 
 /-- **Far actions, cliff above the minimum pay**, proved by cases: with a safe informative band
-it is closed by `of_boundedPayoff_of_safeBand` (`H79R1Band.lean`); without one it rests on
+it is closed by `lc_dominates_of_safeBand` (`H79R1Band.lean`); without one it rests on
 `gap_noSafeBand`. -/
-theorem gap_cliffAboveMinPay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+theorem gap_cliffAboveMinPay
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -230,19 +260,20 @@ theorem gap_cliffAboveMinPay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a)
-    (hcl : ¬ CliffAtOrBelowMinPay M a) :
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   by_cases hSB : M.SafeInformativeBand s a
-  · exact of_boundedPayoff_of_safeBand M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG
-      hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hSB
-  · exact gap_noSafeBand M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
-      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl hSB
+  · exact M.lc_dominates_of_safeBand hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hSB
+  · exact gap_noSafeBand M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl hSB
 
-/-- **Far actions** (bounded payoff, `RouteF` false), proved by cases on the position of the
-cliff: at or below the minimum pay `c` it is closed by `of_boundedPayoff_of_cliff`
-(`H79R1Cliff.lean`); above `c` it rests on `gap_cliffAboveMinPay`. -/
-theorem gap_farActions (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+/-- **Far actions** (`RouteE` and `RouteI` hold, `RouteF` false), proved by cases on the
+position of the cliff: at or below the minimum pay `c` it is closed by
+`lc_dominates_of_routeFAbove` (`H79R1Cliff.lean`); above `c` it rests on
+`gap_cliffAboveMinPay`. -/
+theorem gap_farActions
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -253,21 +284,22 @@ theorem gap_farActions (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hRF : ¬ M.auxR1RouteF a) :
+    (hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   by_cases hcl : CliffAtOrBelowMinPay M a
-  · exact of_boundedPayoff_of_cliff M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
-      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hcl
-  · exact gap_cliffAboveMinPay M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG
-      hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF hcl
+  · exact M.lc_dominates_of_routeFAbove hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE
+      (routeFAbove_of_cliff M hconc hH2 hA (interior_subset hinterior) hcl) hRI
+  · exact gap_cliffAboveMinPay M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF hcl
 
-/-- **OPEN — unbounded payoff.** With an unbounded payoff, none of the three route facts comes
-for free: `RouteE` (upper semicontinuity of the agent's expected utility near `a`) can fail
-because of mass escaping to infinity, and `RouteI` (integrability of `G(x − s x)·f(·,·,b)`
-near `a`) can fail because the Bochner integral of a non-integrable function is `0` in
-Mathlib. Needs truncation (as in `CertaintyEquivalentRule.lean`) and a choice of perturbation
-size that avoids the upper-semicontinuity "holes". -/
-theorem gap_unboundedPayoff (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+/-- **OPEN — unbounded payoff without a local likelihood-ratio bound.** With an unbounded payoff
+and likelihood ratios `f(·, b')/f(·, b)` unbounded for actions arbitrarily close to `a`,
+neither `RouteE` (upper semicontinuity of the agent's expected utility near `a`) nor `RouteI`
+(integrability of `G(x − s x)·f(·,·,b)` near `a`) is known: mass can escape to infinity, and the
+Bochner integral of a non-integrable function is `0` in Mathlib. With a bounded payoff or a
+local likelihood-ratio bound the two routes hold (`routeE_routeI_of_pay`). -/
+theorem gap_unboundedNoLikelihoodBound (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
     (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
@@ -278,16 +310,17 @@ theorem gap_unboundedPayoff (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
     (hinf : IsInformative M.A M.ν M.f)
-    (hX : ¬ ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) :
+    (hX : ¬ ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hL : ¬ M.LocalLikelihoodRatioBound a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
   sorry
 
 /-! ### 4. The full statement -/
 
 /-- **`H79-R1`, candidate.** Same hypotheses and conclusion as
-`Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative`. Proved by cases on the
-regime: the bounded regime with `RouteF` is closed (`of_boundedPayoff_of_routeF`); the other
-two cases rest on `gap_farActions` and `gap_unboundedPayoff`. -/
+`Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative`. Proved by cases: with a
+bounded payoff or a local likelihood-ratio bound, `RouteE` and `RouteI` hold; then `RouteF`
+closes it (`of_routeFacts`), and otherwise it rests on `gap_farActions`. The remaining case
+rests on `gap_unboundedNoLikelihoodBound`. -/
 theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ)
@@ -301,13 +334,13 @@ theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.Derivs
     (hreg : M.DiffUnderIntegralAt s a)
     (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  by_cases hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X
-  · by_cases hRF : M.auxR1RouteF a
-    · exact of_boundedPayoff_of_routeF M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG
-        hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF
-    · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
-        hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX hRF
-  · exact gap_unboundedPayoff M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG
-      hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hX
+  by_cases hpay : (∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) ∨ M.LocalLikelihoodRatioBound a
+  · obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
+    by_cases hRF : M.auxR1RouteF a
+    · exact of_routeFacts M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRF hRI
+    · exact gap_farActions M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay hRE hRI hRF
+  · rw [not_or] at hpay
+    exact gap_unboundedNoLikelihoodBound M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior
+      hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay.1 hpay.2
 
 end HolmstromProofs.H79R1
