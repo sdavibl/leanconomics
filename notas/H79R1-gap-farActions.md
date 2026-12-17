@@ -30,6 +30,11 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   PrincipalIntegrableNear` [provado em Lean]. Com `H_w ≥ 0`, `RouteE ⇒ UtilityUpperTailUI`
 >   [não verificado em Lean]. Logo o corolário do majorante equivale ao da quarta testemunha. O
 >   ganho sobre `PayoffUINear` é real (exemplo `esModel`, seção 19.3).
+> - **Núcleo `gap_noConeCover` no papel** (seção 20, 11:16). Mantendo o sinal na cota tangente,
+>   obtém-se um cone `K_θ` maior que todos os cones antigos. Com isso, o núcleo fecha no papel
+>   quando a tentação cresce com perfil estável e razão assintótica função de `x`, o que inclui o
+>   mecanismo da seção 15. Sobram dois candidatos a falha de R1 na versão formal, nenhum
+>   contraexemplo: a restrição ativa "no infinito" com `μ = 0`, e a tentação errante.
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -1510,3 +1515,162 @@ erro se a expectativa falhar. Verificado:
 A primeira versão do verificador lia só `ConstantInfo.value?`, que não devolve o corpo dos
 teoremas: as asserções negativas passavam sem checar nada. Os controles positivos acusaram o erro.
 A versão final lê os valores explicitamente.
+
+## 20. Ataque ao núcleo `gap_noConeCover` no papel [11:16 de 17/12; nada aqui está em Lean]
+
+Status de cada item marcado no título ou no texto. Nenhuma linha de Lean mudou.
+
+### 20.1. O que a folha diz
+
+Além de todas as hipóteses de R1 e das negações dos casos anteriores, a folha diz que nenhuma
+sequência de conjuntos com tentação em cone limitada tem interseção nula. Com `ν` σ-finita há um
+**núcleo** `B*` de medida positiva tal que todo subconjunto de medida positiva de `B*` é
+"selvagem": a tentação `sup_b ∫_C |H_w(s, b)| f_b` explode nas ações altas para alguma faixa
+`(γ, m, ρ)` (seção 16.16). Fora de `B*`, o certificado de Farkas e a colagem dão o escore como
+função de `x` (ramo `R ≠ 0`) ou o primeiro ótimo (ramo `R = 0`). O sinal `y` só é útil dentro de
+`B*`, e baixar pagamento em `B*` sozinho não basta.
+
+**Hipótese de trabalho:** `H_w(·, b) ≥ 0` nas ações altas. Sem ela, os argumentos abaixo valem
+com `|H_w|` nos pesos e o sinal de `H_w` carregado nos termos lineares.
+
+### 20.2. Observação-chave: a cota tangente tem sinal [argumento no papel]
+
+`lcz_delta_le` usa a tangente `H(σ, b) − H(s, b) ≤ (σ − s)·H_w(s, b)` (`tangent_le`, válida para
+qualquer sinal de `σ − s`), mas depois majora `σ − s` pelo módulo, `|σ − s| ≤ K|t|C`, e separa os
+estados por sinal. Isso joga fora o cancelamento entre estados em que o pagamento sobe e estados
+em que ele desce.
+
+Mantendo o sinal: a perturbação da referência é `σ_t = H(·, a)⁻¹(H(s, a) + tη)`. Pelo valor
+médio, `σ_t − s = tη / H_w(ξ, a)` com `ξ` entre `s` e `σ_t`. No conjunto bom `H_w(·, a) ≥ 1/K`, e
+`H_w(·, a)` é contínua no compacto de salários, logo
+`|σ_t − s − tη/H_w(s, a)| ≤ ε_t·t|η|/H_w(s, a)`, com `ε_t → 0` uniformemente. Com o peso
+
+`w_b := H_w(s, b)·f_b / H_w(s, a)` (no conjunto bom),
+
+a tangente dá, para toda ação alta `b`,
+
+`EU_σ(b) − EU_s(b) ≤ t·[∫ η w_b + ε_t ∫ |η| w_b]`.
+
+**Cone direcional.** Para `θ > 0`, seja
+
+`K_θ := {η teste : sup_{b ≥ a+ρ} ∫ (η w_b + θ|η| w_b) < ∞ para todo ρ > 0}`.
+
+`η ↦ ∫ (η + θ|η|) w_b` é sublinear, então `K_θ` é um cone convexo. A união `K_* = ⋃_θ K_θ` também
+é, porque `K_θ` cresce quando `θ` diminui.
+
+**Exclusão das ações distantes para `η ∈ K_θ`** [esboço]. Para `t` com `ε_t ≤ θ`,
+`EU_σ(b) ≤ EU_s(b) + t·C_η` em toda ação `b ≥ a + ρ`. Por `hsep`,
+`EU_s(b) ≤ EU_s(a) − δ(ρ)`, e `EU_σ(a) ≥ EU_s(a) − O(t)`, então para `t` pequeno nenhuma ação
+`b ≥ a + ρ` é melhor resposta. Abaixo de `a`, vale `far_below`. É a estrutura de
+`lcz_far_excluded`, com a cota linear com sinal no lugar da cota por partes.
+
+**`K_θ` contém todos os cones antigos.** Se `Z ∈ 𝓕` e `η ≤ 0` em `Z`, então em `Z`
+`η w_b + θ|η| w_b = −(1 − θ)|η| w_b ≤ 0`, e fora de `Z` o integrando é limitado pela tentação de
+`Zᶜ`. Logo `K(Z) ⊆ K_θ` para `θ < 1`. O novo cone ganha direções **com cancelamento**: subir o
+pagamento num conjunto selvagem `C` e baixar num conjunto selvagem `D` cuja tentação domina a de
+`C`.
+
+**Por que `θ > 0` e não `θ = 0`.** O termo de segunda ordem `ε_t ∫ |η| w_b` multiplica uma
+tentação que explode. Com `θ = 0`, o cancelamento exato `∫ η w_b ≤ C` não absorve esse erro.
+Alternativa equivalente: perturbar em dinheiro (`σ = s + tη/H_w(s, a)`), em que a tangente é
+exata. Mas isso pede refazer a expansão perto de `a` que a referência faz em utilidade.
+
+### 20.3. Tricotomia em `K_*` e leitura do certificado [esboço]
+
+`cone_alternative` (seção 16) é de dimensão finita: só usa que a imagem do cone por
+`(ℓ₁, ℓ₂, ℓ₃)` é um cone convexo de `ℝ³`, mais uma direção `η₀` com `±η₀` no cone e
+`ℓ₂ η₀ = 1`. Ela vale para `K_*` sem dualidade `L¹/L^∞`. Dá o caso (A), uma direção de melhora em
+`K_*` que fecha como em `lcz_dominates_caseA`, ou o certificado (F): `ψ₁ ≤ 0 ≤ ψ₃` e `ψ₂` com
+`∫ g η ≥ 0` para todo `η ∈ K_*`, onde `g = ψ₁ f + ψ₂ (f_a + κ f) + ψ₃ mrs·f`.
+
+O que (F) diz depende de testar `g` com elementos de `K_*`:
+
+- `η = −1_D`: `g ≤ 0` q.c.;
+- `η` suportada num conjunto manso (fora de algum `Z ∈ 𝓕`), com qualquer sinal: `g = 0` ali;
+- **o novo:** `η = 1_C − λ 1_D`, com `C, D ⊆ B*` e `λ` grande o bastante para que
+  `η ∈ K_θ`. Isso dá `∫_C |g| ≤ λ ∫_D |g|`.
+
+### 20.4. Perfil de tentação estável: o núcleo fecha [esboço]
+
+**Hipótese** (`TemptationProfileStable`, a sinalizar como proposta). Existem `q ≥ 0` mensurável,
+`T(b) → ∞` e `C₀` com `∫ |w_b − T(b) q| ≤ C₀` nas ações altas. Ou seja, a tentação cresce sem
+limite, mas **sempre com o mesmo perfil** `q`, a menos de um resto limitado.
+
+Então `∫ (η + θ|η|) w_b = T(b)·∫ (η + θ|η|) q + O(‖η‖_∞)`, e
+`K_θ ⊇ {η : ∫ (η + θ|η|) q < 0}`. Testando com `1_C − λ 1_D` e fazendo `θ → 0`:
+
+`|g|(C)/q(C) ≤ |g|(D)/q(D)` para todos `C, D ⊆ {q > 0}`, logo `g = −c·q` com `c ≥ 0`. Onde
+`q = 0`, a direção com qualquer sinal fica em `K_θ` (o termo principal some), e `g = 0` ali, o
+que é coerente.
+
+**Caso `q = φ(x)·f` (razão assintótica função de `x`).** Com `ψ₂ ≠ 0`:
+`ψ₂ (f_a/f + κ) = −ψ₁ − ψ₃ mrs − cφ(x)`, função só de `x`, em quase todo ponto. Isso é
+`Eq16At a`, que contradiz `no16`. **O núcleo fecha nesse caso.**
+
+**Exemplo da seção 15 (lombada estável abaixo do penhasco).** Na versão em que a massa sob `b`
+nos estados pagos `1 − δ(x) < 1` é `≈ b e^{−bδ(x)} f`, vale `H_w(s, b) ≈ e^{bδ(x)}`, então
+`w_b ≈ b·f/H_w(s, a)` em `B* = {s(x) < 1} × Y`. É um perfil estável com
+`φ(x) = 1_{s(x) < 1}/H_w(s(x), a)`, função só de `x`. O mecanismo da seção 15, o primeiro em que a perturbação local quebrava de
+verdade, **deixa de ser obstáculo**: subir num ponto de `B*` e baixar em outro ponto de `B*`, na
+proporção certa, não tenta nenhuma ação alta.
+
+**O que sobra com perfil estável:**
+
+1. **`q/f` depende de `y`** e o certificado `g = −cq` se encaixa na forma
+   `ψ₁ f + ψ₂ (f_a + κ f) + ψ₃ mrs·f`. Isso exige `q/f = −(ψ₁ + ψ₂(ℓ + κ(x)) + ψ₃ mrs(x))/c`, com
+   `ℓ = f_a/f`: a razão de tentação assintótica teria de ser **afim no escore**, com coeficientes
+   que só dependem de `x`. É uma coincidência não genérica, mas não excluída pelas hipóteses.
+2. **`ψ₂ = 0`.** Então `mrs = (−ψ₁ − cφ(x))/ψ₃`: uma regra de Borch modificada, em que a
+   restrição de incentivo "no infinito" age como uma restrição ativa com razão de verossimilhança
+   `φ(x)`. A restrição local (o multiplicador `μ`) não pesa. É o análogo exato de `μ = 0`. Com
+   `R ≠ 0`, mover a ação (como no caso C) deve fechar; com `R = 0`, não sei. **Este é o mecanismo
+   econômico pelo qual R1 poderia falhar:** a restrição de incentivo ativa é contra ações
+   arbitrariamente altas, e a razão de verossimilhança dela não depende de `y`.
+
+### 20.5. O resíduo verdadeiro: tentação errante [hipótese]
+
+O perfil estável falha quando a tentação normalizada `w_b / T(b)` **não converge**: ela se
+concentra em conjuntos `A_b` de medida pequena que **varrem** `B*` à medida que `b` cresce (como a
+sequência "máquina de escrever"). Então, para qualquer `η` positiva num subconjunto de `B*` de
+medida positiva, há ações `b` com `A_b` dentro desse subconjunto, e `∫ η w_b ≈ T(b)·(média de η
+em A_b) → ∞`. O cone `K_*` volta a ser, essencialmente, `{η ≤ 0 em B*}`, o cone antigo, e o
+certificado antigo vale.
+
+**Esboço de modelo** (não verificado contra as hipóteses de R1). Utilidade do penhasco
+(`clH`); pagamento `1 − δ` em `B*`; sob a ação `b`, uma lombada de massa `≈ p·b·e^{−bδ}`
+concentrada num `A_b` que varre `B*`; `y` informativo só dentro de `B*`, com (16) unilateral em
+`B*`. A punição da lombada é `≈ p` e o ganho de qualquer subida `τ > 0` em `A_b` é
+`≈ p(1 − e^{−bτ}) → p`. Se `p` é maior que a folga `δ₀` de `hsep`, toda perturbação local que sobe
+algum pagamento em `B*` atrai alguma ação alta, por menor que seja `t`.
+
+**Cota não linear também não salva.** A alternativa à cota linear é limitar o ganho pela punição,
+`∫_S [H(s + τ, b) − H(s, b)] f_b ≤ ∫_S (T − H(s, b)) f_b`, e escolher o suporte `S` pequeno. Isso
+fecharia se a punição fosse uniformemente absolutamente contínua nas ações altas (subconjuntos
+pequenos, punição pequena) e se o `x` não tivesse átomos (para achar um pedaço pequeno ainda
+informativo). Na tentação errante, a punição `≈ p` se concentra em `A_b`, e essa continuidade
+uniforme falha exatamente.
+
+### 20.6. Veredito desta rodada
+
+- **Fecha no papel** (a formalizar): o núcleo com perfil de tentação estável e razão
+  assintótica função de `x`. Isso inclui o mecanismo da seção 15.
+- **Não fecha, e é candidato genuíno a falha de R1 na versão formal:**
+  - (i) perfil estável com `ψ₂ = 0` e `R = 0`, isto é, restrição ativa "no infinito" com razão
+    de verossimilhança que não depende de `y` (seção 20.4, item 2);
+  - (ii) tentação errante (seção 20.5).
+  Nos dois casos, as perturbações **só em `x`** também ficam bloqueadas. Logo `s` pode ser segundo
+  ótimo **sem** satisfazer a condição de primeira ordem de Holmström. A versão formal (melhor
+  resposta exata, ações em `A` ilimitado) é mais forte que a do artigo (abordagem de primeira
+  ordem), e é aí que ela pode quebrar.
+- **Não é contraexemplo.** Refutar R1 exige mostrar que **nenhum** contrato `σ(x, y)`, local ou
+  não, domina `s`. Isso pede resolver o problema de segundo ótimo com `y`, e nenhuma das duas
+  construções acima o faz. Também não verifiquei que os esboços satisfazem `IsSecondBest`, as cotas
+  quadráticas e `F_a ≤ 0`.
+
+**Plano de formalização do caso que fecha** (custo estimado entre os maiores do projeto):
+
+1. expansão de primeira ordem de `σ_t − s` com erro relativo uniforme no conjunto bom;
+2. `lcθ_far_excluded`: exclusão para `η ∈ K_θ` (cópia de `lcz_far_excluded` com a cota com sinal);
+3. versão de `aux_cone_trichotomy` para um cone convexo geral de funções-teste;
+4. leitura do certificado sob `TemptationProfileStable` com `q = φ(x) f`, chegando a `Eq16At a`;
+5. novo corte na árvore: `gap_noConeCover` dividido em "perfil estável" (provado) e o resto.

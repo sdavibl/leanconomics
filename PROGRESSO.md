@@ -577,3 +577,20 @@ alternativa) e atacar `gap_noRouteWitness`.
   superadas (14, 14.3, 16.9, 16.11, 16.13, 16.15, 17) e correção da seção 18, que afirmava
   generalidade além das testemunhas. Nova seção 19.
 - `lake build` passa (8601 jobs).
+
+## 2026-12-17 11:16 — Núcleo `gap_noConeCover` no papel (nota, seção 20)
+
+Só análise; nenhuma linha de Lean mudou.
+
+- **Achado [esboço no papel]:** `lcz_delta_le` majora `σ − s` pelo módulo e perde o
+  cancelamento. Mantendo o sinal na tangente (com erro de segunda ordem absorvido por um `θ > 0`),
+  obtém-se o cone `K_θ`. Ele contém todos os cones antigos e admite direções que sobem o pagamento
+  num conjunto selvagem e baixam em outro.
+- **Fecha no papel:** perfil de tentação estável (`w_b ≈ T(b)·q`) com `q/f` função de `x`. O
+  certificado vira `g = −c q` e dá `Eq16At a`, contra `no16`. Inclui o mecanismo da seção 15.
+- **Candidatos a falha de R1 na versão formal [hipótese]:**
+  - restrição ativa "no infinito" com `ψ₂ = 0`, o análogo de `μ = 0`;
+  - tentação errante, que se concentra em conjuntos que varrem o núcleo.
+
+  Nenhum é contraexemplo: falta resolver o segundo ótimo com `y`.
+- Plano de formalização do caso que fecha registrado na nota (cinco etapas, custo alto).
