@@ -425,3 +425,10 @@ alternativa) e atacar `gap_noRouteWitness`.
   - `upperTailUI_of_payoffUI`: `H(s, b) ≤ α + β|x|` na janela.
   - `routeEIWitness_of_payoffUI`.
 - `gap_noRouteWitness` agora exige que o payoff não seja UI perto de `a` (nota, seção 14.3).
+
+## 2026-12-17 01:20 — Análise do subcaso `R = 0` [hipótese]
+
+- A prova da referência de `R > 0` (`R_pos`, Proposição 1) usa comonotonicidade global vinda de
+  Borch. No resíduo do cone só vale `mrs ≤ α` em `Z`, e a comonotonicidade pode falhar entre `Z`
+  e `Zᶜ`. Nota, seção 16.8, sem Lean novo.
+- README: a linha de `gap_noRouteWitness` agora descreve o resíduo atual (payoff não UI).

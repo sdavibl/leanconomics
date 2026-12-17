@@ -901,3 +901,28 @@ duas coisas:
   alternativa, a sinalizar como tal);
 - ou um argumento global, não local, para os estados do núcleo, ou um contraexemplo a R1 nesses
   termos.
+
+### 16.8. O subcaso `R = 0` e a Proposição 1 [análise, 01:20 de 17/12; hipótese]
+
+Na referência, `R_pos` (`NonseparableDomination.lean`) obtém `R = ∫ G(x − s) f_a > 0` sob Borch
+global (`mrs ≡ α`). É o argumento da Proposição 1 de Holmström (`μ > 0`):
+
+- `borch` dá um conjunto `S` de medida cheia onde `x ↦ x − s(x)` é estritamente crescente e
+  `s` é crescente. Então `ψ₂ = G(x − s) − G(−d)` é monótona, e `ψ₁ = H(s, a) − H(c, a)` é
+  comonótona com `ψ₂`.
+- `aux_gen_fosd_kernel_strict`, com `F_a ≤ 0` e a condição de primeira ordem do agente
+  (`aux_r1_ic_pos`: `∫ ψ₁ f_a > 0`), dá `∫ ψ₂ f_a > 0`.
+
+**Por que não se estende ao resíduo do cone.** Em `gap_noConeFirstBest` só se sabe que
+`mrs = α` fora de `Z` e `mrs ≤ α` em `Z`. Para `x < y` com `x ∈ Z` e `y ∉ Z`, de
+`G′(x − s(x)) ≤ α H_w(s(x)) ` e `G′(y − s(y)) = α H_w(s(y))` não se tira a ordem entre
+`x − s(x)` e `y − s(y)`. A desigualdade tem o sentido errado para o argumento de contradição de
+`borch`. Logo a monotonicidade de `ψ₂` em `S` pode falhar, e o núcleo FOSD não se aplica.
+
+**Leitura econômica.** `R = 0` com partilha de primeiro ótimo fora de `Z` é o análogo local de
+"`μ = 0`". A Proposição 1 o exclui quando a partilha é de primeiro ótimo **em toda parte**. No
+resíduo, `Z` é o núcleo de tentação (seção 16.7), onde o agente recebe **mais** que na partilha
+de primeiro ótimo (`mrs < α` significa salário relativamente alto para o agente). Excluir
+`R = 0` exige então controlar a contribuição de `Z` em `∫ G(x − s) f_a`. Uma hipótese
+suficiente, a sinalizar como proposta alternativa, seria `F_a ≤ 0` restrito a `Zᶜ` com `Z` de
+medida desprezível sob `f_a`. Ela não foi formalizada.
