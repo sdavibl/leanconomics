@@ -1,10 +1,35 @@
 # H79-R1 — análise de `gap_farActions`
 
-Caso aberto: payoff limitado (`|x| ≤ X` q.c.) e `RouteF` falso. Lean correspondente:
-`HolmstromProofs/H79R1FarActions.lean`.
+Caso aberto inicial: payoff limitado (`|x| ≤ X` q.c.) e `RouteF` falso; desde a seção 14,
+qualquer payoff com `RouteE` e `RouteI`. Lean correspondente: `HolmstromProofs/H79R1FarActions.lean`
+e os arquivos `H79R1*.lean` citados em cada seção; a árvore final está em `HolmstromProofs/H79R1.lean`.
 
 Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no código]**,
 **[hipótese]** (argumento no papel, não formalizado).
+
+> **Estado atual (10:56 de 17/12; revisão integral).** A nota é um registro cronológico, e as
+> seções antigas descrevem a árvore como estava na hora indicada. Onde algo foi superado, há uma
+> nota de atualização no próprio lugar. Resumo do estado final:
+>
+> - **Escopo.** Começou com payoff limitado; desde a seção 14 cobre qualquer payoff, desde que
+>   `RouteE` e `RouteI` valham.
+> - **Árvore de `valuable_of_informative_candidate`** (mesmo enunciado da referência). Com `RouteE`
+>   e `RouteI`: `of_routeFacts` se `RouteF` vale; senão, a cadeia `gap_farActions` →
+>   `gap_cliffAboveMinPay` → `gap_noSafeBand` → `gap_highActionsAttractive` →
+>   `gap_payTouchesCliff` → `gap_temptationUnbounded` → `gap_noConeDirection` →
+>   `gap_noConeFirstBest`, toda provada por casos (seções 9–16). Sem uma das rotas:
+>   `gap_noRouteFacts`, provado por casos (seção 17).
+> - **Três folhas com `sorry`, todas congeladas:** `gap_noConeCover` (seção 16.16),
+>   `gap_routeIDegenerate` (artefato da convenção `∫ = 0` do Mathlib; seções 17–18) e
+>   `gap_noRouteE` (seção 17).
+> - **Corolários sem `sorry`** (propostas alternativas): `…_of_routeFacts_of_majorant` e
+>   `…_of_payoffUI_of_majorant` (seções 16.13, 18). Com dívida só em `gap_noConeCover`:
+>   `…_of_routeFacts` e `…_of_payoffUI`. As dependências foram checadas mecanicamente (seção
+>   19.4).
+> - **Equivalências** (seção 19): sob as hipóteses da referência, `RouteI ⇔
+>   PrincipalIntegrableNear` [provado em Lean]. Com `H_w ≥ 0`, `RouteE ⇒ UtilityUpperTailUI`
+>   [não verificado em Lean]. Logo o corolário do majorante equivale ao da quarta testemunha. O
+>   ganho sobre `PayoffUINear` é real (exemplo `esModel`, seção 19.3).
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -443,6 +468,11 @@ carregando todas as hipóteses de R1, então é implicado por R1.
   ação. Ali `RouteE` pode falhar de fato, e a prova pediria escolher o tamanho da perturbação fora
   dos buracos.
 
+> **Atualização (07:37 de 17/12, seção 17).** A testemunha `hpay` saiu de toda a cadeia, porque
+> nenhum lema provado a usava; os `gap_*` recebem só `RouteE` e `RouteI`. A folha
+> `gap_noRouteWitness` foi substituída por `gap_noRouteFacts` (`¬(RouteE ∧ RouteI)`). As menções a
+> `hpay` e a `gap_noRouteWitness` nas seções 14–16 são históricas.
+
 **Leitura econômica.** Razão de verossimilhança limitada entre ações próximas é uma hipótese
 comum (vale, por exemplo, em famílias exponenciais com suporte comum e parâmetro numa vizinhança
 compacta, quando a estatística suficiente é limitada, ou em misturas finitas com pesos positivos).
@@ -550,6 +580,11 @@ uniformemente integrável perto de `a`. Com payoff UI (qualquer segundo momento 
 recai nos ramos com `RouteE` e `RouteI`, isto é, em `gap_farActions`. O resíduo é o caso em que a
 massa de `x` escapa ao infinito quando `b → a` ou em que já falta o primeiro momento: situações
 em que até a utilidade esperada do agente pode ser descontínua na ação.
+
+> **Atualização (10:56 de 17/12, seção 19).** Payoff não UI **não** basta para cair numa folha
+> aberta: o exemplo `esModel` tem payoff não UI e as duas rotas (pela terceira testemunha). Pelas
+> cotas quadráticas, a utilidade do agente é integrável perto de `a` (seção 17). Sob
+> `DiffUnderIntegralAt`, `RouteI` equivale a `PrincipalIntegrableNear` (seção 19.1).
 
 ## 15. Tentação integrada [provado em Lean, 22:39]
 
@@ -943,6 +978,11 @@ Para modelos com resultado de segundo momento limitado perto de `a`, portanto, R
 inteiramente ao resíduo do cone: `R = 0` (seção 16.8) ou escore localmente não informativo fora
 de todo `Z` com tentação em cone limitada (seção 16.7).
 
+> **Atualização (10:56 de 17/12).** A folha do cone é hoje `gap_noConeCover` (seções 16.11 e
+> 16.15), e `gap_noRouteWitness` virou `gap_noRouteFacts` (seção 17). Desde 07:57 o corolário é
+> provado como caso de `valuable_of_informative_of_routeFacts` (seção 18). Que ele não depende de
+> `gap_noRouteFacts` está checado mecanicamente (seção 19.4).
+
 ### 16.10. Colagem: cobertura enumerável fecha o ramo do escore [provado em Lean, 01:39 de 17/12]
 
 Arquivo `HolmstromProofs/H79R1ConeCover.lean`, sem `sorry`. O subcaso `R = 0` segue congelado
@@ -998,7 +1038,8 @@ tentação das ações altas, sem escore. A terceira só existe se o payoff não
 
 **Atualização (07:19 de 17/12).** `gap_coneRZero` foi removida (seção 16.15). Com cobertura,
 `R = 0` fecha; sem cobertura, ele passou para `gap_noConeCover`, que não pede mais `R ≠ 0`.
-Sobram duas folhas.
+Sobram duas folhas. (Às 07:37, `gap_noRouteWitness` se dividiu em duas, seção 17: são três
+folhas desde então.)
 
 ### 16.12. Cobertura a partir da condição suficiente [provado em Lean, 01:56 de 17/12]
 
@@ -1078,7 +1119,9 @@ salário e razão de tentação `|H_w(s, b)|·f_b/f_a` com majorante mensurável
 - `R = 0` (**resolvido às 07:19 de 17/12**, seção 16.15: o corolário não pede mais `R ≠ 0`);
 - razão de tentação sem majorante;
 - `H_w < 0` em alguma ação alta;
-- payoff não UI (pelo ramo `gap_noRouteWitness`).
+- payoff não UI (pelo ramo `gap_noRouteWitness`). **Atualização (10:56 de 17/12):** com as
+  rotas como hipótese, isso deixou de ser obstáculo (corolário `…_of_routeFacts_of_majorant`,
+  seção 18; exemplo `esModel` com payoff não UI, seção 19.3).
 
 ### 16.14. Exemplo: família normal com o penhasco [provado em Lean, 02:25 de 17/12]
 
@@ -1186,6 +1229,8 @@ Arquivo `HolmstromProofs/H79R1ConeRZero.lean`, sem `sorry`. A folha `gap_coneRZe
 
 As folhas com `sorry` de toda a árvore são agora **duas**: `gap_noConeCover` e
 `gap_noRouteWitness`. `valuable_of_informative_of_payoffUI` depende só de `gap_noConeCover`.
+(Desde 07:37 são três: `gap_noRouteWitness` virou `gap_routeIDegenerate` e `gap_noRouteE`, seção
+17.)
 
 **Corolário.** `valuable_of_informative_of_payoffUI_of_majorant` perdeu a hipótese `R ≠ 0`.
 Ficam três hipóteses extras: `PayoffUINear a`, `H_w ≥ 0` nas ações altas e
@@ -1250,6 +1295,11 @@ foi **substituída**.
 `hpay`: todos usam só `RouteE` e `RouteI`. A folha incluía, então, modelos em que as duas rotas
 valem sem testemunha, e que podem seguir pela árvore inteira.
 
+> **Atualização (10:56 de 17/12, seção 19).** Esses modelos podem ser raros: sob as hipóteses da
+> referência, `RouteI` equivale a `PrincipalIntegrableNear` [provado], e com `H_w ≥ 0` `RouteE`
+> dá a cauda superior UI [não verificado em Lean]. O corte por `RouteE ∧ RouteI` continua certo,
+> porque é o que as provas usam, mas o ganho sobre as testemunhas é sobretudo de forma.
+
 **Reestruturação.**
 
 - `valuable_of_informative_candidate` testa agora `RouteE ∧ RouteI` diretamente. Com as duas
@@ -1292,7 +1342,8 @@ que o artigo supõe implicitamente; as quatro testemunhas a dão.
   de `principalEU` em `a` (de `DiffUnderIntegralAt`) só quando `principalEU(s, a) = 0` e `R = 0`.
   Se `principalEU(s, a) ≠ 0`, a continuidade em `a` daria `principalEU(b) ≠ 0`, logo
   integrabilidade, perto de `a`. Se `principalEU(s, a) = 0` e `R ≠ 0`, o quociente de Newton daria
-  `principalEU(b) ≠ 0` perto de `a`. É exatamente a premissa de `RouteI`.
+  `principalEU(b) ≠ 0` perto de `a`. É exatamente a premissa de `RouteI`. (Formalizado às 10:56:
+  `principalIntegrableNear_of_routeI`, seção 19.1.)
 - **É um artefato de normalização.** As preferências do principal só estão definidas a menos de
   transformação afim de `G`. Trocar `G` por `G + κ`, com `κ ≠ 0`, dá um modelo economicamente
   idêntico em que `principalEU(s, a) ≠ 0`. Mas nesse modelo a hipótese `DiffUnderIntegralAt`
@@ -1332,9 +1383,15 @@ normalização, não de economia.
 (`valuable_of_informative_of_payoffUI` e `…_of_payoffUI_of_majorant`) passaram a ser provadas como
 casos das duas acima: `PayoffUINear a` dá uma testemunha (`routeEIWitness_of_payoffUI`), que dá as
 duas rotas (`routeE_routeI_of_pay`). Os enunciados não mudaram. A hipótese nova é mais fraca, pois é
-implicada por `PayoffUINear a`: qualquer uma das quatro testemunhas (payoff limitado, razão de verossimilhança
-local limitada, utilidade limitada com principal integrável, cauda superior UI com principal
-integrável) basta, e também modelos em que as rotas valem sem testemunha conhecida.
+implicada por `PayoffUINear a`: qualquer uma das quatro testemunhas (payoff limitado, razão de
+verossimilhança local limitada, utilidade limitada com principal integrável, cauda superior UI com
+principal integrável) basta.
+
+> **Correção (10:56 de 17/12).** O texto original dizia que bastariam "também modelos em que as
+> rotas valem sem testemunha conhecida". Para o corolário **do majorante** isso não procede: sob as
+> suas hipóteses, `RouteE ∧ RouteI` já dá a quarta testemunha (seção 19). O ganho sobre
+> `PayoffUINear a` é real e passa pela terceira testemunha (exemplo da seção 19); o ganho sobre
+> `RouteEIWitness` é só de forma.
 
 **Folhas congeladas.** Ficam congeladas as três folhas com `sorry`:
 
@@ -1346,3 +1403,110 @@ integrável) basta, e também modelos em que as rotas valem sem testemunha conhe
   `b` não integráveis é compatível com a derivada que `DiffUnderIntegralAt` dá em `a`, e só quando
   `R = 0` e `principalEU(s, a) = 0`. Com `G + κ` (o mesmo principal, outra normalização) a hipótese
   de derivação falha. Não é um fenômeno econômico do modelo de Holmström.
+
+## 19. As rotas diante das testemunhas: equivalência e exemplo separador [10:56 de 17/12]
+
+Pergunta: `valuable_of_informative_of_routeFacts_of_majorant` (seção 18) é de fato mais geral que
+as versões com testemunha? Resposta: **mais geral que `PayoffUINear a`, sim; mais geral que
+`RouteEIWitness`, não**, sob as hipóteses do próprio corolário.
+
+### 19.1. `RouteI` é `PrincipalIntegrableNear` [provado em Lean]
+
+`routeI_iff_principalIntegrableNear` (`H79R1RouteFacts.lean`, sem `sorry`): sob
+`DiffUnderIntegralAt` e a viabilidade de `(s, a)`, `RouteI ⇔ PrincipalIntegrableNear s a`. Vale
+em **todos** os corolários, não só no do majorante. Seja `P(b) = principalEU(s, b)`:
+`DiffUnderIntegralAt` dá `P` derivável dentro de `A` em `a`, com derivada `R`.
+
+- Se `P(a) ≠ 0`: por continuidade, `P(b) ≠ 0` perto de `a`.
+- Se `P(a) = 0` e `R ≠ 0`: pela inclinação `(P(b) − P(a))/(b − a) → R`, `P(b) ≠ 0` para `b ≠ a`
+  perto de `a`.
+- Nos dois casos, `G(x − s)·f_b` é integrável ali, porque uma integral não integrável vale `0`.
+- Se `P(a) = 0` e `R = 0`: é a conclusão do próprio `RouteI`.
+- Em `b = a`, é a viabilidade.
+
+Consequência: a quarta testemunha (`UtilityUpperTailUI ∧ PrincipalIntegrableNear`) custa, além de
+`RouteI`, só a cauda superior uniformemente integrável.
+
+### 19.2. `RouteE` dá `UtilityUpperTailUI` sob `H_w ≥ 0` [observação matemática, NÃO verificada em Lean]
+
+Hipóteses usadas: `H_w ≥ 0` nas ações acima de `a` (`hmono`), `H` decrescente na ação (`hH2`),
+`s ≥ c` (`hband`), as cotas quadráticas (`hquad`, `hquadlb`), `RouteE`, e a continuidade de
+`f(x, y, ·)` e `H(w, ·)` na ação (`hderiv`, `hH2`).
+
+1. **Piso.** Para `b ≤ a + ρ`, `H(s, b) ≥ H(s, a + ρ)`, porque `H` é decrescente na ação. Como
+   `a + ρ > a`, `H(·, a + ρ)` é não decrescente, então `H(s, a + ρ) ≥ H(c, a + ρ)`. O piso
+   `L₀ = H(c, a + ρ)` vale em toda a janela `[a − ρ, a + ρ]`.
+2. **Continuidade de `EU`.** Em `b₀ ≠ a` da janela, `RouteE` dá a semicontinuidade superior; Fatou
+   com o piso dá a inferior. Em `a`, `hquad` dá `limsup EU(b) ≤ EU(a)` e Fatou dá a outra
+   desigualdade. A integrabilidade perto de `a` vem de `agentIntegrable_near_of_quad`.
+3. **Scheffé.** Seja `g_b = (H(s, b) − L₀)·f_b`. As três hipóteses do lema de Scheffé valem quando
+   `b → b₀` na janela:
+   - `g_b ≥ 0`;
+   - `g_b → g_{b₀}` ponto a ponto, quase sempre;
+   - `∫ g_b → ∫ g_{b₀}`, pelo passo 2 e porque `∫ f_b = 1`.
+   Logo `b ↦ g_b` é contínua em `L¹` na janela.
+4. **Compacidade.** A imagem de um compacto por uma função contínua em `L¹` é uniformemente
+   integrável. Para `M₀ ≥ L₀`, `(H(s, b) − M₀)⁺·f_b ≤ g_b·1{H(s, a − ρ) > M₀}`, porque
+   `H(s, b) ≤ H(s, a − ρ)`. Uma rede finita da janela em `L¹` dá `UtilityUpperTailUI`.
+
+Com o 19.1, sob as hipóteses do corolário do majorante, `RouteE ∧ RouteI` dá a quarta testemunha.
+Por isso o ganho daquele corolário sobre `RouteEIWitness` é só de forma. A formalização (Scheffé
+mais compacidade em `L¹`) não foi feita, porque não fortalece R1.
+
+**Sem `H_w ≥ 0`** (corolário `valuable_of_informative_of_routeFacts`, que ainda depende de
+`gap_noConeCover`), o piso pode faltar e a separação parece possível. Esboço não verificado:
+`H(w, b) = w − e^{−w} − ψ(b)·e^w`, com `ψ(b) = ((b − a)⁺)²`. Para `b > a`, `H(·, b)` sobe e depois
+cai para `−∞`, e massas positiva e negativa podem escapar juntas e se cancelar em `EU(b)`.
+
+### 19.3. Exemplo separador de `PayoffUINear` [provado em Lean, `H79R1EscapeModel.lean`]
+
+`esModel`: payoff em `(0, ∞)`, `A = (1, 3)`, `a = 2`, contrato `s ≡ 2`, `H = clH`,
+`G(z) = −e^{−z}`, densidade
+
+`f(x, b) = (1 − τ)·e^{−x} + τ²·e^{−τx}`, com `τ = (b − 2)²`.
+
+Em `b = 2` é `e^{−x}`. Em `b ≠ 2`, uma massa `τ` escapa para a média `1/τ`, e a média do payoff
+salta `1`. `esModel_routeFactsMajorantBranch`, sem `sorry`, prova juntos:
+
+- `¬ PayoffUINear 2`. Em `b = 2 + 1/m`, a massa que escapa além de `m²` dá à cauda
+  `max(|x| − N, 0)` integral de pelo menos `e^{−1}/2 > 1/10`, qualquer que seja `N`.
+- `RouteE`: com `s` constante, `EU(b) = clH(2, b)`, contínua.
+- `RouteI`, via `PrincipalIntegrableNear`: `|G(x − 2)| ≤ e²` em `x > 0`.
+- `H_w ≥ 0` em todas as ações.
+- `TemptationRatioMajorized` com o majorante `2(1 + e^x)`: `H_w(2, b) ≤ 2` e
+  `f(x, b) ≤ e^{−x} + 1 = (1 + e^x)·f(x, 2)`.
+- A terceira testemunha (`UtilityBoundedNear ∧ PrincipalIntegrableNear`), coerente com o 19.2:
+  o ganho passa por ela.
+
+**No papel (não em Lean):** `DiffUnderIntegralAt` vale.
+- `f_a(·, 2) = 0`, porque `τ'(2) = 0`.
+- `P(b) = −e²·((1 − τ)/2 + τ²/(1 + τ))` é suave em `τ`, com derivada `0` em `b = 2`, igual a `R = 0`.
+- As derivadas de `∫ f_b = 1`, de `∫ H(2, 2)·f_b = H(2, 2)` e da função de distribuição em `b = 2`
+  são `0`.
+- `G` limitada em `x > 0` é o que evita o salto da média: com `G = id`, `P` seria descontínua em
+  `2` e a hipótese falharia.
+
+**O que falha no exemplo** (hipóteses da referência):
+- Com contrato constante, o agente escolhe a menor ação, então faltam as cotas quadráticas e o
+  segundo ótimo.
+- `F_a ≤ 0` também falha: a massa que escapa desce quando `b` cresce além de `2`. Uma família com
+  `F_a ≤ 0` e payoff não UI exigiria caudas pesadas finamente ajustadas.
+
+O exemplo mostra que as hipóteses extras do corolário são compatíveis sem payoff UI. Não mostra
+que o corolário se aplica a um contrato de segundo ótimo deste modelo, a mesma ressalva do exemplo
+normal (seção 16.14).
+
+### 19.4. Checagem mecânica das dependências [verificado em Lean]
+
+`Checks.lean` tem os comandos `#assert_depends` e `#assert_not_depends`. Eles percorrem,
+transitivamente, as constantes usadas nos tipos e nos valores (teoremas, definições, opacos) e dão
+erro se a expectativa falhar. Verificado:
+
+- `valuable_of_informative_of_routeFacts` e `valuable_of_informative_of_payoffUI` **não** dependem
+  de `gap_noRouteFacts`, `gap_routeIDegenerate` nem `gap_noRouteE`;
+- os dois dependem de `gap_noConeCover`;
+- controle positivo: `valuable_of_informative_candidate` depende das quatro.
+
+A primeira versão do verificador lia só `ConstantInfo.value?`, que não devolve o corpo dos
+teoremas: as asserções negativas passavam sem checar nada. Os controles positivos acusaram o erro.
+A versão final lê os valores explicitamente.

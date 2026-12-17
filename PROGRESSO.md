@@ -553,3 +553,27 @@ alternativa) e atacar `gap_noRouteWitness`.
 - Congeladas as três folhas: `gap_noConeCover`, `gap_noRouteE` e `gap_routeIDegenerate`. Esta
   última decorre da convenção do Mathlib `∫ = 0` para funções não integráveis (nota, seção 18).
 - `lake build` passa (8600 jobs). README, `Checks.lean` e nota (seção 18) atualizados.
+
+## 2026-12-17 10:56 — Rotas diante das testemunhas; exemplo separador; revisão da nota
+
+- Novo `routeI_iff_principalIntegrableNear` em `H79R1RouteFacts.lean` [verificado, sem
+  `sorryAx`]. Sob `DiffUnderIntegralAt` e a viabilidade, `RouteI ⇔ PrincipalIntegrableNear`.
+- Observação matemática **não verificada em Lean**: com `H_w ≥ 0`, `RouteE` dá
+  `UtilityUpperTailUI`, por um piso uniforme, Fatou, Scheffé e compacidade em `L¹` (nota, seção
+  19.2). Logo, sob as hipóteses do corolário do majorante, `RouteE ∧ RouteI` dá a quarta
+  testemunha, e o ganho sobre `RouteEIWitness` é só de forma.
+- Novo `H79R1EscapeModel.lean` [verificado, sem `sorryAx`]: `esModel_routeFactsMajorantBranch`
+  prova juntos `¬ PayoffUINear 2`, `RouteE`, `RouteI`, `H_w ≥ 0`, `TemptationRatioMajorized` e a
+  terceira testemunha. O ganho de `…_of_routeFacts_of_majorant` sobre a versão com
+  `PayoffUINear` é real. `DiffUnderIntegralAt` só conferido no papel. Hipóteses da referência não
+  provadas; com contrato constante faltam o segundo ótimo e as cotas quadráticas, e `F_a ≤ 0`
+  falha.
+- `Checks.lean` ganhou `#assert_depends` e `#assert_not_depends` [verificado]. Os corolários
+  `…_of_routeFacts` e `…_of_payoffUI` não dependem das folhas de rotas e dependem de
+  `gap_noConeCover`. A primeira versão do verificador não lia o corpo dos teoremas e aprovava as
+  negativas sem checar nada; os controles positivos com `valuable_of_informative_candidate`
+  pegaram o erro, que foi corrigido.
+- Nota revisada por inteiro: resumo do estado atual no topo, notas de atualização nas seções
+  superadas (14, 14.3, 16.9, 16.11, 16.13, 16.15, 17) e correção da seção 18, que afirmava
+  generalidade além das testemunhas. Nova seção 19.
+- `lake build` passa (8601 jobs).

@@ -44,9 +44,57 @@ Expected:
   majorant condition and `¬ ConeFilterCovers`, any sign of `R`), `gap_routeIDegenerate` (`RouteI`
   fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
 * `valuable_of_informative_of_routeFacts` and `valuable_of_informative_of_payoffUI`: also
-  `sorryAx`, coming only from `gap_noConeCover` (their proofs do not call `gap_noRouteFacts`).
+  `sorryAx`, coming only from `gap_noConeCover`.
+* Dependency checks (at the end of the file): the two corollaries above do **not** depend on
+  `gap_noRouteFacts`, `gap_routeIDegenerate` or `gap_noRouteE`, and they do depend on
+  `gap_noConeCover`; `valuable_of_informative_candidate` depends on all four (positive control).
+  Each `#assert_*` command walks the constants used, transitively, by the types and values of
+  the declaration, and fails with an error if the expectation is wrong.
 -/
 import HolmstromProofs
+
+open Lean Elab Command in
+/-- Whether the constant `a` uses the constant `b`, transitively through types and values. -/
+def checksDependsOn (env : Environment) (a b : Name) : Bool := Id.run do
+  let mut seen : NameSet := {}
+  let mut todo : Array Name := #[a]
+  let mut found := false
+  while !todo.isEmpty do
+    let n := todo.back!
+    todo := todo.pop
+    if seen.contains n then continue
+    seen := seen.insert n
+    if n == b then
+      found := true
+      break
+    if let some ci := env.find? n then
+      for c in ci.type.getUsedConstants do todo := todo.push c
+      let val? : Option Expr := match ci with
+        | .thmInfo v => some v.value
+        | .defnInfo v => some v.value
+        | .opaqueInfo v => some v.value
+        | _ => none
+      if let some v := val? then
+        for c in v.getUsedConstants do todo := todo.push c
+  return found
+
+open Lean Elab Command in
+/-- `#assert_depends a on b`: fails unless `a` uses `b`. -/
+elab "#assert_depends " a:ident " on " b:ident : command => do
+  let env ← getEnv
+  let na ← liftCoreM (realizeGlobalConstNoOverload a)
+  let nb ← liftCoreM (realizeGlobalConstNoOverload b)
+  if checksDependsOn env na nb then logInfo m!"{na} depends on {nb}"
+  else throwError "{na} does NOT depend on {nb}"
+
+open Lean Elab Command in
+/-- `#assert_not_depends a on b`: fails if `a` uses `b`. -/
+elab "#assert_not_depends " a:ident " on " b:ident : command => do
+  let env ← getEnv
+  let na ← liftCoreM (realizeGlobalConstNoOverload a)
+  let nb ← liftCoreM (realizeGlobalConstNoOverload b)
+  if checksDependsOn env na nb then throwError "{na} depends on {nb}"
+  else logInfo m!"{na} does not depend on {nb}"
 
 #print axioms HolmstromProofs.H79R1.of_routeFacts
 #print axioms HolmstromProofs.H79R1.of_boundedPayoff_of_routeF
@@ -164,3 +212,35 @@ import HolmstromProofs
 #print axioms HolmstromProofs.H79R1NormalModel.nmModel_principalConcave
 #print axioms HolmstromProofs.H79R1NormalModel.nmModel_principalMarginalUtilityPos
 #print axioms HolmstromProofs.H79R1NormalModel.nmModel_majorantBranch
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.principalIntegrableNear_of_routeI
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.routeI_iff_principalIntegrableNear
+#print axioms HolmstromProofs.H79R1EscapeModel.esModel_density
+#print axioms HolmstromProofs.H79R1EscapeModel.esModel_not_payoffUI
+#print axioms HolmstromProofs.H79R1EscapeModel.esModel_routeFactsMajorantBranch
+
+/-! ### Dependency checks -/
+
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
+  HolmstromProofs.H79R1.gap_noRouteFacts
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
+  HolmstromProofs.H79R1.gap_routeIDegenerate
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
+  HolmstromProofs.H79R1.gap_noRouteE
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
+  HolmstromProofs.H79R1.gap_noConeCover
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
+  HolmstromProofs.H79R1.gap_noRouteFacts
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
+  HolmstromProofs.H79R1.gap_routeIDegenerate
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
+  HolmstromProofs.H79R1.gap_noRouteE
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
+  HolmstromProofs.H79R1.gap_noConeCover
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
+  HolmstromProofs.H79R1.gap_noRouteFacts
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
+  HolmstromProofs.H79R1.gap_routeIDegenerate
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
+  HolmstromProofs.H79R1.gap_noRouteE
+#assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
+  HolmstromProofs.H79R1.gap_noConeCover

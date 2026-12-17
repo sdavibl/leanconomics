@@ -16,10 +16,13 @@ The Bochner integral of a non-integrable function is `0` in Mathlib, so `agentEU
   whose premise is `R = 0` and `principalEU(s, a) = 0`, so its failure means exactly these two
   equalities together with a principal's utility that is not integrable at actions accumulating
   at `a`.
+* **`RouteI` is `PrincipalIntegrableNear`** (`routeI_iff_principalIntegrableNear`) under
+  `DiffUnderIntegralAt` and the feasibility of `(s, a)`: the derivative of the principal's
+  expected utility at `a` rules out junk zeros near `a` outside the degenerate case.
 -/
-import Papers.Holmstrom1979.NonseparableValueOfInformation
+import HolmstromProofs.H79R1Unbounded
 
-open MeasureTheory Set Filter
+open MeasureTheory Set Filter Topology
 
 namespace Papers.Holmstrom1979
 
@@ -96,6 +99,55 @@ lemma not_routeI_iff :
     obtain ⟨r, hr, hint⟩ := h hR hP
     obtain ⟨b, hbA, h0, hbr, hni⟩ := hb r hr
     exact hni (hint b hbA h0 hbr)
+
+/-- **`RouteI` gives an integrable principal near `a`**, under the reference's derivative
+hypothesis and the feasibility of `(s, a)`. `DiffUnderIntegralAt` makes the principal's expected
+utility `P` differentiable within `A` at `a`, with derivative `R`. If `P(a) ≠ 0`, continuity gives
+`P(b) ≠ 0` near `a`; if `P(a) = 0` and `R ≠ 0`, the slope gives `P(b) ≠ 0` for `b ≠ a` near `a`.
+Either way the integrand is integrable there, since a non-integrable one has integral `0`. In the
+remaining case `R = 0`, `P(a) = 0`, it is `RouteI` itself. At `a`, it is feasibility. -/
+lemma principalIntegrableNear_of_routeI (hsb : M.IsSecondBest s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hRI : auxR1RouteI M s a) :
+    M.PrincipalIntegrableNear s a := by
+  set R := ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν with hRdef
+  set P : ℝ → ℝ := fun b => M.principalEU (payoffOnly s) b with hPdef
+  have hD : HasDerivWithinAt P R M.A a := hreg.2.2.2.2.2.2
+  have hia : Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 a) M.ν := hsb.1.2.1
+  have key : ∀ b, P b ≠ 0 → Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 b) M.ν := by
+    intro b hPb
+    by_contra hni
+    exact hPb (integral_undef hni)
+  -- integrability at every `b ≠ a` of `A` close to `a`
+  have hnear : ∃ r > 0, ∀ b ∈ M.A, 0 < |b - a| → |b - a| < r →
+      Integrable (fun p => M.G (p.1 - s p.1) * M.f p.1 p.2 b) M.ν := by
+    by_cases hdeg : R = 0 ∧ P a = 0
+    · exact hRI hdeg.1 hdeg.2
+    have hev : ∀ᶠ b in 𝓝[M.A \ {a}] a, P b ≠ 0 := by
+      by_cases hPa : P a = 0
+      · have hR : R ≠ 0 := fun h => hdeg ⟨h, hPa⟩
+        have hsl := (hasDerivWithinAt_iff_tendsto_slope.1 hD).eventually_ne hR
+        filter_upwards [hsl] with b hb hPb
+        apply hb
+        rw [slope_def_field, hPb, hPa, sub_zero, zero_div]
+      · exact nhdsWithin_mono _ sdiff_subset (hD.continuousWithinAt.eventually_ne hPa)
+    obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 (eventually_nhdsWithin_iff.1 hev)
+    refine ⟨ε, hε, fun b hb h0 hbr => key b ?_⟩
+    refine hball (by rwa [Real.dist_eq]) ⟨hb, fun hba => ?_⟩
+    rw [Set.mem_singleton_iff.1 hba, sub_self, abs_zero] at h0
+    exact lt_irrefl _ h0
+  obtain ⟨r, hr, hint⟩ := hnear
+  refine ⟨r, hr, fun b hb hbr => ?_⟩
+  rcases eq_or_ne b a with rfl | hba
+  · exact hia
+  · exact hint b hb (abs_pos.2 (sub_ne_zero.2 hba)) hbr
+
+/-- **`RouteI` is `PrincipalIntegrableNear`** under the reference's derivative hypothesis and the
+feasibility of `(s, a)`. So the fourth witness of `RouteEIWitness` costs, beyond `RouteI`, only the
+uniformly integrable upper tail of the agent's utility. -/
+lemma routeI_iff_principalIntegrableNear (hsb : M.IsSecondBest s a)
+    (hreg : M.DiffUnderIntegralAt s a) :
+    auxR1RouteI M s a ↔ M.PrincipalIntegrableNear s a :=
+  ⟨principalIntegrableNear_of_routeI hsb hreg, AuxR1Setup.lcu_routeI_of_principal⟩
 
 end GeneralSignalModel
 
