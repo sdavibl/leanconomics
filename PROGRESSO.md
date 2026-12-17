@@ -518,3 +518,23 @@ alternativa) e atacar `gap_noRouteWitness`.
 - `R = 0` **sem** cobertura não foi excluído; está dentro de `gap_noConeCover`.
 - `lake build` passa (8599 jobs). README, `Checks.lean` e nota (seções 16.8, 16.11, 16.13, 16.14
   e 16.15) atualizados.
+
+## 2026-12-17 07:37 — `gap_noConeCover` congelado; rotas `RouteE`/`RouteI` refinadas
+
+- `gap_noConeCover` congelado depois de uma segunda avaliação externa (nota, seção 16.16). As
+  hipóteses "utilidade separável" e "cota uniforme de `H_w`" dão o `RouteF` da referência e não são
+  novas; a folha só vive em modelos não separáveis com `H_w` ilimitado em `b` e sem majorante
+  mensurável. Referências de literatura não verificadas.
+- `gap_noRouteWitness` substituído por `gap_noRouteFacts` (`¬(RouteE ∧ RouteI)`), provado por
+  casos. A testemunha `hpay` saiu de toda a cadeia `gap_farActions` … `gap_noConeCover`: nenhum
+  lema provado a usava, e as dívidas ficaram mais gerais [verificado].
+- Novo `HolmstromProofs/H79R1RouteFacts.lean` [verificado, sem `sorryAx`]:
+  `agentIntegrable_near_of_quad` (a utilidade do agente é integrável numa vizinhança furada de `a`
+  só pelas duas cotas quadráticas) e `not_routeI_iff` (`RouteI` falha exatamente com `R = 0`,
+  utilidade do principal `0` em `a` e não integrabilidade acumulando em `a`).
+- Folhas com `sorry`: `gap_noConeCover` (congelada), `gap_routeIDegenerate` e `gap_noRouteE`
+  [verificado com `#print axioms`].
+- Análise (não formalizada) de `gap_routeIDegenerate`: artefato da normalização de `G` com o
+  valor-lixo da integral de Bochner. Com `G + κ` o modelo é economicamente idêntico, mas
+  `DiffUnderIntegralAt` falha. `gap_noRouteE` é questão de regularidade (melhor resposta exata).
+- `lake build` passa (8600 jobs). README, `Checks.lean` e nota (seções 16.16 e 17) atualizados.

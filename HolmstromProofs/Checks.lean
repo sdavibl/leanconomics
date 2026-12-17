@@ -29,7 +29,8 @@ Expected:
   `coneTemptationBounded_univ_of_mono`, `coneTemptationBounded_of_majorant`,
   `coneFilterCovers_of_majorant`, `false_of_majorant`, the subcase `R = 0`
   `noCone_score_or_firstBest`, `false_of_coneFilterCovers_of_RZero`,
-  `false_of_coneFilterCovers_all`, `false_of_majorant_all`, and
+  `false_of_coneFilterCovers_all`, `false_of_majorant_all`, the route facts
+  `agentIntegrable_near_of_quad` and `not_routeI_iff`, and
   `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI and the
   majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
   `nm_payoffUI`, `nm_R_pos`, `nmModel_principalConcave`,
@@ -37,11 +38,12 @@ Expected:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
-  `gap_temptationUnbounded`, `gap_noConeDirection` and `gap_noConeFirstBest`: also `sorryAx`,
-  coming only from the two leaves `gap_noConeCover` (no majorant condition and
-  `¬ ConeFilterCovers`, any sign of `R`) and `gap_noRouteWitness`.
+  `gap_temptationUnbounded`, `gap_noConeDirection`, `gap_noConeFirstBest` and
+  `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves `gap_noConeCover` (no
+  majorant condition and `¬ ConeFilterCovers`, any sign of `R`), `gap_routeIDegenerate` (`RouteI`
+  fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
 * `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_noConeCover`
-  (its proof does not call `gap_noRouteWitness`).
+  (its proof does not call `gap_noRouteFacts`).
 -/
 import HolmstromProofs
 
@@ -97,7 +99,11 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.routeEIWitness_of_payoffUI
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcu_routeE_routeI
 #print axioms HolmstromProofs.H79R1CliffModel.clModel_utilityBoundedNear
-#print axioms HolmstromProofs.H79R1.gap_noRouteWitness
+#print axioms HolmstromProofs.H79R1.gap_noRouteFacts
+#print axioms HolmstromProofs.H79R1.gap_routeIDegenerate
+#print axioms HolmstromProofs.H79R1.gap_noRouteE
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.agentIntegrable_near_of_quad
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.not_routeI_iff
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lci_delta_le
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lci_far_excluded
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lci_dominates

@@ -1212,3 +1212,104 @@ dentro de `{f_a < 0}`, `s < s_FB` em `B` calibrado para zerar a decomposição, 
 informativo só em `B` e razão de tentação explodindo uniformemente em `b` em `B` (para impedir a
 cobertura). Como ignora o segundo ótimo, não refuta `gap_noConeCover`. Um contraexemplo global
 exigiria resolver o problema de segundo ótimo, o que não é tratável aqui.
+
+### 16.16. `gap_noConeCover` congelado [decisão, 07:37 de 17/12]
+
+Depois de uma segunda avaliação externa, `gap_noConeCover` fica **congelado**. Leitura:
+
+- **Núcleo essencial.** Com `ν` finita (ou trocando `ν` por uma probabilidade equivalente, se
+  for σ-finita; não verifiquei se a estrutura da referência garante σ-finitude), uma sequência
+  em `𝓕` que minimiza a medida da interseção dá `B* = ⋂ Z_n` com `ν(B*) > 0` e `B* ⊆ Z` q.c. para
+  todo `Z ∈ 𝓕`. Para cada `C ⊆ B*` de medida positiva, existe alguma tripla `(γ, m, ρ)`,
+  possivelmente dependente de `C`, em que a tentação de `C` é ilimitada. Com `R ≠ 0`, `y` só é
+  informativo dentro de `B*`. Leitura não formalizada.
+- **Nenhuma hipótese atual limita `H_w(s, b)` nas ações altas.** `RouteE`, `RouteI` e o
+  crescimento quadrático são locais; o segundo ótimo limita o nível `∫ H(s, b) f_b`, não a
+  derivada `H_w`.
+- **Hipóteses que fecham a folha.** A utilidade separável e a cota uniforme de `H_w` em compactos
+  de `w` **não são novas**: as duas dão o `RouteF` da referência (a cota é o próprio `RouteF`, a
+  menos do extremo `c`), e o modelo nunca chega a `gap_farActions`. A única condição nova é o
+  majorante mensurável (`TemptationRatioMajorized`, seção 16.12), cuja mensurabilidade poderia vir
+  de continuidade de `b ↦ H_w(s, b)·f_b` e de um supremo sobre um denso enumerável. Logo, a folha só
+  vive em modelos **não separáveis**, com `H_w` ilimitado em `b` (como o penhasco) e sem majorante
+  mensurável.
+- **Literatura (não verificada).** A técnica sem abordagem de primeira ordem (Grossman e Hart,
+  1983; trabalhos de Chaigneau, Edmans e Gottlieb) usa utilidade separável e a mudança para
+  unidades de utilidade, que lineariza as restrições de incentivo em todas as ações ao mesmo
+  tempo. No modelo não separável `H(w, b)` isso não se transfere: uma loteria neutra em utilidade
+  na ação `a` pode ser atraente numa ação `b` menos avessa ao risco. As referências exatas não foram
+  conferidas.
+
+## 17. As rotas `RouteE` e `RouteI` [provado em Lean, 07:37 de 17/12]
+
+Arquivo `HolmstromProofs/H79R1RouteFacts.lean`, sem `sorry`. A antiga folha `gap_noRouteWitness`
+foi **substituída**.
+
+**O corte estava mal posto.** `gap_noRouteWitness` supunha que nenhuma das quatro testemunhas de
+`RouteEIWitness` valia. Mas nenhum lema provado da árvore das ações distantes usa a testemunha
+`hpay`: todos usam só `RouteE` e `RouteI`. A folha incluía, então, modelos em que as duas rotas
+valem sem testemunha, e que podem seguir pela árvore inteira.
+
+**Reestruturação.**
+
+- `valuable_of_informative_candidate` testa agora `RouteE ∧ RouteI` diretamente. Com as duas
+  rotas, segue `of_routeFacts` ou `gap_farActions`; sem elas, `gap_noRouteFacts`.
+- `hpay` saiu de toda a cadeia `gap_farActions` … `gap_noConeCover`. Esses lemas são nossos;
+  as dívidas ficam **mais gerais** (valem sem testemunha). Nenhum enunciado da referência mudou, e
+  os corolários com payoff UI continuam obtendo as rotas da testemunha.
+- `gap_noRouteFacts` é provado por casos: sem `RouteI`, vai para `gap_routeIDegenerate`; com
+  `RouteI` e sem `RouteE`, vai para `gap_noRouteE`.
+
+As folhas com `sorry` da árvore são agora três: `gap_noConeCover` (congelada),
+`gap_routeIDegenerate` e `gap_noRouteE`.
+
+**Lema 1 — `agentIntegrable_near_of_quad`.** A integral de Bochner de uma função não integrável é
+`0` no Mathlib. As duas cotas quadráticas da referência dão
+
+`EU(a) − K(b − a)² ≤ EU(b) ≤ EU(a) − k(b − a)²`.
+
+Num `b` em que `H(s, b)·f_b` não é integrável, `EU(b) = 0`, logo `k(b − a)² ≤ EU(a) ≤ K(b − a)²`.
+Isso é impossível para todo `b ≠ a` se `EU(a) ≤ 0`, e para `0 < |b − a| < √(EU(a)/K)` se
+`EU(a) > 0`. Logo **a utilidade do agente é integrável numa vizinhança furada de `a`**, sem
+hipótese extra.
+
+**Lema 2 — `not_routeI_iff`.** `RouteI` é uma implicação cuja premissa é `R = 0` e
+`principalEU(s, a) = 0`. Ela falha exatamente quando valem as duas igualdades e o payoff do
+principal `G(x − s)·f_b` não é integrável em ações `b ≠ a` arbitrariamente próximas de `a`.
+
+**Folha `gap_noRouteE`** (`RouteI` vale, `RouteE` falha). Pelo lema 1, o que falha não é
+integrabilidade, é a **semicontinuidade superior de uma integral finita** em ações `b ≠ a` perto
+de `a`: massa escapando para a cauda superior de `H(s(x), b)·f_b`. O sanduíche quadrático só
+controla a continuidade **em** `a`. `RouteE` é o que garante ao agente uma melhor resposta exata
+ao contrato perturbado (o máximo num compacto é atingido); sem ela, o supremo pode não ser
+atingido, e `StrictlyParetoDominates` exige um argmax exato. É uma questão de regularidade, não de
+informatividade. A hipótese natural que fecha é a própria semicontinuidade superior perto de `a`,
+que o artigo supõe implicitamente; as quatro testemunhas a dão.
+
+**Folha `gap_routeIDegenerate`** (`RouteI` falha). Análise (não formalizada):
+
+- **Por que só este caso.** Valores-lixo `0` em ações `b_n → a` são compatíveis com a derivada
+  de `principalEU` em `a` (de `DiffUnderIntegralAt`) só quando `principalEU(s, a) = 0` e `R = 0`.
+  Se `principalEU(s, a) ≠ 0`, a continuidade em `a` daria `principalEU(b) ≠ 0`, logo
+  integrabilidade, perto de `a`. Se `principalEU(s, a) = 0` e `R ≠ 0`, o quociente de Newton daria
+  `principalEU(b) ≠ 0` perto de `a`. É exatamente a premissa de `RouteI`.
+- **É um artefato de normalização.** As preferências do principal só estão definidas a menos de
+  transformação afim de `G`. Trocar `G` por `G + κ`, com `κ ≠ 0`, dá um modelo economicamente
+  idêntico em que `principalEU(s, a) ≠ 0`. Mas nesse modelo a hipótese `DiffUnderIntegralAt`
+  **falha** (os valores-lixo `0` deixam de ser contínuos em `a`). Ou seja, a hipótese de derivação
+  da referência só é satisfeita "por acaso" nesta normalização.
+- **Não parece vazio.** Esboço: `f(·, b) = (1 − t)·f(·, a) + t·g` com `t = (b − a)² ≤ 1`, `g` uma
+  densidade de cauda pesada (tipo Cauchy) e `G(x − s)` crescendo linearmente. Então
+  `G(x − s)·f(·, b)` não é integrável para todo `b ≠ a`, a derivada em `a` não vê o termo
+  quadrático, e `G` pode ser normalizada para
+  `principalEU(s, a) = 0`; `R = 0` pede ajuste fino. O segundo ótimo não foi verificado, então isso
+  não é contraexemplo.
+- **O que fecharia.** Qualquer dominação construída perto de `(s, a)` precisa de payoff do
+  principal integrável na nova ação `a′`, e a resposta do agente não é controlável a ponto de cair
+  nos pontos integráveis. A hipótese natural é `PrincipalIntegrableNear` (já parte das
+  testemunhas), ou reformular `DiffUnderIntegralAt` com valores em reais estendidos, o que muda a
+  referência e não foi feito.
+
+**Leitura do conjunto.** O desfecho honesto deste ramo é: **R1 vale sempre que `RouteE` e `RouteI`
+valem**, salvo a folha congelada `gap_noConeCover`. As duas folhas novas são de regularidade e de
+normalização, não de economia.

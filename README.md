@@ -27,6 +27,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
 | `HolmstromProofs/H79R1ConeCover.lean` | colagem: uma sequência de conjuntos com tentação em cone limitada e interseção nula dá `Eq16At a`, que contradiz `no16`; fecha o ramo do escore de `gap_noConeFirstBest` sob cobertura (nota, seção 16.10). A cobertura vale se `H(·, b)` é não decrescente nas ações altas e a razão de tentação `|H_w(s, b)|·f_b / f_a` tem um majorante mensurável (`coneFilterCovers_of_majorant`, `false_of_majorant`; nota, seção 16.12); provado |
 | `HolmstromProofs/H79R1NormalModel.lean` | exemplo: família normal de locação (`f_b = φ(x − b)`) com a utilidade do penhasco (`clH`), `A = (1, ∞)`, `G = id`. Em todo modelo com esses campos valem `PayoffUINear a`, `H_w ≥ 0`, `TemptationRatioMajorized s a` (todo `s` mensurável), `R > 0` (todo contrato constante) e `Density`; `nmModel` (com `Y = Unit`) junta as três hipóteses extras de `valuable_of_informative_of_payoffUI_of_majorant`, para todo `s` mensurável (`nmModel_majorantBranch`). Não mostra as hipóteses da referência (segundo ótimo etc.); nota, seções 16.14 e 16.15 | provado |
+| `HolmstromProofs/H79R1RouteFacts.lean` | o que significa a falha das rotas: a utilidade do agente é integrável numa vizinhança furada de `a` só pelas duas cotas quadráticas (`agentIntegrable_near_of_quad`), e `RouteI` falha exatamente com `R = 0`, utilidade do principal `0` em `a` e não integrabilidade em ações acumulando em `a` (`not_routeI_iff`); nota, seção 17; provado |
 | `HolmstromProofs/H79R1ConeRZero.lean` | o subcaso `R = 0` sob cobertura: cada `Z` do filtro dá escore função de `x` ou primeiro ótimo fora de `Z` (`noCone_score_or_firstBest`); ao longo de uma cobertura, um dos dois vale em toda a cauda, o que dá `Eq16At a` (contra `no16`) ou Borch global e então `R > 0` por `R_pos` (`false_of_coneFilterCovers_of_RZero`). `false_of_coneFilterCovers_all` e `false_of_majorant_all` valem para qualquer sinal de `R`; nota, seção 16.15; provado |
 | `HolmstromProofs/H79R1ConeFilter.lean` | estrutura de filtro dos conjuntos com tentação em cone limitada; provado |
 | `HolmstromProofs/H79R1ConeC.lean` | caso C da referência (primeiro ótimo) fora de `Z`; provado |
@@ -137,19 +138,22 @@ geral exige argumentos novos:
 | `gap_noConeFirstBest` | o anterior, sem primeiro ótimo fora de um `Z` utilizável | provada por casos, para qualquer sinal de `R = ∫ G(x − s) f_a`: a condição do majorante (`H_w ≥ 0` nas ações altas e `TemptationRatioMajorized`) dá contradição (`false_of_majorant_all`), assim como qualquer cobertura enumerável pelo filtro (`false_of_coneFilterCovers_all`); com `R ≠ 0` a contradição é com `no16`, com `R = 0` é com `no16` ou com `R_pos` (Borch global); sem as duas, vai para `gap_noConeCover` (nota, seções 16.11, 16.13 e 16.15) |
 | `gap_noConeCover` | o anterior, **sem** a condição do majorante (falha `H_w ≥ 0` nas ações altas ou `TemptationRatioMajorized`) e `¬ ConeFilterCovers`: nenhuma sequência de conjuntos com tentação em cone limitada tem interseção nula. **Qualquer sinal de `R`**: desde 17/12 07:19 não pede mais `R ≠ 0`, e absorve o antigo `gap_coneRZero` (removido) no caso sem cobertura | **`sorry` — dívida aberta**; condição só sobre tentação; nota, seções 16.10, 16.12, 16.13 e 16.15 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
-| `gap_noRouteWitness` | nenhuma testemunha de `RouteE`/`RouteI`: payoff ilimitado e **não uniformemente integrável** perto de `a`, razão de verossimilhança ilimitada perto de `a`, e cauda superior da utilidade do agente não UI perto de `a` ou principal não integrável (nota, seções 14.2–14.3) | **`sorry` — dívida aberta** |
+| `gap_noRouteFacts` | `RouteE` ou `RouteI` falha. Substitui, desde 17/12 07:37, a antiga folha `gap_noRouteWitness` (nenhuma testemunha), que incluía modelos em que as duas rotas valem; a testemunha `hpay` saiu de toda a cadeia `gap_farActions` … `gap_noConeCover`, cujas dívidas ficaram mais gerais | provada por casos (nota, seção 17) |
+| `gap_routeIDegenerate` | `RouteI` falha, o que força `R = 0`, utilidade esperada do principal `0` em `a` e payoff do principal não integrável em ações que acumulam em `a` (`not_routeI_iff`): caso degenerado da integral de Bochner, artefato de normalização de `G` | **`sorry` — dívida aberta**; nota, seção 17 |
+| `gap_noRouteE` | `RouteI` vale e `RouteE` falha: a utilidade esperada do agente não é semicontínua superiormente em ações `b ≠ a` perto de `a`, embora seja integrável ali (`agentIntegrable_near_of_quad`); questão de regularidade (existência da melhor resposta) | **`sorry` — dívida aberta**; nota, seção 17 |
 | `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada a partir dos lemas acima, com a dívida **só** em `gap_noConeCover` |
 | `valuable_of_informative_of_payoffUI_of_majorant` | **proposta alternativa sinalizada**: as hipóteses da referência (sem `hunique`, que este ramo não usa) **mais** `PayoffUINear a`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` (até 17/12 07:19 pedia também `R ≠ 0`) | **provada, sem `sorry`**: refaz a análise de casos e fecha a folha com `false_of_majorant_all` (nota, seções 16.13 e 16.15) |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeCover` e `gap_noRouteWitness` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_noConeCover`, `gap_routeIDegenerate` e `gap_noRouteE` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
-`RouteI` (com `hpay : RouteEIWitness`: payoff limitado, razão de verossimilhança limitada, ou
-utilidade limitada com principal integrável) em vez do payoff limitado. Assim a mesma árvore de
-casos cobre também esses regimes de payoff ilimitado.
+`RouteI` em vez do payoff limitado. Assim a mesma árvore de casos cobre também os regimes de
+payoff ilimitado. Até 17/12 07:37 eles recebiam também a testemunha `hpay : RouteEIWitness`; como
+nenhum lema provado a usava, ela saiu (nota, seção 17).
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
 ("ações distantes com pagamento encostando no penhasco" e "nenhuma testemunha de `RouteE` e
-`RouteI`"). Tudo o que está fora delas está provado. Nenhuma
+`RouteI`"). Tudo o que está fora delas está provado. (Estado em 17/12 07:37: as folhas abertas são
+`gap_noConeCover`, congelada, `gap_routeIDegenerate` e `gap_noRouteE`; ver a tabela acima.) Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -325,11 +329,11 @@ só pode depender de `y` no núcleo desse filtro (`noCone_score_inter`; nota, se
 
 ### Verificação
 
-`lake build` passa (8599 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8600 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate`, `valuable_of_informative_of_payoffUI` e os `gap_*` provados
-por casos dependem de `sorryAx`, e isso vem apenas das duas folhas `gap_noConeCover` e
-`gap_noRouteWitness`. Todas as
+por casos dependem de `sorryAx`, e isso vem apenas das três folhas `gap_noConeCover` (congelada),
+`gap_routeIDegenerate` e `gap_noRouteE`. Todas as
 outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`.
 
