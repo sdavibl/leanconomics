@@ -6,6 +6,7 @@ import HolmstromProofs.H79R1CliffModel
 import HolmstromProofs.H79R1BelowCliff
 import HolmstromProofs.H79R1Unbounded
 import HolmstromProofs.H79R1Temptation
+import HolmstromProofs.H79R1Cone
 import HolmstromProofs.H79R1
 import HolmstromProofs.H79R1FarActions
 import HolmstromProofs.H79R1RouteF

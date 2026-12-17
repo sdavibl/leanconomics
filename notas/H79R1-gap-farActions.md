@@ -530,3 +530,53 @@ concreto em que a abordagem local quebra, e não só a técnica de prova.
 **baixa** o pagamento nos estados abaixo do penhasco (`τ ≤ 0` ali), esses estados não tentam
 nenhuma ação alta, porque `H(·, b)` é crescente (`∂H/∂w > 0` no modelo). Isso pede a tricotomia
 em cone, com direções de sinal restrito, que ainda não existe em Lean.
+
+## 16. Tricotomia em cone [22:56; parte abstrata em Lean]
+
+**Por que é de dimensão finita.** As direções admissíveis formam o cone
+`K = {η teste : η ≤ 0 q.c. em Z}`, com `Z` os estados pagos logo abaixo do penhasco. Os três
+funcionais da tricotomia, `ℓ₁ η = ∫η f_a` (utilidade do agente em `a`), `ℓ₂ η = ∫η (f_a' + κ f_a)`
+(condição de primeira ordem) e `ℓ₃ η = ∫ mrs·η f_a` (custo do principal), levam `K` num cone convexo
+de `ℝ³`. Basta separar em dimensão finita (Hahn–Banach em `ℝ²`), sem dualidade `L¹/L^∞`, que era o
+"trabalho grande" previsto na seção 11.3.
+
+**Alternativa** (`cone_alternative`, em `H79R1Cone.lean`). Suponha que o espaço de linearidade de
+`K` (direções nulas em `Z`) contenha `η₀` com `ℓ₂ η₀ = 1`. Então vale um dos dois:
+
+- **(A) direção de melhora:** existe `η ∈ K` com `ℓ₁ η > 0`, `ℓ₂ η = 0`, `ℓ₃ η < 0`;
+- **(F) certificado de Farkas:** existem `ψ₁ ≤ 0 ≤ ψ₃`, não ambos nulos, e `ψ₂` com
+  `ψ₁ℓ₁ + ψ₂ℓ₂ + ψ₃ℓ₃ ≥ 0` em todo `K`.
+
+Prova: `C = {(ℓ₁ η, ℓ₃ η) : η ∈ K, ℓ₂ η = 0}` é um cone convexo de `ℝ²`, disjunto do quadrante
+aberto `{u > 0, v < 0}` se (A) falha. Hahn–Banach separa os dois; como ambos são cones, o
+separador `(ψ₁, ψ₃)` fica `≥ 0` em `C` e `< 0` no quadrante, o que dá os sinais. Para incluir
+`ℓ₂`, aplica-se o separador a `η − ℓ₂(η)·η₀ ∈ K`, e `ψ₂ = −(ψ₁ℓ₁η₀ + ψ₃ℓ₃η₀)`.
+
+**Leitura de (F) no modelo.** Com `g = ψ₁ f_a + ψ₂ (f_a' + κ f_a) + ψ₃ mrs·f_a`, testar (F) com
+`±1_A` fora de `Z` e com `−1_A` dentro de `Z` dá `g = 0` q.c. fora de `Z` e `g ≤ 0` q.c. em `Z`. Se
+`ψ₂ ≠ 0`:
+
+- fora de `Z`, a razão de verossimilhança `f_a'/f_a` é função só de `x`, ou seja, (16) vale e o
+  sinal `y` não informa;
+- em `Z`, ela fica **de um lado** de uma função de `x`, ou seja, (16) vale "pela metade".
+
+Esse é o caso (b′) da seção 11.3. Se `ψ₂ = 0`, então `mrs` é constante fora de `Z` (e limitada
+de um lado em `Z`), o que leva ao caso C da referência.
+
+**Por que (F) é raro com sinal informativo em `Z`.** Pela condição de primeira ordem de `s`, as
+direções que só dependem de `x` levam a imagem para um plano `P = {φ = 0}`, com
+`φ = ℓ₃ − λℓ₁ − μℓ₂` (multiplicadores de Holmström). Num estado `p` de uma fibra informativa em
+`Z`, a direção `−1_{p}` tem `φ = μ·f·(ℓ(p) − h(x))`, onde `ℓ = f_a'/f_a` e `h(x)` é a média de `ℓ`
+na fibra. Se `μ ≠ 0`, sempre há estados dos dois lados de `h(x)`, e a imagem do cone contém um
+semiespaço aberto `{φ < 0}`, que corta o alvo (A). Logo, **com `μ ≠ 0` e `y` informativo em
+`Z`, vale (A)**. Isso não é cópia da referência; é a parte nova que falta formalizar.
+
+**Plano em Lean** (próximas etapas):
+
+1. `cone_alternative` [feito, abstrato];
+2. instanciar `K` com os testes da referência (`auxGenTest`) e `η ≤ 0` em `Z`, e traduzir (F)
+   em afirmações q.c. sobre `g`;
+3. exclusão das ações distantes para `η ≤ 0` em `Z`: a cota de tentação só precisa de
+   `E_b[|∂H/∂w|]` fora de `Z` e da parte negativa de `∂H/∂w` em `Z`;
+4. ligar a `lc_dominates_caseA` da referência e reduzir `gap_temptationUnbounded` ao certificado
+   (F).

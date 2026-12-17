@@ -294,3 +294,15 @@ regimes de payoff com testemunha).
 
 **Próximo passo:** perturbação **unilateral** (só baixar o pagamento abaixo do penhasco), que pede
 uma tricotomia em cone.
+
+## 2026-12-16 22:56 — Tricotomia em cone, parte abstrata
+
+- Observação: a imagem do cone de direções (`η ≤ 0` em `Z`) pelos três funcionais da tricotomia
+  é um cone de `ℝ³`. Basta Hahn–Banach em dimensão finita, sem a dualidade `L¹/L^∞` prevista na
+  seção 11.3.
+- Novo `HolmstromProofs/H79R1Cone.lean` [verificado, sem `sorryAx`]: `cone_alternative`. Ou
+  existe direção de melhora no cone, ou existe certificado de Farkas.
+- Nota, seção 16 [análise]: com multiplicador `μ ≠ 0` e sinal informativo em `Z`, vale a direção
+  de melhora. O certificado é a versão unilateral de (16).
+
+**Próximo passo:** instanciar o cone com `auxGenTest` e traduzir o certificado em afirmações q.c.

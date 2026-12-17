@@ -25,6 +25,7 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
 | `HolmstromProofs/H79R1Band.lean` | penhasco acima de `c`: R1 quando o sinal é informativo numa faixa de pagamentos onde `∂H/∂w` é limitada; provado |
 | `HolmstromProofs/H79R1HighAction.lean` | sem faixa segura: R1 quando alguma ação alta é pior que `EU_s(a)` em todo pagamento até o teto de `s`; provado, cobre o exemplo inteiro |
 | `HolmstromProofs/H79R1CliffModel.lean` | utilidade com penhasco acima de `c` e limite finito acima dele: lado da utilidade do resíduo; provado |
+| `HolmstromProofs/H79R1Cone.lean` | alternativa em cone (Farkas em dimensão finita) para perturbações de sinal restrito; parte abstrata provada |
 | `HolmstromProofs/H79R1Temptation.lean` | resíduo: ações distantes excluídas por cota na utilidade marginal integrada no contrato; provado |
 | `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de razão de verossimilhança limitada ou de utilidade limitada com principal integrável; provado |
 | `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
@@ -267,9 +268,23 @@ perturbação que **sobe** esse pagamento torna as ações muito altas lucrativa
 É o primeiro mecanismo concreto em que a abordagem local quebra, mas ainda não é contraexemplo
 a R1.
 
+### Tricotomia em cone (`HolmstromProofs/H79R1Cone.lean`, em andamento)
+
+Para não tentar as ações altas, a perturbação só deve **baixar** o pagamento nos estados logo
+abaixo do penhasco (`η ≤ 0` num conjunto `Z`). Essas direções formam um cone, não um subespaço.
+A imagem do cone pelos três funcionais da tricotomia é um cone de `ℝ³`, e por isso basta
+Hahn–Banach em dimensão finita.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `cone_alternative` | ou existe direção do cone com `ℓ₁ > 0`, `ℓ₂ = 0`, `ℓ₃ < 0`, ou existe certificado de Farkas `ψ₁ ≤ 0 ≤ ψ₃` com `ψ₁ℓ₁ + ψ₂ℓ₂ + ψ₃ℓ₃ ≥ 0` no cone | provada, sem `sorry` (abstrata) |
+
+Falta instanciar com as funções-teste da referência, adaptar a exclusão das ações distantes a
+`η ≤ 0` em `Z` e ligar à dominação (nota, seção 16).
+
 ### Verificação
 
-`lake build` passa (8592 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8593 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate` e os `gap_*` provados por casos dependem de `sorryAx`, e
 isso vem apenas de `gap_temptationUnbounded` e `gap_noRouteWitness`. Todas as outras declarações usam apenas `propext`,
