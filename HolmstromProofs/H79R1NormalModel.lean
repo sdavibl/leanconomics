@@ -16,16 +16,16 @@ measure `ν` are free, up to `ν.map Prod.fst = volume`):
 * `TemptationRatioMajorized s a` for **every** measurable `s` and every `a` (`nm_majorized`):
   the majorant is `exp(−s + (x−a)²/2) + exp((1 − s + x)²/2 − x²/2 + (x−a)²/2)`, from
   `b·m − b²/2 ≤ m²/2`;
-* `R = ∫ G(x − s)·f_a > 0` for every **constant** contract `s ≡ k` (`nm_R_pos`);
+* `R = ∫ G(x − s)·f_a > 0` for every **constant** contract `s ≡ k` (`nm_R_pos`; kept as an
+  auxiliary fact: since 17/12 the corollary no longer asks `R ≠ 0`);
 * `Density` (`nm_density`).
 
-`nmModel` is one such model, with `Y = Unit`, and `nmModel_majorantBranch` collects the four
-extra hypotheses of the corollary for it (with `s ≡ k`).
+`nmModel` is one such model, with `Y = Unit`, and `nmModel_majorantBranch` collects the three
+extra hypotheses of the corollary for it, for every measurable `s`.
 
 What is **not** proved: the hypotheses of the reference itself (second best, interior band,
-choice regularity, informativeness, …). A constant contract is not strictly inside the band
-`(c, d + x)` for every `x`, so the example shows that the four extra hypotheses are compatible,
-not that the corollary applies to a second-best contract of this model.
+choice regularity, informativeness, …). So the example shows that the extra hypotheses are
+compatible, not that the corollary applies to a second-best contract of this model.
 -/
 import HolmstromProofs.H79R1
 import HolmstromProofs.H79R1CliffModel
@@ -312,14 +312,14 @@ lemma nmModel_principalMarginalUtilityPos : nmModel.PrincipalMarginalUtilityPos 
     rw [deriv_id]
     exact one_pos
 
-/-- **The four extra hypotheses of `valuable_of_informative_of_payoffUI_of_majorant` hold
-together** in `nmModel`, at every action `a` and for every constant contract `s ≡ k`. -/
-theorem nmModel_majorantBranch (a k : ℝ) :
+/-- **The three extra hypotheses of `valuable_of_informative_of_payoffUI_of_majorant` hold
+together** in `nmModel`, at every action `a` and for every measurable contract `s`. (Until 17/12
+the corollary also asked `R ≠ 0`, which is proved here only for constant contracts, `nm_R_pos`;
+this statement then fixed `s ≡ k`.) -/
+theorem nmModel_majorantBranch (a : ℝ) {s : ℝ → ℝ} (hs : Measurable s) :
     nmModel.PayoffUINear a ∧
-      ∫ p, nmModel.G (p.1 - (fun _ : ℝ => k) p.1) * nmModel.fa p.1 p.2 a ∂nmModel.ν ≠ 0 ∧
       (∀ b ∈ nmModel.A, a < b → ∀ w, 0 ≤ deriv (fun w => nmModel.H w b) w) ∧
-      nmModel.TemptationRatioMajorized (fun _ : ℝ => k) a :=
-  ⟨nm_payoffUI rfl nmModel_map_fst a, (nm_R_pos nmModel_map_fst rfl rfl a k).ne',
-    nm_mono rfl rfl a, nm_majorized rfl rfl rfl measurable_const a⟩
+      nmModel.TemptationRatioMajorized s a :=
+  ⟨nm_payoffUI rfl nmModel_map_fst a, nm_mono rfl rfl a, nm_majorized rfl rfl rfl hs a⟩
 
 end HolmstromProofs.H79R1NormalModel

@@ -905,6 +905,10 @@ pedia é `AuxR1Setup.no16` (seção 16.4, ressalva corrigida).
 
 ### 16.8. O subcaso `R = 0` e a Proposição 1 [análise, 01:20 de 17/12; hipótese]
 
+**Atualização (07:19 de 17/12).** Sob `ConeFilterCovers`, o subcaso `R = 0` está fechado
+(seção 16.15): a cobertura cola o primeiro ótimo em Borch global, e `R_pos` se aplica. O que
+segue continua valendo para `R = 0` **sem** cobertura.
+
 Na referência, `R_pos` (`NonseparableDomination.lean`) obtém `R = ∫ G(x − s) f_a > 0` sob Borch
 global (`mrs ≡ α`). É o argumento da Proposição 1 de Holmström (`μ > 0`):
 
@@ -992,6 +996,10 @@ As folhas com `sorry` de toda a árvore de R1 são agora três: `gap_coneRZero`,
 `gap_noRouteWitness`. A primeira é o análogo local de `μ = 0`. A segunda é uma condição só sobre a
 tentação das ações altas, sem escore. A terceira só existe se o payoff não for UI perto de `a`.
 
+**Atualização (07:19 de 17/12).** `gap_coneRZero` foi removida (seção 16.15). Com cobertura,
+`R = 0` fecha; sem cobertura, ele passou para `gap_noConeCover`, que não pede mais `R ≠ 0`.
+Sobram duas folhas.
+
 ### 16.12. Cobertura a partir da condição suficiente [provado em Lean, 01:56 de 17/12]
 
 Arquivo `HolmstromProofs/H79R1ConeCover.lean`, sem `sorry`.
@@ -1067,7 +1075,7 @@ isso foi omitido, o que torna o corolário mais forte.
 salário e razão de tentação `|H_w(s, b)|·f_b/f_a` com majorante mensurável, R1 vale sempre que
 `R ≠ 0`. O que falta em geral:
 
-- `R = 0`;
+- `R = 0` (**resolvido às 07:19 de 17/12**, seção 16.15: o corolário não pede mais `R ≠ 0`);
 - razão de tentação sem majorante;
 - `H_w < 0` em alguma ação alta;
 - payoff não UI (pelo ramo `gap_noRouteWitness`).
@@ -1126,3 +1134,81 @@ vazias. Não mostra que o corolário se aplica a um contrato de segundo ótimo d
 **Leitura.** O majorante existe porque `log(f_b/f_a)` é quadrático e côncavo em `b` (família
 exponencial normal) e domina o crescimento linear em `b` do expoente de `H_w`. Em famílias de
 cauda mais pesada em `b`, como a de locação de Cauchy, essa conta muda.
+
+**Atualização (07:19 de 17/12, seção 16.15).** O corolário não pede mais `R ≠ 0`.
+`nmModel_majorantBranch` agora junta as três hipóteses extras para **todo `s` mensurável**, não
+só para contratos constantes. `nm_R_pos` fica como fato auxiliar.
+
+### 16.15. O subcaso `R = 0` sob cobertura; fusão das dívidas [provado em Lean, 07:19 de 17/12]
+
+Arquivo `HolmstromProofs/H79R1ConeRZero.lean`, sem `sorry`. A folha `gap_coneRZero` foi
+**removida**.
+
+**Avaliação da proposta de caminhos (resumo).** A proposta discutida tinha três caminhos.
+
+- **(1) Desacoplamento variacional.** A taxa `a(ε) − a` não é o gargalo: `aux_r1_caseC_loc` (da
+  referência) já dá `|a' − a| ≤ (1 + 3/k)·t`. Com `R = 0`, a perda de segunda ordem é `O(t²)`.
+  Mas `no16` (escore dependente de `y`) não é a hipótese que dá ganho de partilha de risco; o
+  ganho precisa de `mrs` não constante. E o obstáculo real são as ações distantes: como
+  `IntegratedTemptationBounded` falha, só as perturbações do cone de algum `Z ∈ 𝓕` são seguras.
+- **(2) Reaproveitar o cone.** É o que funciona, sem direção nova, sob `ConeFilterCovers`.
+- **(3) Plano B.** Sem cobertura, `R = 0` trava no mesmo ponto que `R ≠ 0`. A hipótese mínima
+  extra é a mesma cobertura.
+
+**Lemas.**
+
+- `eq16At_of_antitone_scores` (movido para `H79R1ConeCover.lean`): colagem genérica. Se `W_n`
+  decresce, `ν(⋂ W_n) = 0` e o escore é função de `x` fora de cada `W_n`, então `Eq16At a`.
+  `eq16At_of_coneFilterCovers` passou a usá-lo (enunciado inalterado).
+- `noCone_score_or_firstBest`: sem usar `R` nem `¬ ConeFirstBestAvailable`, cada `Z ∈ 𝓕` dá,
+  fora de `Z`, o escore função de `x` **ou** `mrs ≡ α` com `Zᶜ` não nulo. O caso `w₂ ≡ 0` fora
+  de `Z` cai no escore, com `φ = −κ`.
+- `false_of_coneFilterCovers_of_RZero`: `R = 0` e cobertura dão contradição. Prova:
+  1. tome as interseções parciais `W_n` da cobertura;
+  2. o escore fora de `W_n` passa para `W_m` com `m ≤ n` (complemento menor);
+  3. se o escore vale para todo `n`, a colagem dá `Eq16At a`, contra `no16`;
+  4. senão, falha em algum `N`, e então em todo `n ≥ N`: vale o primeiro ótimo com constante
+     `α_n` e `W_nᶜ` não nulo;
+  5. todas as constantes são iguais a `α_N`, porque `W_Nᶜ ⊆ W_nᶜ` não é nulo; não é preciso
+     continuidade da medida;
+  6. os complementos cobrem q.c. o espaço, logo `mrs ≡ α_N` q.c. (Borch global);
+  7. `R_pos` (referência, Proposição 1) dá `R > 0`, contra `R = 0`.
+- `false_of_coneFilterCovers_all` e `false_of_majorant_all`: a mesma conclusão para qualquer
+  sinal de `R` (`by_cases` entre o lema acima e as versões com `R ≠ 0`, que ficam).
+
+**Árvore nova de `gap_noConeFirstBest`.**
+
+1. Condição do majorante → contradição (`false_of_majorant_all`).
+2. Cobertura → contradição (`false_of_coneFilterCovers_all`).
+3. Sem condição e sem cobertura → `gap_noConeCover`, que **deixou de pedir `R ≠ 0`**. É uma
+   mudança num gap nosso: a dívida fica mais forte (vale para todo `R`). Nenhuma definição da
+   referência mudou.
+
+As folhas com `sorry` de toda a árvore são agora **duas**: `gap_noConeCover` e
+`gap_noRouteWitness`. `valuable_of_informative_of_payoffUI` depende só de `gap_noConeCover`.
+
+**Corolário.** `valuable_of_informative_of_payoffUI_of_majorant` perdeu a hipótese `R ≠ 0`.
+Ficam três hipóteses extras: `PayoffUINear a`, `H_w ≥ 0` nas ações altas e
+`TemptationRatioMajorized s a`. Continua sem `sorry`.
+
+**O que isto não prova.** `R = 0` sem cobertura **não** foi excluído; ele vive dentro de
+`gap_noConeCover`. Sobra um núcleo `B` de medida positiva onde só se sabe `mrs ≤ α`.
+
+**Por que a Proposição 1 não se estende sem cobertura (heurística, não formalizada).** Seja
+`s_FB(x)` o contrato de Borch com constante `α`. Se `w ↦ G′(x − w)/H_w(w, a)` for estritamente
+crescente (isso pede concavidade estrita de `H` em `w`, que não verifiquei em `AgentRiskAverse`),
+então `mrs ≤ α` em `B` equivale a `s ≤ s_FB` em `B`. Decompondo,
+
+`R = ∫ G(x − s_FB) f_a + ∫_B [G(x − s) − G(x − s_FB)] f_a`.
+
+O primeiro termo é positivo por FOSD. No segundo, o colchete é `≥ 0`, mas se `B ⊆ {f_a < 0}` a
+integral é negativa e pode cancelar o primeiro. A condição de primeira ordem do agente não
+impede isso: baixar `s` onde `f_a < 0` até reforça o incentivo. Isso mostra que o argumento de
+Borch/FOSD perde o controle do sinal. **Não** mostra que `R = 0` é compatível com todas as
+hipóteses, porque o segundo ótimo (`IsSecondBest`) não foi usado.
+
+**Esboço de contraexemplo local (não formalizado, não é contraexemplo de nada no Lean).** `B`
+dentro de `{f_a < 0}`, `s < s_FB` em `B` calibrado para zerar a decomposição, sinal `y`
+informativo só em `B` e razão de tentação explodindo uniformemente em `b` em `B` (para impedir a
+cobertura). Como ignora o segundo ótimo, não refuta `gap_noConeCover`. Um contraexemplo global
+exigiria resolver o problema de segundo ótimo, o que não é tratável aqui.

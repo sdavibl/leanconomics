@@ -11,6 +11,7 @@ import HolmstromProofs.H79R1ConeFar
 import HolmstromProofs.H79R1ConeC
 import HolmstromProofs.H79R1ConeFilter
 import HolmstromProofs.H79R1ConeCover
+import HolmstromProofs.H79R1ConeRZero
 import HolmstromProofs.H79R1
 import HolmstromProofs.H79R1NormalModel
 import HolmstromProofs.H79R1FarActions

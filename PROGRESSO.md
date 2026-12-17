@@ -497,3 +497,24 @@ alternativa) e atacar `gap_noRouteWitness`.
 - As hipóteses da referência (segundo ótimo etc.) não são mostradas nesse modelo.
   `gap_coneRZero` segue congelado. README (8598 jobs), `Checks.lean` e nota (seção 16.14)
   atualizados.
+
+## 2026-12-17 07:19 — Subcaso `R = 0` sob cobertura; `gap_coneRZero` removido
+
+- Avaliada uma proposta de três caminhos para `R = 0` (nota, seção 16.15). O desacoplamento
+  variacional trava nas ações distantes, não na taxa de `a(ε) − a`, que a referência já controla.
+  Reaproveitar o cone funciona sob cobertura. Sem cobertura, `R = 0` trava no mesmo ponto que
+  `R ≠ 0`.
+- Novo `HolmstromProofs/H79R1ConeRZero.lean` [verificado, sem `sorryAx`]:
+  `noCone_score_or_firstBest`, `false_of_coneFilterCovers_of_RZero` (cobertura com `R = 0` dá
+  `Eq16At a` ou Borch global, e então `R > 0` por `R_pos`), `false_of_coneFilterCovers_all` e
+  `false_of_majorant_all` (qualquer sinal de `R`).
+- `eq16At_of_antitone_scores` (colagem genérica) movido para `H79R1ConeCover.lean`;
+  `eq16At_of_coneFilterCovers` passou a usá-lo, com o mesmo enunciado.
+- `gap_coneRZero` removido. `gap_noConeCover` não pede mais `R ≠ 0` (a dívida fica mais forte;
+  é um gap nosso, nenhuma definição da referência mudou). Restam duas folhas com `sorry`:
+  `gap_noConeCover` e `gap_noRouteWitness` [verificado com `#print axioms`].
+- `valuable_of_informative_of_payoffUI_of_majorant` perdeu a hipótese `R ≠ 0`, continua sem
+  `sorryAx` [verificado]. `nmModel_majorantBranch` agora vale para todo `s` mensurável.
+- `R = 0` **sem** cobertura não foi excluído; está dentro de `gap_noConeCover`.
+- `lake build` passa (8599 jobs). README, `Checks.lean` e nota (seções 16.8, 16.11, 16.13, 16.14
+  e 16.15) atualizados.

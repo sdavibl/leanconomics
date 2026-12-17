@@ -25,21 +25,23 @@ Expected:
   `coneWeight_anti`, `coneWeight_inter_le`, `coneTemptationBounded_empty_iff`,
   `coneTemptationBounded_mono`, `coneTemptationBounded_inter`, `noCone_score_inter`,
   `coneAccInter_subset`, `coneAccInter_antitone`, `coneAccInter_mem`,
-  `eq16At_of_coneFilterCovers`, `false_of_coneFilterCovers`,
+  `eq16At_of_antitone_scores`, `eq16At_of_coneFilterCovers`, `false_of_coneFilterCovers`,
   `coneTemptationBounded_univ_of_mono`, `coneTemptationBounded_of_majorant`,
-  `coneFilterCovers_of_majorant`, `false_of_majorant` and
-  `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI, `R ≠ 0`
-  and the majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
+  `coneFilterCovers_of_majorant`, `false_of_majorant`, the subcase `R = 0`
+  `noCone_score_or_firstBest`, `false_of_coneFilterCovers_of_RZero`,
+  `false_of_coneFilterCovers_all`, `false_of_majorant_all`, and
+  `valuable_of_informative_of_payoffUI_of_majorant` (alternative proposal: payoff UI and the
+  majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
   `nm_payoffUI`, `nm_R_pos`, `nmModel_principalConcave`,
   `nmModel_principalMarginalUtilityPos` and `nmModel_majorantBranch`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
   `gap_temptationUnbounded`, `gap_noConeDirection` and `gap_noConeFirstBest`: also `sorryAx`,
-  coming only from the three leaves `gap_coneRZero` (`R = 0`, frozen), `gap_noConeCover`
-  (no majorant condition and `¬ ConeFilterCovers`) and `gap_noRouteWitness`.
-* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_coneRZero` and
-  `gap_noConeCover` (its proof does not call `gap_noRouteWitness`).
+  coming only from the two leaves `gap_noConeCover` (no majorant condition and
+  `¬ ConeFilterCovers`, any sign of `R`) and `gap_noRouteWitness`.
+* `valuable_of_informative_of_payoffUI`: also `sorryAx`, coming only from `gap_noConeCover`
+  (its proof does not call `gap_noRouteWitness`).
 -/
 import HolmstromProofs
 
@@ -123,7 +125,6 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcz_dominates_firstBest
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score
 #print axioms HolmstromProofs.H79R1.gap_noConeFirstBest
-#print axioms HolmstromProofs.H79R1.gap_coneRZero
 #print axioms HolmstromProofs.H79R1.gap_noConeCover
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcz_dominates_caseC_neg
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.coneWeight_anti
@@ -141,6 +142,11 @@ import HolmstromProofs
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneTemptationBounded_of_majorant
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.coneFilterCovers_of_majorant
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_majorant
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.eq16At_of_antitone_scores
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.noCone_score_or_firstBest
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_coneFilterCovers_of_RZero
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_coneFilterCovers_all
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.false_of_majorant_all
 #print axioms HolmstromProofs.H79R1NormalModel.nm_density
 #print axioms HolmstromProofs.H79R1NormalModel.nm_mono
 #print axioms HolmstromProofs.H79R1NormalModel.nm_majorized

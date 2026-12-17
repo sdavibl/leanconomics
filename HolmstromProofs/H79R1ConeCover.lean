@@ -152,25 +152,19 @@ lemma coneAccInter_mem {Z : ℕ → Set (ℝ × Y)} (hZm : ∀ n, MeasurableSet 
     exact ⟨ih.1.inter (hZm (n + 1)),
       H.coneTemptationBounded_inter ih.1 (hZm (n + 1)) ih.2 (hCT (n + 1))⟩
 
-/-- **Gluing.** In the residual of `gap_noConeFirstBest` with `R ≠ 0`, an enumerable cover by the
-cone filter makes the score at `a` a function of `x` alone almost everywhere: `Eq16At a`. -/
-lemma eq16At_of_coneFilterCovers (hCD : ¬ M.ConeDirectionAvailable s a)
-    (hFB : ¬ M.ConeFirstBestAvailable s a)
-    (hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ≠ 0)
-    (hcov : M.ConeFilterCovers s a) : M.Eq16At a := by
-  obtain ⟨Z, hZm, hCT, hnull⟩ := hcov
-  set W : ℕ → Set (ℝ × Y) := coneAccInter Z with hW
-  have hWmem := H.coneAccInter_mem hZm hCT
-  have hex : ∀ n, ∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ W n → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a :=
-    fun n => H.noCone_score hCD hFB hR0 (hWmem n).1 (hWmem n).2
-  choose φ hφ using hex
+/-- **Gluing along a decreasing sequence.** If `W_n` decreases, has a `ν`-null intersection, and
+off each `W_n` the score at `a` is a function of `x` alone, then `Eq16At a`: almost every point
+lies off `W_n` from some index on, where the functions agree with `f_a / f`. -/
+lemma eq16At_of_antitone_scores {W : ℕ → Set (ℝ × Y)} (hW : Antitone W)
+    (hnull : M.ν (⋂ n, W n) = 0)
+    (hsc : ∀ n, ∃ φ : ℝ → ℝ, ∀ᵐ p ∂M.ν, p ∉ W n → M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a) :
+    M.Eq16At a := by
+  choose φ hφ using hsc
   have hall : ∀ᵐ p ∂M.ν, ∀ n, p ∉ W n → M.fa p.1 p.2 a = φ n p.1 * M.f p.1 p.2 a :=
     ae_all_iff.2 hφ
-  have hWnull : M.ν (⋂ n, W n) = 0 :=
-    measure_mono_null (iInter_mono fun n => coneAccInter_subset Z n) hnull
   have hout : ∀ᵐ p ∂M.ν, p ∉ ⋂ n, W n := by
     rw [ae_iff]
-    exact measure_mono_null (fun p hp => not_not.1 hp) hWnull
+    exact measure_mono_null (fun p hp => not_not.1 hp) hnull
   refine ⟨fun x => limUnder atTop (fun n => φ n x), ?_⟩
   filter_upwards [hall, hout, H.support H.haA] with p hp hpo hfp
   obtain ⟨n₀, hn₀⟩ : ∃ n, p ∉ W n := by
@@ -179,11 +173,23 @@ lemma eq16At_of_coneFilterCovers (hCD : ¬ M.ConeDirectionAvailable s a)
     exact hpo (mem_iInter.2 h)
   have heq : ∀ m, n₀ ≤ m → φ m p.1 = M.fa p.1 p.2 a / M.f p.1 p.2 a := by
     intro m hm
-    have hnm : p ∉ W m := fun h => hn₀ (coneAccInter_antitone Z hm h)
+    have hnm : p ∉ W m := fun h => hn₀ (hW hm h)
     rw [hp m hnm, mul_div_assoc, div_self hfp.ne', mul_one]
   have hlim : Tendsto (fun m => φ m p.1) atTop (𝓝 (M.fa p.1 p.2 a / M.f p.1 p.2 a)) :=
     tendsto_const_nhds.congr' (eventually_atTop.2 ⟨n₀, fun m hm => (heq m hm).symm⟩)
   exact hlim.limUnder_eq.symm
+
+/-- **Gluing.** In the residual of `gap_noConeFirstBest` with `R ≠ 0`, an enumerable cover by the
+cone filter makes the score at `a` a function of `x` alone almost everywhere: `Eq16At a`. -/
+lemma eq16At_of_coneFilterCovers (hCD : ¬ M.ConeDirectionAvailable s a)
+    (hFB : ¬ M.ConeFirstBestAvailable s a)
+    (hR0 : ∫ p, M.G (p.1 - s p.1) * M.fa p.1 p.2 a ∂M.ν ≠ 0)
+    (hcov : M.ConeFilterCovers s a) : M.Eq16At a := by
+  obtain ⟨Z, hZm, hCT, hnull⟩ := hcov
+  have hWmem := H.coneAccInter_mem hZm hCT
+  exact H.eq16At_of_antitone_scores (coneAccInter_antitone Z)
+    (measure_mono_null (iInter_mono fun n => coneAccInter_subset Z n) hnull)
+    (fun n => H.noCone_score hCD hFB hR0 (hWmem n).1 (hWmem n).2)
 
 /-- **The score branch closes under a cover.** In the residual of `gap_noConeFirstBest` with
 `R ≠ 0`, an enumerable cover by the cone filter contradicts `no16` (informativeness with the
