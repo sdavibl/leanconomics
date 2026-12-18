@@ -78,6 +78,10 @@ Expected:
   `gap_knifeEdge`; `gap_knifeEdge` uses `lco_dominates_of_flat` and `gap_knifeEdgeCore`;
   `gap_knifeEdgeCore` uses `lcd_dominates` and `gap_farDistributionAttractive`; the corollaries
   `…_of_orderedFlat` and `…_of_farDist` do not depend on `gap_farDistributionAttractive`.
+* The official corrected R1 (18/12), `valuable_of_informative_corrected` and
+  `valuable_of_informative_corrected_of_boundedPayoff`: only `propext`, `Classical.choice`,
+  `Quot.sound`; checked to depend on neither `sorryAx` nor any open leaf. As a control, the
+  reference's `valuable_of_informative` is checked to depend on `sorryAx`.
   Each `#assert_*` command walks the constants used, transitively, by the types and values of
   the declaration, and fails with an error if the expectation is wrong.
 -/
@@ -353,3 +357,18 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
   HolmstromProofs.H79R1.gap_farDistributionAttractive
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_farDist on
   HolmstromProofs.H79R1.gap_farDistributionAttractive
+
+-- The official corrected R1 (since 18/12): no `sorry` anywhere below it, and none of the open leaves.
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_corrected
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_corrected_of_boundedPayoff
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_corrected on sorryAx
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_corrected_of_boundedPayoff on
+  sorryAx
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_corrected on
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_corrected on
+  HolmstromProofs.H79R1.gap_routeIDegenerate
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_corrected on
+  HolmstromProofs.H79R1.gap_noRouteE
+-- Sanity check of the checker itself: the reference statement does use `sorryAx`.
+#assert_depends Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative on sorryAx

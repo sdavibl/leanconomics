@@ -809,3 +809,23 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - **Conclusão:** R1, como está formalizado, é falso de forma não genérica (numérico, não está em Lean).
   As versões com hipótese extra provadas sem `sorry` continuam valendo.
 - **Script novo:** `notas/h79r1_knife2o_check.py` (reavaliação contínua e reinícios). README atualizado.
+
+## 2026-12-18 09:07 — R1 corrigido, versão oficial (provado em Lean, sem `sorry`)
+
+- **Decisão:** com R1 numericamente falso, a versão oficial do projeto passa a ser o R1 corrigido
+  (proposta alternativa sinalizada). Nenhuma definição da referência foi alterada.
+- **`valuable_of_informative_corrected`** (`HolmstromProofs/H79R1.lean`):
+  - hipóteses: as da referência (sem `hunique`), mais `RouteEIWitness s a` e
+    `FarDistributionUnattractive s a`;
+  - prova: as rotas vêm de `routeE_routeI_of_pay`, e o resto é
+    `valuable_of_informative_of_routeFacts_of_farDist`.
+- **`valuable_of_informative_corrected_of_boundedPayoff`:** com payoff limitado, a única hipótese
+  extra é `FarDistributionUnattractive`.
+- **Verificação** [verificado com `lake build`]:
+  - `lake build` sem erros; os únicos `sorry` são as três folhas abertas já conhecidas;
+  - em `Checks.lean`, os dois teoremas usam só `propext`, `Classical.choice` e `Quot.sound`;
+  - `#assert_not_depends` confirma: nem `sorryAx`, nem `gap_farDistributionAttractive`,
+    `gap_routeIDegenerate` ou `gap_noRouteE`;
+  - controle: o `valuable_of_informative` da referência depende de `sorryAx`.
+- **Documentação:** README (nova seção "Resultado de R1" e duas linhas na tabela da etapa 3), nota
+  (seção 29) e cabeçalho de `Checks.lean`.

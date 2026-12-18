@@ -993,6 +993,61 @@ theorem valuable_of_informative_of_routeFacts_of_farDist (hdens : M.Density)
   M.lcd_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d
     hsep hquad hquadlb hreg hzf hinf hRE hRI hFD
 
+/-- **`H79-R1`, corrected — the official version of this project** (alternative proposal, two
+extra hypotheses, flagged; no `sorry`). It keeps the reference's hypotheses (minus `hunique`,
+which this branch does not use) and adds:
+
+* `hpay : RouteEIWitness s a`: a bounded payoff (the reference's own regime), or a local
+  likelihood-ratio bound, or a bounded utility near `a`, or a uniformly integrable upper tail of
+  the agent's utility, the last two with an integrable principal. It gives `RouteE` and `RouteI`
+  (`routeE_routeI_of_pay`);
+* `hFD : FarDistributionUnattractive s a`: some action `B ≥ a` and some `κ > 0` have
+  `∫ H(s, B)·f_b ≤ EU_s(a) − κ` at every action `b ≥ B` (the outcome distributions of the far
+  actions, valued with the utility of one fixed action, are worse than the agent's utility at `a`).
+
+**Why an extra hypothesis is needed.** As formalized, R1 fails, non-generically (section 28.6 of
+`notas/H79R1-gap-farActions.md`, numerical, not formalized). In a two-outcome model with a
+"cliff" in the agent's utility, a pay floor just below the cliff and the incentive constraint "at
+infinity" active, the signal is informative and worthless. There `FarDistributionUnattractive`
+fails: it is the hypothesis that excludes the counterexample. -/
+theorem valuable_of_informative_corrected (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hpay : M.RouteEIWitness s a) (hFD : M.FarDistributionUnattractive s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨hRE, hRI⟩ := routeE_routeI_of_pay M hdens hderiv hFa h21 hGconc s a hsb hinterior hband
+    hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hpay
+  exact valuable_of_informative_of_routeFacts_of_farDist M hdens hderiv hFa h21 hGconc s a hsb
+    hinterior hband hG hA hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hFD
+
+/-- **`H79-R1`, corrected, with a bounded payoff** (the reference's regime): the case of
+`valuable_of_informative_corrected` whose route witness is `|x| ≤ X` a.e. The only extra hypothesis
+left is `FarDistributionUnattractive s a`. -/
+theorem valuable_of_informative_corrected_of_boundedPayoff (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hX : ∃ X : ℝ, ∀ᵐ p ∂M.ν, |p.1| ≤ X) (hFD : M.FarDistributionUnattractive s a) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a :=
+  valuable_of_informative_corrected M hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+    hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf (Or.inl hX) hFD
+
 /-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
 reference's bounded payoff). `PayoffUINear a` is a route witness (`routeEIWitness_of_payoffUI`),
 so both routes hold and this is a case of `valuable_of_informative_of_routeFacts`: the only debt

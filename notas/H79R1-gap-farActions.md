@@ -2655,3 +2655,30 @@ As versões corretas já provadas sem `sorry` continuam de pé, por exemplo com
 `FarDistributionUnattractive` (`valuable_of_informative_of_routeFacts_of_farDist`), que este modelo viola.
 Provar o contraexemplo em Lean pediria a otimalidade global (`IsSecondBest`) com funções
 transcendentes. Isso é caro.
+
+## 29. O R1 corrigido, versão oficial [09:07 de 18/12; provado em Lean]
+
+`HolmstromProofs.H79R1.valuable_of_informative_corrected` (`HolmstromProofs/H79R1.lean`):
+
+- **Hipóteses:** as da referência (sem `hunique`), mais:
+  - `RouteEIWitness s a`: payoff limitado ou uma das três alternativas para payoff ilimitado
+    (seções 14 e 17);
+  - `FarDistributionUnattractive s a` (seção 26).
+- **Prova:** `routeE_routeI_of_pay` dá `RouteE` e `RouteI`, e `lcd_dominates` (via
+  `valuable_of_informative_of_routeFacts_of_farDist`) fecha.
+- **Versão com payoff limitado:** `valuable_of_informative_corrected_of_boundedPayoff`, cuja única
+  hipótese extra é `FarDistributionUnattractive`.
+- **Axiomas:** `propext`, `Classical.choice` e `Quot.sound`. Os `#assert_not_depends` de `Checks.lean`
+  excluem `sorryAx` e as três folhas abertas.
+
+**Por que esta hipótese.** Ela é a que o contraexemplo da seção 28.6 viola: lá a margem distante é
+`+0,18`, isto é, `H(s_X, B) ↓ L > EU_s(0)`. As outras hipóteses extras provadas (majorante, perfil
+estável, folga, aversão ordenada) também excluem o contraexemplo, mas são mais técnicas. Esta tem
+leitura econômica direta: longe, o agente não ganha só com a distribuição de resultados.
+
+**Pendências, sem bloquear o resultado:**
+
+- formalizar o contraexemplo (otimalidade global em Lean);
+- procurar uma hipótese extra mais fraca que ainda exclua o contraexemplo;
+- as folhas `gap_routeIDegenerate` e `gap_noRouteE` só afetam `valuable_of_informative_candidate`, não
+  a versão corrigida.

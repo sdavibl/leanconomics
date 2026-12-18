@@ -11,6 +11,41 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
   Nada nela é editado. As definições são importadas, não copiadas.
 - O registro cronológico do trabalho, com data e hora, está em [PROGRESSO.md](PROGRESSO.md).
 
+## Resultado de R1 (Remarks (1), p. 86) — estado em 18/12
+
+**R1 como está formalizado é falso**, de forma não genérica. O contraexemplo é numérico e não está
+formalizado (nota, seção 28.6).
+
+**R1 corrigido, provado em Lean sem `sorry`** (proposta alternativa, sinalizada):
+`HolmstromProofs.H79R1.valuable_of_informative_corrected` (`HolmstromProofs/H79R1.lean`).
+
+- **Hipóteses:** todas as da referência, menos `hunique`, que esta prova não usa, e mais duas:
+  1. **`RouteEIWitness s a`:** o payoff é limitado (o próprio regime da referência), ou vale uma das
+     três alternativas para payoff ilimitado (razão de verossimilhança localmente limitada, utilidade
+     limitada perto de `a`, cauda superior da utilidade uniformemente integrável; as duas últimas
+     com o principal integrável).
+  2. **`FarDistributionUnattractive s a`:** existem uma ação `B ≥ a` e `κ > 0` tais que, em toda ação
+     `b ≥ B`, `∫ H(s, B)·f_b ≤ EU_s(a) − κ`. Em palavras: as distribuições de resultado das ações
+     distantes, avaliadas com a utilidade de uma ação fixa, são piores para o agente que ficar em `a`.
+- **Conclusão:** a mesma da referência, isto é, algum `(σ, a')` domina `(s, a)` estritamente no
+  sentido de Pareto.
+- **Versão com payoff limitado:** `valuable_of_informative_corrected_of_boundedPayoff`. Nela a
+  hipótese extra é só `FarDistributionUnattractive`.
+- **Axiomas** (`HolmstromProofs/Checks.lean`): só `propext`, `Classical.choice` e `Quot.sound`. Uma
+  checagem automática confirma que os dois teoremas não dependem de `sorryAx` nem de nenhuma folha
+  aberta.
+
+**Por que a hipótese 2 é necessária.** O contraexemplo da seção 28.6 tem:
+
+- dois resultados;
+- um penhasco na utilidade do agente;
+- um piso salarial logo abaixo do penhasco;
+- o IC "no infinito" ativo.
+
+Nele o sinal é informativo e não tem valor (o caso de Chaigneau, Edmans e Gottlieb, 2019).
+`FarDistributionUnattractive` falha exatamente lá. A hipótese 1 só fornece as rotas técnicas e vale
+no regime limitado da referência.
+
 ## Estrutura
 
 | Arquivo | Conteúdo |
@@ -156,6 +191,8 @@ geral exige argumentos novos:
 | `valuable_of_informative_of_routeFacts_of_slack` | **proposta alternativa sinalizada** (18/12 00:09): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI` e `TemptationSlackBounded` (tentação integrada das ações altas `O(EU_s(a) − EU_s(b))` em cada faixa; implicada pela tentação integrada limitada) | **provada, sem `sorry`**: é `lct_dominates` (nota, seção 22) |
 | `valuable_of_informative_of_routeFacts_of_notKnife` | **proposta alternativa sinalizada** (18/12 01:09): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI` e um perfil estável que não é fio da navalha (`TemptationProfileStable s a q ∧ ¬ StableProfileKnife s a q`). Contém `…_of_stableProfile` | **provada, sem `sorry`**: `lcs_dominates_of_notSpanned` ou `lcm_dominates_of_notKnife` (nota, seção 24) |
 | `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_farDistributionAttractive`, `gap_routeIDegenerate` e `gap_noRouteE` |
+| `valuable_of_informative_corrected` | **R1 corrigido, versão oficial** (18/12; proposta alternativa sinalizada): as hipóteses da referência (sem `hunique`) **mais** `RouteEIWitness s a` e `FarDistributionUnattractive s a` | **provada, sem `sorry`**: as rotas saem de `routeE_routeI_of_pay`, e o resto é `…_of_farDist`. Não depende de nenhuma folha aberta (checado em `Checks.lean`) |
+| `valuable_of_informative_corrected_of_boundedPayoff` | o anterior com payoff limitado (`\|x\| ≤ X` q.c., o regime da referência): a única hipótese extra é `FarDistributionUnattractive s a` | **provada, sem `sorry`** |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
 `RouteI` em vez do payoff limitado. Assim a mesma árvore de casos cobre também os regimes de
