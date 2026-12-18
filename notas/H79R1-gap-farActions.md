@@ -19,13 +19,15 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   `gap_payTouchesCliff` → `gap_temptationUnbounded` → `gap_noConeDirection` →
 >   `gap_noConeFirstBest`, toda provada por casos (seções 9–16). Sem uma das rotas:
 >   `gap_noRouteFacts`, provado por casos (seção 17).
-> - **Três folhas com `sorry`:** `gap_stableSpanned` (seção 21; desde 23:56 de 17/12 substitui
->   `gap_noConeCover`, que passou a ser provado por casos), `gap_routeIDegenerate` (artefato da
->   convenção `∫ = 0` do Mathlib; seções 17–18) e `gap_noRouteE` (seção 17).
+> - **Três folhas com `sorry`:** `gap_temptationOutrunsSlack` (seção 22; desde 00:09 de 18/12
+>   substitui `gap_stableSpanned`, que às 23:56 de 17/12 substituíra `gap_noConeCover`; as duas
+>   passaram a ser provadas por casos), `gap_routeIDegenerate` (artefato da convenção `∫ = 0` do
+>   Mathlib; seções 17–18) e `gap_noRouteE` (seção 17).
 > - **Corolários sem `sorry`** (propostas alternativas): `…_of_routeFacts_of_majorant`,
->   `…_of_payoffUI_of_majorant` (seções 16.13, 18) e `…_of_routeFacts_of_stableProfile`
->   (seção 21). Com dívida só em `gap_stableSpanned`: `…_of_routeFacts` e `…_of_payoffUI`. As
->   dependências foram checadas mecanicamente (seções 19.4 e 21.4).
+>   `…_of_payoffUI_of_majorant` (seções 16.13, 18), `…_of_routeFacts_of_stableProfile`
+>   (seção 21) e `…_of_routeFacts_of_slack` (seção 22). Com dívida só em
+>   `gap_temptationOutrunsSlack`: `…_of_routeFacts` e `…_of_payoffUI`. As dependências foram
+>   checadas mecanicamente (seções 19.4, 21.4 e 22.4).
 > - **Equivalências** (seção 19): sob as hipóteses da referência, `RouteI ⇔
 >   PrincipalIntegrableNear` [provado em Lean]. Com `H_w ≥ 0`, `RouteE ⇒ UtilityUpperTailUI`
 >   [não verificado em Lean]. Logo o corolário do majorante equivale ao da quarta testemunha. O
@@ -40,6 +42,10 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   `f_a' + κ f_a` e `mrs·f_a` fecha R1 [provado em Lean]. Sobram a tentação errante e a tentação
 >   alinhada (todo perfil estável gerado); para perfis só de `x`, a alinhada é uma regra de Borch
 >   modificada.
+> - **Tentação limitada pela folga** (seção 22, 00:09 de 18/12). Se a tentação integrada das
+>   ações altas é `O(EU_s(a) − EU_s(b))`, toda direção limitada exclui as ações distantes, e a
+>   tricotomia da referência fecha R1 [provado em Lean]. Generaliza a tentação integrada limitada
+>   (seção 15) e o passo 1 da seção 21.6. Sobra a tentação que cresce mais rápido que a folga.
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -1812,3 +1818,86 @@ Esta última **não foi formalizada**.
 2. Guardar os sinais em `StableProfileSpanned`, para isolar o caso `γ₁ ≥ 0 ≥ γ₃`.
 3. Atacar a tentação errante com uma cota não linear e continuidade absoluta uniforme (seção
    20.5).
+
+> Atualização (00:09 de 18/12): o passo 1 foi feito numa forma mais geral, sem perfil (seção 22).
+
+## 22. Tentação limitada pela folga [00:09 de 18/12; provado em Lean]
+
+Arquivo `HolmstromProofs/H79R1Slack.lean`, sem `sorry`.
+
+### 22.1. A ideia
+
+Em `lci_delta_le` (seção 15), o ganho de uma ação alta `b` sob a perturbação é no máximo
+`K·|t|·C·∫_faixa |H_w(s, b)|·f_b`. A seção 15 comparava esse ganho com a folga uniforme `δ(ρ)`
+de `AgentChoiceWellSeparated`, e por isso pedia a tentação integrada limitada. Basta compará-lo
+com a folga da própria ação, `folga(b) = EU_s(a) − EU_s(b) ≥ δ(ρ)`:
+
+- se `∫_faixa |H_w(s, b)|·f_b ≤ L·folga(b)`, então para `|t|` pequeno (sem depender de `b`) o
+  ganho é no máximo `folga(b)/2`;
+- a perda em `a` é no máximo `C·|t| ≤ δ/4 ≤ folga(b)/4`;
+- logo `EU_σ(b) ≤ EU_σ(a) − folga(b)/4 < EU_σ(a)`, e a ação `b` fica excluída.
+
+Abaixo de `a`, vale `far_below` da referência, como antes.
+
+### 22.2. A hipótese de caso (proposta, sinalizada)
+
+`TemptationSlackBounded s a`: para toda faixa de pagamento `{s(x) ∈ [c + γ, m]}` e todo
+`ρ > 0`, existe `L` tal que, para toda ação `b ≥ a + ρ`,
+`∫_faixa |∂H/∂w (s, b)|·f_b ≤ L·(EU_s(a) − EU_s(b))`.
+
+- A tentação integrada limitada (seção 15) implica esta condição
+  (`temptationSlackBounded_of_integrated`), porque a folga é pelo menos `δ(ρ) > 0`.
+- A recíproca é falsa em geral. A tentação pode explodir, desde que as ações altas também
+  fiquem cada vez piores sob `s`.
+- Exemplo no papel [esboço, não verificado em Lean]: `H(w, b) = g(b)·U(w) − V(b)`, com `U`
+  limitada acima nos pagamentos de `s`, digamos por `Ū`. A tentação da faixa é no máximo
+  `g(b)·max U'`, e a folga é pelo menos `V(b) − g(b)·Ū + EU_s(a)`. Se `V(b) ≥ (Ū + 1)·g(b)`
+  nas ações altas, a condição vale mesmo com `g(b) → ∞`.
+- Com perfil estável (seção 21), a hipótese `EU_s(a) − EU_s(b) ≥ c·T(b)` do passo 1 da seção 21.6
+  implica esta condição: `∫ |w_b| ≤ T(b)·∫ q + ∫ |r_b| ≤ folga(b)·∫ q / c + C₀`, e `C₀ ≤
+  C₀·folga(b)/δ`.
+
+### 22.3. Cadeia provada
+
+- `temptationSlackBounded_of_integrated`: a implicação acima.
+- `lct_far_excluded`: com `TemptationSlackBounded`, **toda** direção limitada que vive num
+  conjunto bom exclui as ações distantes (`lcFarExcl`, bilateral). Mesma estrutura de
+  `lci_far_excluded`.
+- `lct_dominates`: R1 com `RouteE`, `RouteI` e `TemptationSlackBounded`. Usa a tricotomia da
+  referência (casos A e C), como `lci_dominates`.
+- Corolário `valuable_of_informative_of_routeFacts_of_slack` (proposta alternativa, sem
+  `sorry`).
+
+### 22.4. Novo corte da árvore e checagens
+
+`gap_stableSpanned` passou a ser provado por casos. Com `TemptationSlackBounded`, fecha por
+`lct_dominates`; senão, vai para a nova folha `gap_temptationOutrunsSlack`, que tem todas as
+hipóteses de `gap_stableSpanned` mais `¬ TemptationSlackBounded s a`.
+
+Checagens [verificado]:
+
+- `lake build` passa (8603 jobs). Avisos de `sorry` só na referência e nas três folhas.
+- `Checks.lean`: os 4 lemas novos e o corolário usam só `propext`, `Classical.choice` e
+  `Quot.sound`. As 18 asserções de dependência passam. Novas: `gap_stableSpanned` usa
+  `lct_dominates` e `gap_temptationOutrunsSlack`, e os corolários `…_of_stableProfile` e
+  `…_of_slack` não dependem de `gap_temptationOutrunsSlack`.
+
+### 22.5. O que sobra em `gap_temptationOutrunsSlack`
+
+As mesmas duas situações da seção 21.5, agora com a tentação crescendo mais rápido que a folga
+em alguma faixa:
+
+- **(i) Tentação errante**, sem perfil estável;
+- **(ii) Tentação alinhada**, com todos os perfis estáveis gerados.
+
+O caso (ii) com folga proporcional a `T(b)` saiu do resíduo (seção 22.2).
+
+### 22.6. Próximo passo: perfil estável com resto da ordem da folga
+
+As duas condições se combinam. Se `w_b = T(b)·q + r_b` com `∫ |r_b| ≤ L·folga(b)` (em vez de
+limitado), a cota da seção 21 dá, ao longo de uma direção com `∫ η q̃ < 0`:
+
+`ganho(b) ≤ t·T(b)·(∫ η q̃ + ε ∫ |η| q̃) + 2CK·t·L·folga(b) ≤ 2CKL·t·folga(b)`,
+
+que fica abaixo de `folga(b)/2` para `t` pequeno. O perfil nulo `q = 0` é então exatamente
+`TemptationSlackBounded`.

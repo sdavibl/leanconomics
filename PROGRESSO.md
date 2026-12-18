@@ -629,3 +629,22 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   - os sinais dos coeficientes não ficaram registrados em `StableProfileSpanned`;
   - não há exemplo concreto que satisfaça `TemptationProfileStable` com um perfil não gerado;
   - nenhum contraexemplo.
+
+## 2026-12-18 00:09 — Tentação limitada pela folga; `gap_stableSpanned` cortado (nota, seção 22)
+
+- Novo `HolmstromProofs/H79R1Slack.lean`, sem `sorry` [verificado com `#print axioms`].
+  - `TemptationSlackBounded`, hipótese de caso sinalizada: em cada faixa, a tentação integrada
+    das ações altas é `O(EU_s(a) − EU_s(b))`.
+  - `temptationSlackBounded_of_integrated`: a tentação integrada limitada implica a condição.
+  - `lct_far_excluded`: toda direção limitada exclui as ações distantes.
+  - `lct_dominates`: R1 pela tricotomia da referência.
+- Árvore: `gap_stableSpanned` agora é provado por casos. Com a condição, fecha por
+  `lct_dominates`; sem ela, vai para a nova folha `gap_temptationOutrunsSlack`.
+- Folhas com `sorry`: `gap_temptationOutrunsSlack`, `gap_routeIDegenerate` e `gap_noRouteE`.
+- Novo corolário sem `sorry`, proposta alternativa:
+  `valuable_of_informative_of_routeFacts_of_slack`.
+- O passo 1 da seção 21.6 (folga proporcional a `T(b)`) é um caso particular e saiu do resíduo.
+- `lake build` passa (8603 jobs). `Checks.lean`: 18 asserções de dependência passam
+  [verificado].
+- **Não feito:** a combinação de perfil estável com resto da ordem da folga (nota, seção 22.6);
+  o exemplo multiplicativo da seção 22.2 só no papel.
