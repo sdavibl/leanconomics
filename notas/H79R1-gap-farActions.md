@@ -1791,7 +1791,8 @@ Checagens [verificado em `Checks.lean`]:
 - **(ii) Tentação alinhada**: há perfis estáveis, e todos são gerados:
   `q̃ = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a`.
   - Sinais que a prova produz: `γ₁ ≥ 0 ≥ γ₃` (certificado com `ψ₄ > 0`), ou, com Borch global,
-    `γ₃ = 0` e `γ₂ ≥ 0`. `StableProfileSpanned` não guarda os sinais.
+    `γ₃ = 0` e `γ₂ ≥ 0`. `StableProfileSpanned` não guarda os sinais. (Atualização, 01:09 de
+    18/12: agora guarda; seção 24.1.)
   - Em ambos os casos, toda direção do caso A tem `∫ η q̃ ≥ 0`: subir a utilidade do agente em
     `a` sem mexer na condição de primeira ordem também sobe a tentação no infinito.
   - Para perfis só de `x`, o resíduo é a regra de Borch modificada do item 9.
@@ -1823,6 +1824,8 @@ Esta última **não foi formalizada**.
    20.5).
 
 > Atualização (00:09 de 18/12): o passo 1 foi feito numa forma mais geral, sem perfil (seção 22).
+> Atualização (01:09 de 18/12): o passo 2 foi feito, e os sinais foram usados para mover a ação
+> sem Borch (seção 24).
 
 ## 22. Tentação limitada pela folga [00:09 de 18/12; provado em Lean]
 
@@ -1932,3 +1935,146 @@ O que sobra em `gap_temptationOutrunsSlack`, com a definição nova:
 
 - tentação errante: nenhum `q` com `w_b = T(b)·q + O(folga(b))`;
 - tentação alinhada: todos esses `q` existem e são gerados, e nenhum é nulo.
+
+> Atualização (01:09 de 18/12): a tentação alinhada foi cortada movendo a ação (seção 24).
+
+## 24. Mover a ação sem Borch [01:09 de 18/12; provado em Lean]
+
+Arquivo `HolmstromProofs/H79R1Move.lean`, sem `sorry`. Notação: `q̃ = q/U'(s)` (o peso
+`stableWeight`), `w₂ = f_a' + κ f_a`, `m = mrs·f_a`, e para uma direção `η`:
+`ℓ₁ = ∫ η f_a`, `ℓ₂ = ∫ η w₂`, `ℓ₃ = ∫ η m`. `R = ∫ G(x − s)·f_a'` é o ganho marginal do principal
+com a ação.
+
+### 24.1. Sinais em `StableProfileSpanned`
+
+`StableProfileSpanned` é definição nossa (seção 21), não da referência. Passou a guardar os
+sinais que o certificado produz:
+
+- ramo sem Borch (`ψ₄ > 0` em `lcs_certificate_cases`): `γ₁ = −ψ₁/ψ₄ ≥ 0` e `γ₃ = −ψ₃/ψ₄ ≤ 0`;
+- ramo de Borch (`lcs_borch_dominates_or_spanned`): `γ₂ ≥ 0` e `γ₃ = 0`.
+
+A definição ficou mais forte, e a hipótese `hSS` ("todo perfil estável é gerado") também; a
+folha só diminui. `lcs_spanned_payoffOnly` passou a concluir `γ₁ ≥ 0 ≥ γ₃` ou `γ₃ = 0`.
+
+### 24.2. A ideia: o caso C sem Borch
+
+O caso C da referência usa uma direção com `ℓ₁ = 0` e `ℓ₂ = 1`. A condição de primeira ordem do
+agente se desloca, e a ação sobe. O principal ganha `R·(a' − a) − t·ℓ₃ + o(t)`. Com Borch global
+(`mrs ≡ α`), `ℓ₃ = α·ℓ₁ = 0`, e basta `R > 0`. Sem Borch, `ℓ₃` não precisa ser zero, mas o ganho
+ainda é positivo se `ℓ₃` for pequeno o bastante.
+
+- Para `θ = ±1`, tome `ℓ₁ = 0` e `ℓ₂ = θ`. Pelos lemas reais da referência
+  (`aux_r1_caseC_bump` no ponto de teste `a + θ·t/(4K_q)` e `aux_r1_caseC_loc`), a melhor resposta
+  local `a'` satisfaz `a' − a = θ·e` com `e ∈ [t·c, t·B]`, `c = 1/(16 K_q)` e `B = 1 + 3/k`.
+- O agente fica pelo menos tão bem quanto antes: `EU_σ(a') ≥ EU_σ(a) = EU_s(a) + t·ℓ₁ = EU_s(a)`.
+- O principal ganha pelo menos `t·(min(θRc, θRB) − ℓ₃) + o(t)`, porque `R·θ·e` é linear em
+  `e ∈ [tc, tB]`.
+- As ações distantes ficam excluídas por `lcs_far_excluded` se `∫ η q̃ < 0`.
+
+`lcm_dominates_move` formaliza isso: existem `c, B > 0` tais que toda direção limitada num
+conjunto bom, com exclusão das ações distantes, `ℓ₁ = 0`, `ℓ₂ = θ`, `ℓ₃ < θRc` e `ℓ₃ < θRB`, dá
+R1. A prova segue `lc_dominates_caseC'` (`H79R1Cliff.lean`), com o termo `−t·ℓ₃` controlado por
+`ell_near` em vez de anulado por Borch.
+
+### 24.3. Alternativa com quatro funcionais
+
+`lcm_direction_or_certificate` aplica `aux_four_alternative` aos pesos `θ·w₂` (`> 0`), `f_a`
+(`= 0`), `m − λθ·w₂` (`< 0`) e `q̃` (`< 0`). Sai uma de três coisas:
+
+- **direção**: `S = θ·ℓ₂ > 0`, `ℓ₁ = 0`, `ℓ₃ − λθℓ₂ < 0` e `∫ η q̃ < 0`. Dividindo por `S`:
+  `ℓ₂ = θ` e `ℓ₃ < λ`;
+- **certificado com `ψ₄ > 0`**: `q̃ = γ₁ f_a + γ₂ w₂ + γ₃ m` com `γ₃ = −ψ₃/ψ₄ ≤ 0` e
+  `θγ₂ = (λψ₃ − ψ₁)/ψ₄ ≥ −λγ₃ = λ·|γ₃|`;
+- **certificado com `ψ₄ = 0`**: `θ(ψ₁ − λψ₃)·w₂ + ψ₂ f_a + ψ₃ m = 0` q.c. Se `ψ₁ ≠ λψ₃`, o
+  escore em `a` é função só de `x` (contradiz `no16`, via `lcs_not_score`). Se `ψ₁ = λψ₃`, então
+  `ψ₃ ≠ 0` e `mrs = −ψ₂/ψ₃` q.c.: Borch global.
+
+### 24.4. Unicidade e a faixa do fio da navalha
+
+`lcm_rep_unique`: sem Borch, `f_a`, `w₂` e `m` são linearmente independentes. Um coeficiente de
+`w₂` diferente tornaria o escore função de `x` (contra `no16`), e um de `m` diferente daria Borch.
+Logo `γ₂` e `γ₃` de qualquer representação são os do perfil.
+
+`lcm_dominates_or_knife` junta tudo, sem Borch:
+
+- subir (`θ = 1`, `λ = min(Rc, RB)`): domina, ou `γ₂ ≥ min(Rc, RB)·|γ₃|`;
+- descer (`θ = −1`, `λ = min(−Rc, −RB) = −max(Rc, RB)`): domina, ou `γ₂ ≤ max(Rc, RB)·|γ₃|`.
+
+Isso define `StableProfileKnife` (**definição de caso nova, sinalizada**): Borch global, ou a
+representação com os sinais de 24.1 e `γ₂` entre as duas cotas. `lcm_dominates_of_notKnife` é a
+versão com as hipóteses da referência.
+
+Leitura: a dominação de primeira ordem falha exatamente quando `q̃` está alinhado com o ganho
+líquido do principal. Com a curvatura exata `2k₀` da utilidade do agente em `a` (se `EU_s` for
+`C²` em `a`), a ação responde com `a' − a = t·ℓ₂/(2k₀) + o(t)` e a faixa vira o valor único
+`γ₂ = R·|γ₃|/(2k₀)`. Com só as cotas quadráticas da referência, a largura da faixa é real: a
+resposta pode oscilar entre as cotas. Consequências:
+
+- `γ₃ = 0` força `γ₂ = 0`, isto é, `q̃ = γ₁ f_a`;
+- `R = 0` força `γ₂ = 0`.
+
+### 24.5. Novo corte da árvore e checagens
+
+`gap_temptationOutrunsSlack` passou a ser provado por casos. Um perfil estável que não é fio da
+navalha fecha por `lcm_dominates_of_notKnife` (aplicado com `hSS q`). Senão, vai para a nova folha
+`gap_knifeEdge`, com todas as hipóteses de `gap_temptationOutrunsSlack` mais
+`hSK : ∀ q, TemptationProfileStable s a q → StableProfileKnife s a q`.
+
+Corolário novo (proposta alternativa, sem `sorry`): `valuable_of_informative_of_routeFacts_of_notKnife`,
+com `RouteE`, `RouteI` e um perfil estável que não é fio da navalha. Contém o corolário
+`…_of_stableProfile`, porque um perfil não gerado também não é fio da navalha.
+
+Checagens [verificado]:
+
+- `lake build` passa (8604 jobs). Avisos de `sorry` só na referência e nas três folhas
+  (`gap_knifeEdge`, `gap_routeIDegenerate`, `gap_noRouteE`).
+- `Checks.lean`: os 5 lemas novos e o corolário usam só `propext`, `Classical.choice` e
+  `Quot.sound`. Asserções novas: `gap_temptationOutrunsSlack` usa `lcm_dominates_of_notKnife` e
+  `gap_knifeEdge`; os corolários `…_of_stableProfile`, `…_of_slack` e `…_of_notKnife` não
+  dependem de `gap_knifeEdge`. As asserções antigas que citavam `gap_temptationOutrunsSlack` como
+  folha passaram a citar `gap_knifeEdge`, e todas passam.
+
+### 24.6. O que sobra em `gap_knifeEdge`
+
+- **(i) Tentação errante**: nenhum perfil estável. Nada mudou.
+- **(ii) Borch global**: o ramo inteiro continua no resíduo, com `q̃ = γ₁ f_a + γ₂ w₂` e
+  `γ₂ ≥ 0`.
+- **(iii) Fio da navalha sem Borch**: `q̃ = γ₁ f_a + γ₂ w₂ + γ₃ m` com `γ₁ ≥ 0 ≥ γ₃` e `γ₂` na
+  faixa. Inclui o caso `γ₃ = 0`, em que `q̃ = γ₁ f_a` com `γ₁ > 0` (`γ₁ = 0` daria perfil nulo,
+  excluído por `lcs_profile_nonzero`).
+
+Análise no papel de (iii) [esboço, nada em Lean]. Sem Borch, a imagem de `η ↦ (ℓ₁, ℓ₂, ℓ₃)` é
+`ℝ³`, e `∫ η q̃ = γ₁ℓ₁ + γ₂ℓ₂ + γ₃ℓ₃`. Uma dominação de primeira ordem pede:
+
+- `ℓ₁ ≥ 0` (o agente não perde em `a`);
+- `ℓ₃ < R·ℓ₂/(2k₀)` (o principal ganha);
+- `γ₁ℓ₁ + γ₂ℓ₂ + γ₃ℓ₃ < 0` (ações distantes excluídas).
+
+Com `γ₂ = R|γ₃|/(2k₀)`, a terceira condição vira `γ₁ℓ₁ < |γ₃|·(ℓ₃ − Rℓ₂/(2k₀))`, cujo lado
+direito é negativo pela segunda. Com `γ₁ ≥ 0` e `ℓ₁ ≥ 0`, nenhuma direção serve. O resíduo (iii) é,
+portanto, exato para o método de primeira ordem. Fechar pede termos de segunda ordem.
+
+O caso `q̃ = γ₁ f_a` mostra onde está a segunda ordem. Toda direção com `ℓ₁ = 0` tem
+`∫ η q̃ = 0`, e o ganho do principal pode ser qualquer um (por exemplo, `ℓ₂ = 0` e `ℓ₃ < 0`:
+melhora pura de partilha de risco). O que falha é só a exclusão das ações distantes. A cota de
+`lcs_expand` tem um erro `ε·t·T(b)·∫ |η| q̃`, e ele não é pequeno diante de `folga(b)` quando
+`T(b)/folga(b) → ∞`.
+
+### 24.7. Próximo passo possível: aversão ao risco ordenada nas ações altas
+
+Ideia [esboço, não verificado em Lean]. Suponha que, nas ações altas, o agente seja **mais avesso
+ao risco** que em `a`, no sentido de Arrow–Pratt: `H(·, b) = φ_b ∘ H(·, a)` com `φ_b` côncava e
+crescente. A perturbação da referência é feita em utilidade:
+`H(σ_t, a) = H(s, a) + t·η`. Pela concavidade de `φ_b`,
+
+`H(σ_t, b) − H(s, b) ≤ φ_b'(H(s, a))·t·η = (H_w(s, b)/H_w(s, a))·t·η`,
+
+sem o erro `ε`. Integrando contra `f_b`, o ganho da ação `b` fica no máximo
+`t·T(b)·∫ η q̃ + t·∫ η r_b/U'(s)`. Então `∫ η q̃ ≤ 0`, e não só `< 0`, já basta para excluir as
+ações distantes. Consequências:
+
+- o caso `q̃ = γ₁ f_a` fecharia com uma direção de `ℓ₁ = 0` e `ℓ₃ < 0`;
+- no fio da navalha, só sobraria a fronteira da faixa.
+
+A condição vale com igualdade quando `H` é multiplicativamente separável,
+`H(w, b) = g(b)·U(w) − V(b)`. Nesse caso o ganho é exatamente linear em `t`.

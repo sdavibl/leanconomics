@@ -26,19 +26,20 @@ Structure (each piece is a separate declaration):
   (`H79R1BelowCliff.lean`), then on the integrated temptation (`H79R1Temptation.lean`), then on
   the cone (`H79R1ConeFar.lean`, `H79R1ConeC.lean`, `H79R1ConeCover.lean`,
   `H79R1ConeRZero.lean`), then on a stable temptation profile (`H79R1Stable.lean`), then on a
-  temptation bounded by the utility slack (`H79R1Slack.lean`), with the debt left in
-  `gap_temptationOutrunsSlack` (the cone filter does not cover, whatever the sign of `R`, every
-  stable temptation profile is spanned by the three weights at `a`, and the temptation outruns
-  the slack) — OPEN (`sorry`).
+  temptation bounded by the utility slack (`H79R1Slack.lean`), then on a knife-edge stable
+  profile (`H79R1Move.lean`, moving the action without Borch), with the debt left in
+  `gap_knifeEdge` (the cone filter does not cover, whatever the sign of `R`, every stable
+  temptation profile is spanned by the three weights at `a` and knife-edge, and the temptation
+  outruns the slack) — OPEN (`sorry`).
 * `gap_noRouteFacts`         — `RouteE` or `RouteI` fails: proved by cases
   (`H79R1RouteFacts.lean`), with the debt left in `gap_routeIDegenerate` (`RouteI` fails, which
   forces `R = 0`, principal's utility `0` at `a` and non-integrability at actions accumulating at
   `a`) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails) — OPEN (`sorry`). It replaces, since
   17/12, the former leaf `gap_noRouteWitness`.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_temptationOutrunsSlack`, `gap_routeIDegenerate` and `gap_noRouteE`.
+  its only debt is `gap_knifeEdge`, `gap_routeIDegenerate` and `gap_noRouteE`.
 * `valuable_of_informative_of_routeFacts` — alternative proposal (the reference's hypotheses
-  plus `RouteE` and `RouteI` themselves); its only debt is `gap_temptationOutrunsSlack`.
+  plus `RouteE` and `RouteI` themselves); its only debt is `gap_knifeEdge`.
 * `valuable_of_informative_of_routeFacts_of_majorant` — alternative proposal (`RouteE`,
   `RouteI`, utility nondecreasing in the wage at the high actions and a measurable majorant of
   the temptation ratio), proved with no `sorry`.
@@ -60,6 +61,7 @@ import HolmstromProofs.H79R1ConeCover
 import HolmstromProofs.H79R1ConeRZero
 import HolmstromProofs.H79R1Stable
 import HolmstromProofs.H79R1Slack
+import HolmstromProofs.H79R1Move
 import HolmstromProofs.H79R1RouteFacts
 
 open MeasureTheory Set Filter Topology
@@ -193,14 +195,49 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     hAD, hDc⟩
   exact H.lcu_routeE_routeI hpay
 
-/-- **OPEN — the temptation outruns the slack.** Everything of `gap_stableSpanned`, and moreover
-the temptation is **not** bounded by the slack (`¬ TemptationSlackBounded`): over some pay band,
-the integrated temptation `∫ |∂H/∂w (s, b)|·f_b` of the high actions is not `O(EU_s(a) − EU_s(b))`.
-Together with `hSS`, two situations remain: **wandering temptation** (no stable profile at all)
-and **aligned temptation** (stable profiles exist and all are spanned, none vanishes a.e. by
-`lcs_profile_nonzero`), in both cases growing faster than the utility slack of the high actions.
-Since 18/12 a stable profile only needs a remainder of the order of the slack, so `hSS` covers
-more profiles. See `notas/H79R1-gap-farActions.md`, sections 21, 22 and 23. -/
+/-- **OPEN — knife edge.** Everything of `gap_temptationOutrunsSlack`, and moreover every stable
+temptation profile is knife-edge (`hSK`, `StableProfileKnife`, `H79R1Move.lean`): global Borch, or
+the spanned profile `q/U'(s) = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a` has `γ₂` between
+`min (R·c) (R·B)·|γ₃|` and `max (R·c) (R·B)·|γ₃|` (`R` the principal's marginal value of the
+action; `c, B > 0` from the quadratic bounds of the agent's choice). Two situations remain:
+**wandering temptation** (no stable profile at all, `hSS` and `hSK` vacuous) and **knife-edge
+aligned temptation** (stable profiles exist, all spanned and knife-edge, none vanishes a.e.), in
+both cases growing faster than the utility slack. Moving the action in either direction (section
+24 of `notas/H79R1-gap-farActions.md`) closes every other aligned profile without Borch. -/
+theorem gap_knifeEdge
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hCD : ¬ M.ConeDirectionAvailable s a)
+    (hFB : ¬ M.ConeFirstBestAvailable s a)
+    (hmaj : ¬ ((∀ b ∈ M.A, a < b → ∀ w, 0 ≤ deriv (fun w => M.H w b) w) ∧
+      M.TemptationRatioMajorized s a))
+    (hcov : ¬ M.ConeFilterCovers s a)
+    (hSS : ∀ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q → M.StableProfileSpanned s a q)
+    (hTS : ¬ M.TemptationSlackBounded s a)
+    (hSK : ∀ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q → M.StableProfileKnife s a q) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **The temptation outruns the slack**, proved by cases (since 18/12): a stable profile that is
+spanned but not knife-edge closes it by moving the action (`lcm_dominates_of_notKnife`,
+`H79R1Move.lean`); otherwise it rests on `gap_knifeEdge`. Here, besides everything of
+`gap_stableSpanned`, the temptation is **not** bounded by the slack (`¬ TemptationSlackBounded`):
+over some pay band, the integrated temptation `∫ |∂H/∂w (s, b)|·f_b` of the high actions is not
+`O(EU_s(a) − EU_s(b))`. See `notas/H79R1-gap-farActions.md`, sections 21 to 24. -/
 theorem gap_temptationOutrunsSlack
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -226,7 +263,14 @@ theorem gap_temptationOutrunsSlack
     (hSS : ∀ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q → M.StableProfileSpanned s a q)
     (hTS : ¬ M.TemptationSlackBounded s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hK : ∃ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q ∧ ¬ M.StableProfileKnife s a q
+  · obtain ⟨q, hst, hnk⟩ := hK
+    exact M.lcm_dominates_of_notKnife hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hst (hSS q hst) hnk
+  · push Not at hK
+    exact gap_knifeEdge M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA hconc
+      hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hRF hcl hSB hHU hBC hIT hCD hFB hmaj
+      hcov hSS hTS hK
 
 /-- **Every stable temptation profile is spanned**, proved by cases (since 18/12): a temptation
 bounded by the slack (`TemptationSlackBounded`) closes it through the reference's trichotomy
@@ -638,7 +682,7 @@ theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.Derivs
 `a`) and `hRI` (the principal's utility is integrable near `a` in the degenerate case `R = 0`,
 `principalEU(s, a) = 0`). It is weaker than asking `PayoffUINear a`, or any of the four witnesses
 of `RouteEIWitness`, which all give both routes. The two leaves of `gap_noRouteFacts` do not
-occur, so the only debt left is `gap_temptationOutrunsSlack`, through `gap_farActions`. -/
+occur, so the only debt left is `gap_knifeEdge`, through `gap_farActions`. -/
 theorem valuable_of_informative_of_routeFacts (hdens : M.Density)
     (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -771,10 +815,40 @@ theorem valuable_of_informative_of_routeFacts_of_slack (hdens : M.Density)
   M.lct_dominates hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA hconc hH2 hH1 hH1d
     hsep hquad hquadlb hreg hzf hinf hRE hRI hTS
 
+/-- **`H79-R1` with the route facts and a stable temptation profile that is not knife-edge**
+(alternative proposal, extra hypotheses; no `sorry`). Besides the reference's hypotheses (minus
+`hunique`) it assumes `RouteE`, `RouteI` and a profile `q` with `TemptationProfileStable s a q` and
+`¬ StableProfileKnife s a q`: no global Borch, and `q/U'(s)` either not spanned by `f_a`,
+`f_a' + κ f_a`, `mrs·f_a` (`lcs_dominates_of_notSpanned`) or spanned with a coefficient of
+`f_a' + κ f_a` outside the knife-edge band, so that moving the action up or down dominates
+(`lcm_dominates_of_notKnife`, `H79R1Move.lean`). It contains
+`valuable_of_informative_of_routeFacts_of_stableProfile`. -/
+theorem valuable_of_informative_of_routeFacts_of_notKnife (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hq : ∃ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q ∧ ¬ M.StableProfileKnife s a q) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨q, hst, hnk⟩ := hq
+  by_cases hsp : M.StableProfileSpanned s a q
+  · exact M.lcm_dominates_of_notKnife hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hst hsp hnk
+  · exact M.lcs_dominates_of_notSpanned hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hst hsp
+
 /-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
 reference's bounded payoff). `PayoffUINear a` is a route witness (`routeEIWitness_of_payoffUI`),
 so both routes hold and this is a case of `valuable_of_informative_of_routeFacts`: the only debt
-left is `gap_temptationOutrunsSlack`. -/
+left is `gap_knifeEdge`. -/
 theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ)

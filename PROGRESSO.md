@@ -659,3 +659,26 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - A folha `gap_temptationOutrunsSlack` ficou menor: a hipótese "todo perfil estável é gerado"
   vale para mais perfis.
 - `lake build` passa (8603 jobs). `Checks.lean`: 18 asserções passam [verificado].
+
+## 2026-12-18 01:09 — Mover a ação sem Borch; `gap_temptationOutrunsSlack` cortado (nota, seção 24)
+
+- `StableProfileSpanned` (definição nossa) passou a guardar os sinais do certificado:
+  `γ₁ ≥ 0 ≥ γ₃` sem Borch, ou `γ₂ ≥ 0` e `γ₃ = 0` com Borch [verificado].
+- Novo `HolmstromProofs/H79R1Move.lean`, sem `sorry` [verificado com `#print axioms`].
+  - `lcm_dominates_move`: o caso C da referência sem Borch. Uma direção com `ℓ₁ = 0`, `ℓ₂ = ±1` e
+    `ℓ₃ < ±R·c`, `ℓ₃ < ±R·B` move a ação e dá R1.
+  - `lcm_direction_or_certificate`: alternativa de quatro funcionais para a direção que move a
+    ação.
+  - `lcm_rep_unique`: sem Borch, a representação de `q/U'(s)` é única nos coeficientes de
+    `f_a' + κ f_a` e `mrs·f_a`.
+  - `StableProfileKnife`, definição de caso sinalizada (fio da navalha), e
+    `lcm_dominates_or_knife`, `lcm_dominates_of_notKnife`.
+- Árvore: `gap_temptationOutrunsSlack` agora é provado por casos. Um perfil estável que não é fio
+  da navalha fecha movendo a ação; senão, vai para a nova folha `gap_knifeEdge`.
+- Folhas com `sorry`: `gap_knifeEdge`, `gap_routeIDegenerate` e `gap_noRouteE`.
+- Novo corolário sem `sorry`, proposta alternativa:
+  `valuable_of_informative_of_routeFacts_of_notKnife` (contém `…_of_stableProfile`).
+- `lake build` passa (8604 jobs). `Checks.lean`: 21 asserções passam [verificado].
+- Análise no papel (nota, seções 24.6 e 24.7, não verificada em Lean): o fio da navalha é exato
+  para o método de primeira ordem; uma ordem de Arrow–Pratt nas ações altas (válida nos modelos
+  separáveis) eliminaria o erro `ε` e fecharia o caso `q/U'(s) = γ₁ f_a`.

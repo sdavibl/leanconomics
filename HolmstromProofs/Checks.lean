@@ -45,24 +45,29 @@ Expected:
   `lcs_dominates_of_notSpanned`,
   `lcs_profile_nonzero` and the corollary `valuable_of_informative_of_routeFacts_of_stableProfile`,
   the slack bound (`H79R1Slack.lean`) `temptationSlackBounded_of_integrated`, `lct_far_excluded`,
-  `lct_dominates` and the corollary `valuable_of_informative_of_routeFacts_of_slack`:
+  `lct_dominates` and the corollary `valuable_of_informative_of_routeFacts_of_slack`, the moving
+  action (`H79R1Move.lean`) `lcm_dominates_move`, `lcm_direction_or_certificate`,
+  `lcm_rep_unique`, `lcm_dominates_or_knife`, `lcm_dominates_of_notKnife` and the corollary
+  `valuable_of_informative_of_routeFacts_of_notKnife`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
   `gap_temptationUnbounded`, `gap_noConeDirection`, `gap_noConeFirstBest`, `gap_noConeCover`,
-  `gap_stableSpanned` and `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves
-  `gap_temptationOutrunsSlack` (no majorant condition, `¬ ConeFilterCovers`, any sign of `R`,
-  every stable temptation profile spanned by the three weights at `a`, and the temptation not
-  bounded by the utility slack), `gap_routeIDegenerate` (`RouteI` fails) and `gap_noRouteE`
-  (`RouteI` holds, `RouteE` fails).
+  `gap_stableSpanned`, `gap_temptationOutrunsSlack` and `gap_noRouteFacts`: also `sorryAx`,
+  coming only from the three leaves `gap_knifeEdge` (no majorant condition, `¬ ConeFilterCovers`,
+  any sign of `R`, every stable temptation profile spanned by the three weights at `a` and
+  knife-edge, and the temptation not bounded by the utility slack), `gap_routeIDegenerate`
+  (`RouteI` fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
 * `valuable_of_informative_of_routeFacts` and `valuable_of_informative_of_payoffUI`: also
-  `sorryAx`, coming only from `gap_temptationOutrunsSlack`.
+  `sorryAx`, coming only from `gap_knifeEdge`.
 * Dependency checks (at the end of the file): the two corollaries above do **not** depend on
   `gap_noRouteFacts`, `gap_routeIDegenerate` or `gap_noRouteE`, and they do depend on
-  `gap_temptationOutrunsSlack`; `valuable_of_informative_candidate` depends on all four (positive
+  `gap_knifeEdge`; `valuable_of_informative_candidate` depends on all four (positive
   control); `gap_noConeCover` uses `lcs_dominates_of_notSpanned` and `gap_stableSpanned`;
-  `gap_stableSpanned` uses `lct_dominates` and `gap_temptationOutrunsSlack`; the corollaries
-  `…_of_stableProfile` and `…_of_slack` do not depend on `gap_temptationOutrunsSlack`.
+  `gap_stableSpanned` uses `lct_dominates` and `gap_temptationOutrunsSlack`;
+  `gap_temptationOutrunsSlack` uses `lcm_dominates_of_notKnife` and `gap_knifeEdge`; the
+  corollaries `…_of_stableProfile`, `…_of_slack` and `…_of_notKnife` do not depend on
+  `gap_knifeEdge`.
   Each `#assert_*` command walks the constants used, transitively, by the types and values of
   the declaration, and fails with an error if the expectation is wrong.
 -/
@@ -260,6 +265,13 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lct_dominates
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_slack
 #print axioms HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcm_dominates_move
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcm_direction_or_certificate
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcm_rep_unique
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcm_dominates_or_knife
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcm_dominates_of_notKnife
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_notKnife
+#print axioms HolmstromProofs.H79R1.gap_knifeEdge
 
 /-! ### Dependency checks -/
 
@@ -270,7 +282,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
-  HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+  HolmstromProofs.H79R1.gap_knifeEdge
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
@@ -278,7 +290,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
-  HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+  HolmstromProofs.H79R1.gap_knifeEdge
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
@@ -286,7 +298,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
-  HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+  HolmstromProofs.H79R1.gap_knifeEdge
 #assert_depends HolmstromProofs.H79R1.gap_noConeCover on
   Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates_of_notSpanned
 #assert_depends HolmstromProofs.H79R1.gap_noConeCover on
@@ -295,7 +307,13 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
   Papers.Holmstrom1979.GeneralSignalModel.lct_dominates
 #assert_depends HolmstromProofs.H79R1.gap_stableSpanned on
   HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+#assert_depends HolmstromProofs.H79R1.gap_temptationOutrunsSlack on
+  Papers.Holmstrom1979.GeneralSignalModel.lcm_dominates_of_notKnife
+#assert_depends HolmstromProofs.H79R1.gap_temptationOutrunsSlack on
+  HolmstromProofs.H79R1.gap_knifeEdge
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_stableProfile on
-  HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+  HolmstromProofs.H79R1.gap_knifeEdge
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_slack on
-  HolmstromProofs.H79R1.gap_temptationOutrunsSlack
+  HolmstromProofs.H79R1.gap_knifeEdge
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_notKnife on
+  HolmstromProofs.H79R1.gap_knifeEdge

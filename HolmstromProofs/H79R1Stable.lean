@@ -297,12 +297,16 @@ def StableCertificate (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q 
       ψ₄ * M.stableWeight s a q p = 0
 
 /-- **Spanned stable profile** (the residual of the stable case): `q/U'(s)` is a.e. a linear
-combination of the three weights at `a`, `f_a`, `f_a' + κ f_a` and `mrs·f_a`. -/
+combination `γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a` of the three weights at `a`, with the signs
+the certificates produce (since 18/12): `γ₁ ≥ 0 ≥ γ₃` (four-term certificate), or `γ₂ ≥ 0` and
+`γ₃ = 0` (global Borch). With these signs no case-A direction and no case-C direction lowers
+`∫ η·q/U'(s)`. -/
 def StableProfileSpanned (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q : ℝ × Y → ℝ) :
     Prop :=
-  ∃ γ₁ γ₂ γ₃ : ℝ, ∀ᵐ p ∂M.ν, M.stableWeight s a q p = γ₁ * M.f p.1 p.2 a +
-    γ₂ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
-    γ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a)
+  ∃ γ₁ γ₂ γ₃ : ℝ, ((0 ≤ γ₁ ∧ γ₃ ≤ 0) ∨ (0 ≤ γ₂ ∧ γ₃ = 0)) ∧
+    ∀ᵐ p ∂M.ν, M.stableWeight s a q p = γ₁ * M.f p.1 p.2 a +
+      γ₂ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+      γ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a)
 
 namespace AuxR1Setup
 
@@ -763,7 +767,10 @@ lemma lcs_certificate_cases {q : ℝ × Y → ℝ} (hc : M.StableCertificate s a
   obtain ⟨ψ₁, ψ₂, ψ₃, ψ₄, hψ₁, hψ₃, hψ₄, hψ, hid⟩ := hc
   rcases hψ₄.lt_or_eq with h4 | h4
   · right
-    refine ⟨-ψ₁ / ψ₄, -ψ₂ / ψ₄, -ψ₃ / ψ₄, ?_⟩
+    have hs3 : -ψ₃ / ψ₄ ≤ 0 := by
+      have := div_nonneg hψ₃ h4.le
+      rw [neg_div]; linarith
+    refine ⟨-ψ₁ / ψ₄, -ψ₂ / ψ₄, -ψ₃ / ψ₄, Or.inl ⟨div_nonneg (neg_nonneg.2 hψ₁) h4.le, hs3⟩, ?_⟩
     filter_upwards [hid] with p hp
     have e1 : ψ₄ * (-ψ₁ / ψ₄) = -ψ₁ := by field_simp
     have e2 : ψ₄ * (-ψ₂ / ψ₄) = -ψ₂ := by field_simp
@@ -882,7 +889,8 @@ lemma lcs_borch_dominates_or_spanned (hRE : auxR1RouteE M s a) (hRI : auxR1Route
           (-ψ₂ / ψ₁ - auxR1Kappa M s a p.1) * M.f p.1 p.2 a) = 0 := by
         linear_combination hp' - M.f p.1 p.2 a * e
       exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left hψ₁0)
-    · refine ⟨-ψ₂ / (ψ₃ + ψ₄), -ψ₁ / (ψ₃ + ψ₄), 0, ?_⟩
+    · refine ⟨-ψ₂ / (ψ₃ + ψ₄), -ψ₁ / (ψ₃ + ψ₄), 0,
+        Or.inr ⟨div_nonneg (neg_nonneg.2 hψ₁) (by linarith), rfl⟩, ?_⟩
       filter_upwards [hid] with p hp
       have hp' : ψ₁ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
           ψ₂ * M.f p.1 p.2 a + ψ₃ * M.stableWeight s a q p +
@@ -912,14 +920,16 @@ lemma lcs_dominates_or_spanned (hRE : auxR1RouteE M s a) (hRI : auxR1RouteI M s 
 
 /-- **Payoff-only profiles in the residual.** If `q = φ(x)·f_a` and `q/U'(s)` is spanned, the
 coefficient of `f_a' + κ f_a` vanishes (otherwise the score at `a` is a function of `x`, against
-`no16`): what is left is a **modified Borch rule** `φ(x)/U'(s(x)) = γ₁ + γ₃·mrs(x)` a.e. -/
+`no16`): what is left is a **modified Borch rule** `φ(x)/U'(s(x)) = γ₁ + γ₃·mrs(x)` a.e., with
+`γ₁ ≥ 0 ≥ γ₃` or `γ₃ = 0`. -/
 lemma lcs_spanned_payoffOnly {q : ℝ × Y → ℝ} {φ : ℝ → ℝ}
     (hqφ : ∀ᵐ p ∂M.ν, q p = φ p.1 * M.f p.1 p.2 a) (hsp : M.StableProfileSpanned s a q) :
-    ∃ γ₁ γ₃ : ℝ, ∀ᵐ p ∂M.ν, φ p.1 / deriv (fun w => M.H w a) (s p.1) =
-      γ₁ + γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 := by
-  obtain ⟨γ₁, γ₂, γ₃, hγ⟩ := hsp
+    ∃ γ₁ γ₃ : ℝ, ((0 ≤ γ₁ ∧ γ₃ ≤ 0) ∨ γ₃ = 0) ∧
+      ∀ᵐ p ∂M.ν, φ p.1 / deriv (fun w => M.H w a) (s p.1) =
+        γ₁ + γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 := by
+  obtain ⟨γ₁, γ₂, γ₃, hsg, hγ⟩ := hsp
   by_cases hγ₂ : γ₂ = 0
-  · refine ⟨γ₁, γ₃, ?_⟩
+  · refine ⟨γ₁, γ₃, hsg.imp id (fun h => h.2), ?_⟩
     filter_upwards [hγ, hqφ, H.support H.haA] with p hp hqp hfp
     simp only [stableWeight, hqp, hγ₂, zero_mul, add_zero] at hp
     have key : φ p.1 / deriv (fun w => M.H w a) (s p.1) * M.f p.1 p.2 a =

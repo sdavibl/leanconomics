@@ -14,6 +14,7 @@ import HolmstromProofs.H79R1ConeCover
 import HolmstromProofs.H79R1ConeRZero
 import HolmstromProofs.H79R1Stable
 import HolmstromProofs.H79R1Slack
+import HolmstromProofs.H79R1Move
 import HolmstromProofs.H79R1RouteFacts
 import HolmstromProofs.H79R1EscapeModel
 import HolmstromProofs.H79R1
