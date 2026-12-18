@@ -829,3 +829,10 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   - controle: o `valuable_of_informative` da referência depende de `sorryAx`.
 - **Documentação:** README (nova seção "Resultado de R1" e duas linhas na tabela da etapa 3), nota
   (seção 29) e cabeçalho de `Checks.lean`.
+
+## 2026-12-18 09:13 — Conclusão em linguagem simples no topo do README
+
+- Nova seção "Conclusão sobre R1, em resumo": o que R1 diz, por que é falso num caso raro
+  (numérico), e a versão corrigida provada em Lean, com as duas hipóteses a mais.
+- O push do branch está pendente: a regra `deny` de `git push` em `.claude/settings.local.json`
+  bloqueia, e ela só pode ser mudada pelo usuário.

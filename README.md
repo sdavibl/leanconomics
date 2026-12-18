@@ -11,6 +11,42 @@ Trabalho sobre os quatro resultados ainda abertos (`STATED`) de Holmström (1979
   Nada nela é editado. As definições são importadas, não copiadas.
 - O registro cronológico do trabalho, com data e hora, está em [PROGRESSO.md](PROGRESSO.md).
 
+## Conclusão sobre R1, em resumo (18/12)
+
+**O que R1 diz.** No modelo de Holmström (1979) em que a utilidade do agente mistura salário e esforço
+de forma não separável, R1 afirma: se um sinal extra `y` é informativo sobre o esforço, sempre existe
+um contrato que usa `y` e deixa os dois lados estritamente melhores.
+
+**Do jeito que está formalizado, R1 é falso, mas num caso raro.** Há um modelo concreto com:
+
+- dois resultados possíveis;
+- um "penhasco" na utilidade: com esforço alto, receber abaixo de certo salário é desastroso;
+- um piso salarial logo abaixo do penhasco;
+- um parâmetro ajustado num ponto exato, o "fio da navalha".
+
+Nesse modelo `y` é informativo e não vale nada: nenhum contrato com `y` melhora o contrato atual.
+O mecanismo é o de Chaigneau, Edmans e Gottlieb (2019): duas restrições de incentivo estão ativas
+com o mesmo peso, uma delas para as ações muito altas. Usar `y` alivia uma e aperta a outra na mesma
+medida.
+
+**Ressalva:** o contraexemplo é evidência **numérica** (força bruta, otimização, centenas de reinícios,
+robustez), não prova em Lean. Mexer um pouco em qualquer parâmetro faz `y` voltar a ter valor.
+
+**A versão corrigida está provada em Lean, sem `sorry`:** `valuable_of_informative_corrected`. O Lean
+confere que ela usa só os axiomas padrão. A diferença em relação ao original são duas hipóteses a
+mais:
+
+- **`RouteEIWitness` (técnica):** vale, por exemplo, quando o payoff é limitado, o caso do próprio
+  Holmström.
+- **`FarDistributionUnattractive` (a que importa):** a partir de algum esforço, os resultados das ações
+  muito altas não compensam para o agente. É exatamente o que falha no contraexemplo.
+
+A versão corrigida também dispensa a hipótese `hunique`, que a prova não usa. Com payoff limitado
+sobra só a segunda hipótese (`valuable_of_informative_corrected_of_boundedPayoff`).
+
+**Em uma frase:** o R1 original falha num caso raro, e o R1 com uma hipótese econômica a mais está
+provado no Lean.
+
 ## Resultado de R1 (Remarks (1), p. 86) — estado em 18/12
 
 **R1 como está formalizado é falso**, de forma não genérica. O contraexemplo é numérico e não está
