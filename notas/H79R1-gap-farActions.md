@@ -2367,6 +2367,18 @@ célula `(0,1)` tem parede (`σ(0,1) ≤ w₀`), e `(0,0)` fica livre nos dois s
 **A árvore e o resíduo.** Os cortes da árvore são de primeira ordem e não veem o modelo de duas
 paredes. Isso não muda o resíduo: a árvore só garante suficiência.
 
+**Ressalva (18/12, 07:55).** A conta acima vale só para a forma do Neon (`γ ≡ 1`, `ε(t) = e^{−t}`, massa
+`~ 1/b`). Ela não é um teorema sobre penhascos em geral:
+
+- com `γ(t) = g e^t` e `ε(t) = e^{−λt}` (a forma usada na seção 28), o ganho da célula `(0,1)`
+  satura depressa e a neutralização pela célula `(0,0)` deixa de valer;
+- baixar `σ(0,0)` de um `D` **fixo** (não infinitesimal) pode dissuadir as ações distantes quando
+  `λ > β`.
+
+A conclusão "um contraexemplo precisa de uma só parede" fica como heurística do modelo do Neon. A seção
+28 usa uma só parede por outro motivo: a massa de `(0,0)` some em ordem superexponencial
+(`r(b) ~ e^{−βb − c₃b³}`).
+
 ### 27.4. O fio da navalha local existe (numérico)
 
 **O modelo reduzido** (`notas/h79r1_knife_local.py`):
@@ -2420,3 +2432,79 @@ IC no infinito.
 - As versões corretas são as que a árvore já prova sem `sorry`. Por exemplo, R1 vale com
   `FarDistributionUnattractive` (`valuable_of_informative_of_routeFacts_of_farDist`) ou com a
   tentação limitada pela folga.
+
+## 28. O teste global do fio da navalha: a fuga `R_y` [08:06 de 18/12; numérico]
+
+Nada desta seção está em Lean. Os números vêm de grades e de programas convexos; não são provas.
+
+### 28.1. Três resultados: o fio local fecha, o global não
+
+**O modelo** (`notas/h79r1_knife3.py`):
+
+- resultados `x = 0` (células `(0,0)` e `(0,1)`, separadas por `y`), `x₁ = 0,1` (produto baixo) e `M`;
+- `P₀(b) = (1 − θ)/(1 + e^{b})`, `P_M(b) = θ/(1 + e^{−k_S(b + c_M)})`, `P₁ = 1 − P₀ − P_M`: as ações
+  distantes levam a massa de `0` para `x₁`, então rendem pouco produto;
+- `r(b) = q/P₀ = 1/(1 + ((1 − r₀)/r₀) e^{βb + c₃b³})`, decrescente;
+- `H = u(w) − V(b) − Φ(w, b)`, com `u = −e^{−w}`, `V' = A/cosh((b − μ)/τ)` e
+  `Φ(w, b) = g ∫₀^b χ(t) e^t ln(1 + e^{−(w − w₀)e^{λt}}) dt` (penhasco em `w₀ = u⁻¹(v̄)`, ligado a partir de
+  `t₀ = 1`).
+
+A massa de `(0,0)` some em ordem `e^{−βb − c₃b³}`. Por isso só a célula `(0,1)` tem parede: com
+`σ(0,1) ≤ w₀` o penhasco dissuade as ações distantes; com `σ(0,1) > w₀` o limite delas é
+`L = (1 − θ) H_∞(σ(x₁)) + θ H_∞(σ(M))`, que não depende do pagamento no resultado `0`.
+
+**A calibração** (`kL = 1`, `θ = 0,25`, `c_M = 0,6`, `M = 6`, `v̄ = −1,5`, `A = 0,25`; o resto no padrão do
+script). O deslocamento `sh` põe o ótimo só-x na parede em `a = 0`.
+
+| teste | resultado |
+|---|---|
+| fio local | `β = 0,316`; `ℓ₀₀ = −0,646 < ℓ₀₁ = −0,330`; maior autovalor da Hessiana em `(a', v₀₀)`: `−0,767`; inclinação da parede `0,095` |
+| incumbente `(s, 0)` | `s₀ = w₀ = −0,4055`, `s₁ = 0,713`, `s_M = 0,816`; folga `0,0089` para `|b| ≥ 0,3`; com `σ(0,1) = w₀ + 10⁻⁶` a ação distante paga `0,050` a mais que `a = 0` (a parede é de verdade) |
+| só-x, força bruta (41 e 81 pontos por salário) | nada supera `Π* = 1,08397` (o excesso `2·10⁻⁴` da grade de 81 é artefato: o contrato achado tem `s₀ = w₀` e `a' = 0,01`, ponto da grade de ações) |
+| só-x, programas convexos | `W_x = Π*`; `R_x = Π* − 2,75·10⁻⁴` |
+| mundo `y`, força bruta (41 pontos) | `+0,0218` em `(s₀₀, s₀₁, s₁, s_M, a') = (−0,60; 0,05; 0,57; 0,70; −0,02)` |
+| mundo `y`, programas convexos | `W_y = Π*` (o fio vale também no global de `W_y`); `R_y = Π* + 0,025` em `a' = 0` |
+| mundo `y`, família de primeira ordem densa | `1,1088`, globalmente IC na grade de ações |
+
+**Conclusão:** nessa calibração `(s, 0)` é, numericamente, o segundo melhor só-x, mas `y` melhora
+estritamente. **Não é contraexemplo.** A melhora abandona a parede: `σ(0,1) > w₀`, e as ações
+distantes são contidas baixando `σ(x₁)` e `σ(M)`.
+
+### 28.2. Por que `R_y` escapa
+
+Sejam `W` a região da parede (`σ(0,1) ≤ w₀`) e `R` a região sem penhasco em que as ações distantes
+são contidas pela restrição `L ≤ EU_σ(a')`.
+
+1. **`L` não vê o resultado `0`.** No infinito `P₀ → 0`, e a parede só liga `L` a `σ(0,1)`. Logo, em `R`,
+   o pagamento no resultado `0` é livre diante de `L`.
+2. **No mundo só-x,** o incentivo local vem do espalhamento entre `0` e os outros resultados. Com
+   participação na igualdade, `L − EU(a') = P₀(ũ − ū₀) − ΔV`, em que `ΔV = V_∞ − V(a')`, `ū₀` é a utilidade
+   em `0` e `ũ` é a média de `u(σ(x₁))` e `u(σ(M))` com pesos `((1 − θ) − P₁, θ − P_M)/P₀`. O mesmo
+   espalhamento que dá incentivo aumenta `L`.
+3. **No mundo `y`,** a divisão `y` dentro do resultado `0` dá incentivo sem mexer em `ū₀`, logo sem
+   mexer em `L`. A restrição distante fica barata.
+4. **Um segundo instrumento invisível:** a divisão entre `x₁` e `M`. As proporções do deslocamento
+   marginal em `a = 0` são `(P₁', P_M') ≈ (0,10; 0,09)`; as do deslocamento até o infinito são
+   `(α₁, α_M) ≈ (0,35; 0,025)`. Com proporções diferentes, `R_x` também ganha um instrumento, e por isso
+   `R_x` fica a `3·10⁻⁴` de `Π*`.
+
+**A identidade do fio (KKT).** No fio, as condições de Kuhn–Tucker dos dois mundos coincidem. Com `ω`
+o multiplicador da parede só-x, `μ` o do IC local e `p = (1 − r)P₀`:
+
+`β = ℓ₀₁ − ℓ₀₀ = ω/(μ p)`.
+
+`β` pequeno pede parede quase solta (`ω` pequeno).
+
+### 28.3. O que um contraexemplo precisaria nessa família
+
+1. **Proporções alinhadas** entre o deslocamento marginal e o deslocamento até o infinito. Isso
+   equivale a dois resultados `{0, X}`, e então as ações distantes são produtivas.
+2. **`R_x` inviável perto do ótimo relaxado.** Com dois resultados, `R_x` é viável em `a'` se e só se
+   `V'(a')/(V_∞ − V(a')) ≤ |P₀'/P₀|(a')`, independentemente do nível dos salários.
+3. **`β` pequeno no fio.** Em `R_y` a divisão `y` tem de dar o resto `Res = V' − |ℓ₀| ΔV` do incentivo,
+   com `u₀₁ − u₀₀ ≥ Res/(P₀ r(1 − r) β)`. Com `β` pequeno a divisão é cara (e `u < 0` limita a divisão).
+4. **Ações altas caras.** Com `V` plano depois do bico (o que deixa as ações distantes atraentes), as
+   ações logo antes do penhasco ficam baratas de implementar e, com dois resultados, produtivas. É a
+   tensão que derrubou as calibrações da seção 27 e a primeira tentativa de dois resultados.
+
+O teste com dois resultados está em `notas/h79r1_knife2o.py` (em andamento).

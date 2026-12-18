@@ -764,3 +764,24 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   - as hipóteses técnicas num modelo completo;
   - a formalização.
 - **Balanço:** R1, como está formalizado, provavelmente é falso, mas só de forma não genérica.
+
+## 2026-12-18 08:06 — Teste global do fio da navalha: a fuga `R_y` (nota, seção 28; numérico)
+
+- **Modelo de três resultados** (`notas/h79r1_knife3.py`): as ações distantes levam a massa de `0` para
+  um resultado de produto baixo. Há uma só parede, porque a massa de `(0,0)` some em ordem
+  superexponencial.
+- **O fio local fecha e o só-x global também:**
+  - `β = 0,316`, Hessiana negativa, parede ativa e real (margem distante `0,050`);
+  - a força bruta só-x e os programas convexos não superam `Π*`.
+- **Mas `y` melhora em `+0,025`:**
+  - a melhora abandona a parede (`σ(0,1) > w₀`) e contém as ações distantes baixando os salários
+    nos resultados bons;
+  - a força bruta, os programas convexos e a família densa de primeira ordem concordam.
+  - **Não é contraexemplo.**
+- **Mecanismo:** a restrição distante não vê o pagamento no resultado `0`. A divisão `y` dá incentivo
+  local sem custo diante dela, e a divisão `x₁`/`M` também, quando as proporções marginais e as do
+  infinito diferem.
+- **Identidade do fio (KKT):** `β = ω/(μ p)`.
+- **Ressalva na 27.3:** "duas paredes não bastam" vale só para a forma do penhasco do Neon.
+- **Próximo:** dois resultados (proporções alinhadas), com `R_x` inviável perto do ótimo e `β`
+  pequeno (`notas/h79r1_knife2o.py`, em andamento).
