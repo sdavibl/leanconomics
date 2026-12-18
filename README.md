@@ -15,6 +15,19 @@ Também estão formalizados os Lemas 2.1 (garantia como um mínimo) e 2.2 (garan
 contrato linear) e a participação ótima explícita de (2.11). Ficam fora o caso com `Y` e `A₀`
 compactos quaisquer, as extensões da Seção 3 e os Apêndices B a D.
 
+A versão publicada na AER (DOI 10.1257/aer.20131159) tem o mesmo conteúdo com outra numeração:
+
+| Versão de trabalho (2012) | AER (2015) | Lean |
+|---|---|---|
+| cota (2.1) | eq. (3) | `le_VP_lin` |
+| Lema 2.1 | Lema 1 | `lemma_2_1`, `lemma_2_1_eq` |
+| Lema 2.2 | Lema 2 | `lemma_2_2`, `VP_lin_eq`, `VP_lin_zero_eq` |
+| Teorema 2.3, parte 1 | Teorema 1 | `exists_optimal_linear` |
+| Teorema 2.3, parte 2 | Corolário 1 | `optimal_is_linear` |
+| fórmula (2.11) | eq. (12) | `optimal_share` |
+| Apêndice A (prova de Maestri) | Apêndice C | `exists_linear_ge` |
+| Seção 3 | Seção II | fora do escopo |
+
 - O modelo segue a Seção 2.2. `Y` é finito, com `min Y = 0`. Uma ação é um par `(F, c)` com
   `F ∈ Δ(Y)` e `c ≥ 0`. As tecnologias são compactas e contêm o conjunto finito e não vazio
   `A₀` das ações conhecidas. O agente desempata a favor do principal.

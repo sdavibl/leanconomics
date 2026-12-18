@@ -100,6 +100,24 @@ Cada entrada tem data (fuso local); o horário aparece quando foi registrado. St
 - `Checks.lean`: os 23 resultados listados dependem só de `propext`, `Classical.choice` e
   `Quot.sound`. [verificado com `lake env lean CarrollProofs/Checks.lean`]
 
+## 2026-12-18 — Numeração da versão publicada (AER)
+
+- Conferida a versão publicada, *American Economic Review* 105(2), 536–563, DOI
+  10.1257/aer.20131159. O conteúdo coincide com a versão de trabalho; a numeração muda:
+  (2.1) → eq. (3); Lema 2.1 → Lema 1; Lema 2.2 → Lema 2; Teorema 2.3, parte 1 → Teorema 1;
+  Teorema 2.3, parte 2 → Corolário 1; (2.11) → eq. (12); Apêndice A (prova de Maestri) →
+  Apêndice C; Seção 3 → Seção II. Os Lemas 3 a 6 da AER são a prova pela reta de suporte, que
+  não seguimos. [lido no artigo]
+- Os Lemas 1 e 2 da AER pedem contrato "elegível" (`V_P(w) ≥ V_P(0)` e `V_P(w) > 0`). Nossas
+  versões pedem menos: `lemma_2_1` só `V_P(w) ≥ V_P(0)` (a igualdade pede `V_P(w) > 0`), e
+  `lemma_2_2` só `V_P(α y) > 0`. [verificado com `lake build`]
+- O Apêndice C da AER diz que, pela prova de Maestri, o Corolário 1 "parece exigir mais
+  trabalho". `optimal_is_linear` faz esse trabalho no caso finito sem a reta de suporte.
+  [lido no artigo]
+- A Seção I.D da AER diz que outras regras de desempate podem fazer o ótimo não existir. Exemplo
+  com desempate adverso: `Y = {0, 1}`, `A₀ = {(δ₁, 0)}`; `α y` garante `1 - α` e o contrato zero
+  garante `0`, então o supremo `1` não é atingido. Não formalizado. [hipótese]
+
 ## Fora do escopo
 
 - `Y` compacto qualquer e `A₀` compacto qualquer (distribuições de Borel, topologia fraca,
