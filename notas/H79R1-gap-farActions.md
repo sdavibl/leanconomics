@@ -2293,3 +2293,130 @@ Num contraexemplo, portanto:
 No modelo do Neon (seção 25), o item 1 valia com `α(b) → ∞`, mas à custa de violar
 `MarginalDisutilityPos`. Com a hipótese, o item 2 obriga o custo a crescer nos salários de `s`. A
 pergunta é se isso é compatível com o item 3 e com a otimalidade de `s`.
+
+## 27. O limite `H_∞`, a literatura e o fio da navalha local [07:28 de 18/12; numérico]
+
+Segunda resposta do Neon, à pergunta da seção 26. Aqui avalio a resposta, a ligo à literatura e
+testo numericamente o fio da navalha que ela propõe.
+
+### 27.1. A dicotomia `H_∞`: quase toda já está na árvore
+
+Com `MarginalDisutilityPos`, o limite `H_∞(w) = lim_{b → sup A} H(w, b)` existe em `[−∞, ∞)`. Ele
+é côncavo e semicontínuo superiormente (é um ínfimo de funções contínuas).
+
+- **(A)** `H_∞` é finito em algum `w₀ < c`. Então `H_w(·, b)` é limitada em `[c, ∞)`, de forma
+  uniforme em `b ≥ a`. Isso já está coberto por `CliffAtOrBelowMinPay` (cortado na seção 6), e o
+  resíduo tem `hcl : ¬ CliffAtOrBelowMinPay`.
+- **(B)** `s` é limitado e `H_∞` é finito no ínfimo essencial `ℓ` de `s`. Então `H_∞` é contínua em
+  `[ℓ, sup s]`: é semicontínua superiormente, e a concavidade com valores finitos nas pontas dá a
+  semicontinuidade inferior. Por Dini, `H(·, b) ↓ H_∞` uniformemente, e isso dá
+  `FarDistributionUnattractive`.
+  - O caso "estritamente acima do penhasco" já está em `SafeInformativeBand` com `S` igual ao
+    espaço todo. (B) só acrescenta a borda `ℓ` igual ao penhasco com `H_∞(ℓ)` finito.
+  - Não formalizado: rende pouco.
+
+**Consequência (no papel):** no resíduo, ou `s` é ilimitado, ou `H_∞(ess inf s) = −∞`. Em outras
+palavras, o pagamento de `s` encosta no penhasco.
+
+### 27.2. A literatura: Chaigneau, Edmans e Gottlieb (2019)
+
+Referência: "The informativeness principle without the first-order approach", *Games and Economic
+Behavior* 113, pp. 743–755.
+
+**O que o artigo mostra** (ações finitas; utilidade `G(e) + K(e)V(w)`):
+
+- Sem a abordagem de primeira ordem, um sinal informativo pode ter valor zero.
+- Isso só ocorre quando vários ICs estão ativos com o **mesmo preço-sombra** (o Exemplo 3 deles).
+  - Transferir pagamento para os estados de razão de verossimilhança alta relaxa um IC.
+  - A mesma transferência aperta o outro IC na mesma medida.
+- O Teorema 1 deles diz que isso não é genérico: fora de um conjunto de medida nula, um sinal
+  globalmente informativo tem valor.
+
+**Leitura para a referência:**
+
+- `AgentChoiceWellSeparated` (folga `δ₀`) deixa folgados os ICs das ações distantes atingidas.
+- O único segundo IC ativo possível é o "**no infinito**": o supremo, não atingido, das ações
+  distantes sob contratos perturbados.
+- O resíduo da árvore é exatamente esse caso: o fio da navalha (seção 24.8) é o KKT com esse IC.
+- **Conjectura:** R1, como está formalizado, é falso, mas só de forma não genérica.
+
+### 27.3. Duas paredes não bastam: a cota de primeira ordem é frouxa
+
+**O modelo.** Tome o penhasco do Neon:
+
+- `Φ(w, b) = ∫₀^b γ ln(1 + e^{−(w − w₀)/ε(t)}) dt`, com `ε(t) = e^{−t}`;
+- `s = w₀` em `x = 0`;
+- massa de penhasco nas **duas** células: `q(b) ~ K₀/(b ln 2)` em `(0,0)` e `p(b) ~ K₁/(b ln 2)` em
+  `(0,1)`, com `K₀, K₁ > 0`.
+
+**A perturbação.** Suba `σ(0,1)` em `Δ` e baixe `σ(0,0)` em `Δ` (é o espalhamento de Holmström). Seja
+`L = ln(1/Δ)` e `z = b − L`.
+
+- O ganho da célula `(0,1)` satura em `≈ K₁ z/b`.
+- A perda da célula `(0,0)` cresce como `≈ K₀ e^z/(b ln 2)`.
+- O ganho líquido nas ações distantes fica `≤ C/L → 0`.
+
+A cota tangente `t·∫η H_w(s, b) f_b` explode nesse modelo, mas o ganho verdadeiro some quando
+`Δ → 0`. Como `δ₀` é fixo, a exclusão das ações distantes vale, e R1 sai pelo argumento da própria
+referência.
+
+**Consequência:** um contraexemplo exige que a célula parceira quase não tenha massa de penhasco, isto
+é, `q(b)·[Φ(w₀ − r, b) − Φ(w₀, b)] → 0`. É o desenho do Neon, com `q(b) ~ e^{−2b}`. Então só a
+célula `(0,1)` tem parede (`σ(0,1) ≤ w₀`), e `(0,0)` fica livre nos dois sentidos.
+
+**A árvore e o resíduo.** Os cortes da árvore são de primeira ordem e não veem o modelo de duas
+paredes. Isso não muda o resíduo: a árvore só garante suficiência.
+
+### 27.4. O fio da navalha local existe (numérico)
+
+**O modelo reduzido** (`notas/h79r1_knife_local.py`):
+
+- células `(0,0)`, `(0,1)` e `X`;
+- `u(w) = −e^{−w}`, `H = u(w) − V(b)` perto de `a = 0`, principal neutro ao risco;
+- `P₀(b)` logística, `V(b) = κ b + m b²/2`;
+- a divisão de `P₀` entre as células `y` tem inclinação `β` em `a`;
+- parede `v₀₁ ≤ v̄`.
+
+**O que é testado:**
+
+- **No mundo só-x,** `v₀ = v̄` fixa a ação. A parede está ativa quando o valor cai se `v₀` sai dela.
+- **No mundo com `y`,** sobra uma família de dimensão 1 (`v₀₀`, `v_X`, `a'`). `β` é ajustado para
+  `Π_y'(0) = 0` (o fio da navalha), e verifica-se `Π_y''(0) < 0`.
+- **A grade** cobre `a' ∈ [−0,3; 0,3]` e `d ∈ [0; 0,3]` (com `v₀₁ = v̄ − d`). O máximo de
+  `Π_y(a', d)` deve cair em `(0, 0)`.
+
+| `v̄` | `m` | `β` | `ℓ₀₀` | `ℓ₀₁` | inclinação da parede | `Π_y''(0)` | máximo da grade em |
+|---|---|---|---|---|---|---|---|
+| −1,5 | 3 | 1,443 | −1,222 | 0,222 | 0,051 | −12,7 | `(0, 0)` |
+| −1,2 | 1 | 0,090 | −0,545 | −0,455 | 0,010 | −6,5 | `(0, 0)` |
+| −1,0 | 1 | 1,581 | −1,291 | 0,291 | 0,148 | −4,2 | `(0, 0)` |
+| −0,8 | 0,5 | 1,826 | −1,413 | 0,413 | 0,301 | −2,1 | `(0, 0)` |
+
+Nos quatro casos, a parede está na célula de razão de verossimilhança maior (`ℓ₀₁ > ℓ₀₀`). Lá o
+principal gostaria de pagar mais e não pode. Dentro do problema relaxado (participação, condição de
+primeira ordem, parede), **o contrato só-x continua ótimo com `y`: `y` tem valor local zero.**
+
+### 27.5. O que falta para um contraexemplo completo
+
+1. **Otimalidade global**, nos dois mundos, sobre todos os `(σ, a')`. Isso inclui:
+   - a região R2, que fura a parede: sobe `σ(0,1)` acima de `w₀` e baixa `σ(X)` até
+     `H_∞(σ(X)) ≤ EU_σ(a')`;
+   - as ações intermediárias.
+2. **As hipóteses técnicas da referência num modelo completo:**
+   - `H_b < 0` em todo `w`, `H` de classe C² e côncava em todo ℝ;
+   - `FaNonpos` e a classe da nota 21 em toda ação;
+   - `σ ∈ [c, d + x]` e o crescimento quadrático;
+   - a folga no infinito: `H_∞(s_X) − K₁ ≤ EU_s(a) − δ₀`;
+   - a parede de verdade: `H_∞(s_X) > EU_s(a)`, o que também derruba `FarDistributionUnattractive`.
+3. **A formalização em Lean.** `IsSecondBest` é uma otimalidade global, e esta é a parte cara.
+
+### 27.6. Balanço
+
+O resíduo `gap_farDistributionAttractive` é, no papel, o caso de Chaigneau, Edmans e Gottlieb com um
+IC no infinito.
+
+- Há forte indício de que ele não é vazio: o fio da navalha local existe.
+- Se o modelo completo fechar, R1 como está formalizado é falso, mas só de forma não genérica.
+- As versões corretas são as que a árvore já prova sem `sorry`. Por exemplo, R1 vale com
+  `FarDistributionUnattractive` (`valuable_of_informative_of_routeFacts_of_farDist`) ou com a
+  tentação limitada pela folga.

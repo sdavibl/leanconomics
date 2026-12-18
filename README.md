@@ -168,6 +168,14 @@ Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
+**Suspeita sobre R1 (18/12 07:28; nota, seção 27; numérico, não formalizado).** A folha
+`gap_farDistributionAttractive` é, no papel, o caso de Chaigneau, Edmans e Gottlieb (*Games and
+Economic Behavior*, 2019): um sinal informativo sem valor porque dois ICs ativos têm o mesmo
+preço-sombra. Aqui o segundo IC está "no infinito", porque a folga `δ₀` da referência deixa
+folgadas as ações distantes atingidas. Um fio da navalha local existe numericamente
+(`notas/h79r1_knife_local.py`). Se o modelo completo fechar, R1 como está formalizado é falso, mas
+só de forma não genérica. Os corolários sem `sorry` acima são as versões corretas.
+
 ### O caso `gap_farActions` (`HolmstromProofs/H79R1FarActions.lean`)
 
 | Declaração | Papel | Status |

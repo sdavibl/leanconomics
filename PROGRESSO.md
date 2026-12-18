@@ -743,3 +743,24 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - **Verificado:** `lake build` passa (8606 jobs). Os `#print axioms` mostram que os lemas novos usam
   só `propext`, `Classical.choice` e `Quot.sound`. Os 27 asserts de dependência passam.
 - README e nota (seção 26) atualizados.
+
+## 2026-12-18 07:28 — Limite `H_∞`, literatura e fio da navalha local (nota, seção 27; numérico)
+
+- **Dicotomia `H_∞` (Neon):**
+  - o caso "finito abaixo de `c`" já é `CliffAtOrBelowMinPay`;
+  - o caso "`s` limitado e acima do penhasco" já é `SafeInformativeBand`;
+  - por Dini, só sobra a borda.
+  - No resíduo, o pagamento encosta no penhasco ou `s` é ilimitado.
+- **Literatura:** Chaigneau, Edmans e Gottlieb (*Games and Economic Behavior*, 2019) mostram que um
+  sinal informativo pode não ter valor quando dois ICs ativos têm o mesmo preço-sombra, e que isso
+  não é genérico. Com a folga `δ₀`, o segundo IC só pode estar no infinito: é o nosso resíduo.
+- **Duas paredes:** com massa de penhasco nas duas células `y`, o espalhamento de Holmström tem ganho
+  distante real `O(1/ln(1/Δ))`, embora a cota tangente exploda, e R1 vale. Um contraexemplo precisa
+  da parede numa célula só.
+- **Fio da navalha local:** existe numericamente (`notas/h79r1_knife_local.py`). Em 4 calibrações, o
+  contrato só-x é ótimo no problema relaxado com `y`: `y` tem valor local zero.
+- **Em aberto:**
+  - a otimalidade global (incluindo a região que fura a parede);
+  - as hipóteses técnicas num modelo completo;
+  - a formalização.
+- **Balanço:** R1, como está formalizado, provavelmente é falso, mas só de forma não genérica.
