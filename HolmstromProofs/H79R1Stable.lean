@@ -1,7 +1,7 @@
 /-
 `H79-R1` — a stable temptation profile: the signed tangent and a four-functional alternative.
 
-Mathematical notes: `notas/H79R1-gap-farActions.md`, sections 20 and 21.
+Mathematical notes: `notas/H79R1-gap-farActions.md`, sections 20, 21 and 23.
 
 `lcz_delta_le` (`H79R1ConeFar.lean`) bounds the change of a high action's utility under the
 reference's perturbation by `|σ_t − s|·coneWeight`, which throws away the cancellation between
@@ -14,7 +14,10 @@ states where the pay goes up and states where it goes down. Keeping the sign:
 
 `TemptationProfileStable q` (a **new case hypothesis, flagged**) asks that, over each pay band, the
 marginal temptation `∂H/∂w(s, b)·f_b` of the high actions be `T(b)·q + r_b` with `T(b) ≥ 0` and
-`∫ |r_b|` bounded. Then every test direction with `∫ η·q/U'(s) < 0` keeps the far actions out
+`∫ |r_b|` at most a constant times the utility slack `EU_s(a) − EU_s(b)` (since 18/12; the first
+version asked `∫ |r_b|` bounded, `TemptationProfileStableBounded`, which implies the present one,
+`temptationProfileStable_of_bounded`). Then every test direction with `∫ η·q/U'(s) < 0` keeps the
+far actions out
 (`lcs_far_excluded`), and the trichotomy becomes a **four-functional alternative**
 (`four_alternative`, Gordan in `ℝ³`): either a direction raises the agent's utility at `a`, keeps the
 first-order condition, lowers the principal's cost and has `∫ η·q/U'(s) < 0` (domination,
@@ -25,6 +28,7 @@ first-order condition, lowers the principal's cost and has `∫ η·q/U'(s) < 0`
 Declarations with the `lcs` prefix live in the reference's namespace, as in `H79R1Cliff.lean`.
 -/
 import HolmstromProofs.H79R1ConeRZero
+import HolmstromProofs.H79R1Slack
 
 open MeasureTheory Set Filter Topology
 
@@ -227,10 +231,12 @@ variable {Y : Type*} [MeasurableSpace Y]
 /-- **Stable temptation profile** (flagged: a new case hypothesis, not in the paper). A measurable
 `q ≥ 0`, integrable over each pay band `{s(x) ∈ [c + γ, m]}`, such that along the high actions the
 marginal temptation `∂H/∂w (s(x), b)·f(x, y, b)` is, over each band, a nonnegative multiple
-`T·q` of the **fixed** profile `q` up to a remainder whose integrated absolute value is bounded
-uniformly in the high actions `b ≥ a + ρ`. With `q = 0` this is `IntegratedTemptationBounded`
-without the absolute value inside; the interesting case is `T(b) → ∞`: the temptation explodes,
-but always with the same shape. -/
+`T·q` of the **fixed** profile `q` up to a remainder whose integrated absolute value is at most
+`C₀` times the utility slack `EU_s(a) − EU_s(b)` of the action, uniformly in the high actions
+`b ≥ a + ρ`. Since 18/12; the first version (`TemptationProfileStableBounded`, bounded remainder)
+implies this one (`temptationProfileStable_of_bounded`). With `q = 0` this is
+`TemptationSlackBounded` without the absolute value inside; the interesting case is `T(b)`
+growing faster than the slack: the temptation explodes, but always with the same shape. -/
 def TemptationProfileStable (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q : ℝ × Y → ℝ) :
     Prop :=
   AEStronglyMeasurable q M.ν ∧ (∀ᵐ p ∂M.ν, 0 ≤ q p) ∧
@@ -240,7 +246,41 @@ def TemptationProfileStable (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : �
       Integrable ({p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m}.indicator
         (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p)) M.ν ∧
       ∫ p, |{p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m}.indicator
+        (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p) p| ∂M.ν ≤
+        C₀ * (M.agentEU (payoffOnly s) a - M.agentEU (payoffOnly s) b)
+
+/-- The first version of `TemptationProfileStable` (17/12): the remainder is bounded uniformly in
+the high actions. -/
+def TemptationProfileStableBounded (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ)
+    (q : ℝ × Y → ℝ) : Prop :=
+  AEStronglyMeasurable q M.ν ∧ (∀ᵐ p ∂M.ν, 0 ≤ q p) ∧
+  ∀ γ m ρ : ℝ, 0 < γ → 0 < ρ →
+    Integrable ({p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m}.indicator q) M.ν ∧
+    ∃ C₀, ∀ b ∈ M.A, a + ρ ≤ b → ∃ T : ℝ, 0 ≤ T ∧
+      Integrable ({p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m}.indicator
+        (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p)) M.ν ∧
+      ∫ p, |{p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m}.indicator
         (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p) p| ∂M.ν ≤ C₀
+
+/-- A bounded remainder is at most a constant times the slack, which is at least `δ(ρ) > 0`
+(`AgentChoiceWellSeparated`): the first version of the stable profile implies the present one. -/
+lemma temptationProfileStable_of_bounded {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ}
+    {q : ℝ × Y → ℝ} (hsep : M.AgentChoiceWellSeparated s a)
+    (h : M.TemptationProfileStableBounded s a q) : M.TemptationProfileStable s a q := by
+  refine ⟨h.1, h.2.1, fun γ m ρ hγ hρ => ?_⟩
+  obtain ⟨hqi, C₀, hC₀⟩ := h.2.2 γ m ρ hγ hρ
+  obtain ⟨δ, hδ, hsep'⟩ := hsep ρ hρ
+  refine ⟨hqi, max C₀ 0 / δ, fun b hb hab => ?_⟩
+  obtain ⟨T, hT, hi, hle⟩ := hC₀ b hb hab
+  refine ⟨T, hT, hi, ?_⟩
+  have hsl : δ ≤ M.agentEU (payoffOnly s) a - M.agentEU (payoffOnly s) b := by
+    have := hsep' b hb (by rw [abs_of_nonneg (by linarith)]; linarith)
+    linarith
+  have hq : 0 ≤ max C₀ 0 / δ := div_nonneg (le_max_right _ _) hδ.le
+  calc _ ≤ max C₀ 0 := hle.trans (le_max_left _ _)
+    _ = max C₀ 0 / δ * δ := by field_simp
+    _ ≤ max C₀ 0 / δ * (M.agentEU (payoffOnly s) a - M.agentEU (payoffOnly s) b) :=
+        mul_le_mul_of_nonneg_left hsl hq
 
 /-- The profile divided by the marginal utility at `a`: `q / U'(s)`, with `U = H(·, a)`. -/
 noncomputable def stableWeight (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q : ℝ × Y → ℝ)
@@ -536,8 +576,9 @@ lemma lcs_delta_le {η : ℝ × Y → ℝ} {C : ℝ} {n : ℕ} (hηm : AEStrongl
     positivity
 
 /-- **Far actions are excluded under a stable profile**, for `t ≥ 0`, along a direction with
-`∫ η·q/U'(s) < 0`: the explosion `T(b)·q` of the temptation is paid by the direction itself, and the
-expansion error is absorbed by choosing `ε` small relative to `−∫ η·q/U'(s)`. -/
+`∫ η·q/U'(s) < 0`: the explosion `T(b)·q` of the temptation is paid by the direction itself, the
+expansion error is absorbed by choosing `ε` small relative to `−∫ η·q/U'(s)`, and the remainder,
+at most `C₀` times the slack of the action, costs at most half that slack for small `t`. -/
 lemma lcs_far_excluded {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q)
     {η : ℝ × Y → ℝ} {C : ℝ} {n : ℕ} (hηm : AEStronglyMeasurable η M.ν) (hC0 : 0 ≤ C)
     (hC : ∀ᵐ p ∂M.ν, |η p| ≤ C) (hn : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η p = 0)
@@ -568,18 +609,24 @@ lemma lcs_far_excluded {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s
   set C₀' : ℝ := max C₀ 0 with hC₀'
   have hC₀'0 : 0 ≤ C₀' := le_max_right _ _
   set C' : ℝ := K ^ 2 * C * (M.agentEU (payoffOnly s) a - M.H M.c a) with hC'
-  set Q : ℝ := |C'| + 2 * C * K * C₀' + C + 1 with hQ
+  set Q : ℝ := |C'| + C + 1 with hQ
   have hQpos : 0 < Q := by positivity
-  refine ⟨min (min (K⁻¹ ^ 2 / 2 / (C + 1)) t₀) (δ₀ / (2 * Q)), by positivity,
+  set P : ℝ := 2 * (2 * C * K * C₀') + 1 with hP
+  have hPpos : 0 < P := by positivity
+  refine ⟨min (min (min (K⁻¹ ^ 2 / 2 / (C + 1)) t₀) (1 / P)) (δ₀ / (4 * Q)), by positivity,
     fun t ht0 ht b hb hab => ?_⟩
   have hta : |t| = t := abs_of_nonneg ht0
   have ht1 : |t| * (C + 1) ≤ K⁻¹ ^ 2 / 2 := by
-    have := ht.trans ((min_le_left _ _).trans (min_le_left _ _))
+    have := ht.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_left _ _)))
     rw [hta]
     rwa [le_div_iff₀ (by linarith)] at this
   have ht₀' : |t| ≤ t₀ := by
-    rw [hta]; exact ht.trans ((min_le_left _ _).trans (min_le_right _ _))
-  have ht2 : Q * |t| ≤ δ₀ / 2 := by
+    rw [hta]
+    exact ht.trans ((min_le_left _ _).trans ((min_le_left _ _).trans (min_le_right _ _)))
+  have htP : t * P ≤ 1 := by
+    have := ht.trans ((min_le_left _ _).trans (min_le_right _ _))
+    rwa [le_div_iff₀ hPpos] at this
+  have ht2 : Q * |t| ≤ δ₀ / 4 := by
     have := ht.trans (min_le_right _ _)
     rw [hta]
     rw [le_div_iff₀ (by positivity)] at this
@@ -597,10 +644,11 @@ lemma lcs_far_excluded {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s
       linarith
     linarith
   have hsb := hsep b hb hab
+  have hCt : C * |t| ≤ Q * |t| :=
+    mul_le_mul_of_nonneg_right (by linarith [abs_nonneg C']) (abs_nonneg t)
   rcases lt_or_ge b a with hba | hba
   · have := H.far_below hηm hC0 hC hn ht1 hb hba
     have h1 : C' * |t| ≤ |C'| * |t| := mul_le_mul_of_nonneg_right (le_abs_self _) (abs_nonneg t)
-    have hKC : 0 ≤ 2 * C * K * C₀' := by positivity
     have h2 : (|C'| + C) * |t| ≤ Q * |t| :=
       mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg t)
     have e : ((n : ℝ) + 1) ^ 2 * C * |t| * (M.agentEU (payoffOnly s) a - M.H M.c a) =
@@ -613,23 +661,29 @@ lemma lcs_far_excluded {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s
     have hΔ := H.lcs_delta_le hηm hC hn ht0 ht1 hεpos.le hε1 (hexp t ht₀' ht1) hb hst.2.1 hT
       hI1 hI2 hri
     rw [← hL₄, ← hA₄] at hΔ
+    set S : ℝ := M.agentEU (payoffOnly s) a - M.agentEU (payoffOnly s) b with hS
+    have hS0 : δ₀ ≤ S := by rw [hS]; linarith
+    have hS0' : 0 ≤ S := by linarith
     have h3 : T * (L₄ + ε * A₄) ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hT hεA
     have h4' : 2 * C * K * ∫ p, |{p : ℝ × Y | s p.1 ∈ Icc (M.c + K⁻¹) (M.d + K)}.indicator
         (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p) p| ∂M.ν ≤
-        2 * C * K * C₀' :=
-      mul_le_mul_of_nonneg_left (hrC.trans (le_max_left _ _)) (by positivity)
+        2 * C * K * (C₀' * S) :=
+      mul_le_mul_of_nonneg_left
+        (hrC.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hS0')) (by positivity)
     have h5 : M.agentEU (SignalModel.auxGenPert (M.auxR1Shadow a) s η t) b -
-        M.agentEU (payoffOnly s) b ≤ 2 * C * K * C₀' * |t| := by
-      rw [hta]
+        M.agentEU (payoffOnly s) b ≤ t * (2 * C * K * (C₀' * S)) := by
       refine hΔ.trans ?_
-      have := mul_le_mul_of_nonneg_left (show T * (L₄ + ε * A₄) +
-        2 * C * K * ∫ p, |{p : ℝ × Y | s p.1 ∈ Icc (M.c + K⁻¹) (M.d + K)}.indicator
-          (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p) p| ∂M.ν ≤
-          2 * C * K * C₀' by linarith) ht0
+      exact mul_le_mul_of_nonneg_left (by linarith) ht0
+    have h7 : t * (2 * C * K * C₀') ≤ 1 / 2 := by
+      have e2 : t * P = 2 * (t * (2 * C * K * C₀')) + t := by rw [hP]; ring
       linarith
-    have h6 : (2 * C * K * C₀' + C) * |t| ≤ Q * |t| :=
-      mul_le_mul_of_nonneg_right (by linarith [abs_nonneg C']) (abs_nonneg t)
-    nlinarith
+    have h6 : t * (2 * C * K * (C₀' * S)) ≤ S / 2 := by
+      have e : t * (2 * C * K * (C₀' * S)) = (t * (2 * C * K * C₀')) * S := by ring
+      have h8 := mul_le_mul_of_nonneg_right h7 hS0'
+      rw [e]
+      linarith
+    clear h4' h3 hΔ hri hrC hI1 hI2 hexp
+    linarith
 
 /-- **Domination in case A under a stable profile** (one-sided `lc_dominates_caseA'`). -/
 lemma lcs_dominates_caseA (hRE : auxR1RouteE M s a) (hRI : auxR1RouteI M s a)
@@ -888,11 +942,11 @@ lemma lcs_spanned_payoffOnly {q : ℝ × Y → ℝ} {φ : ℝ → ℝ}
       linear_combination -hp - M.f p.1 p.2 a * e1
     exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left hγ₂)
 
-/-- A stable profile that vanishes a.e. gives `IntegratedTemptationBounded`: in the residual
-(`¬ IntegratedTemptationBounded`) every stable profile is non-trivial. -/
-lemma lcs_integratedTemptationBounded_of_zero {q : ℝ × Y → ℝ}
+/-- A stable profile that vanishes a.e. gives `TemptationSlackBounded`: in the residual
+(`¬ TemptationSlackBounded`) every stable profile is non-trivial. -/
+lemma lcs_temptationSlackBounded_of_zero {q : ℝ × Y → ℝ}
     (hst : M.TemptationProfileStable s a q) (hq : ∀ᵐ p ∂M.ν, q p = 0) :
-    M.IntegratedTemptationBounded s a := by
+    M.TemptationSlackBounded s a := by
   intro γ m ρ hγ hρ
   obtain ⟨-, C₀, hC₀⟩ := hst.2.2 γ m ρ hγ hρ
   refine ⟨C₀, fun b hb hab => ?_⟩
@@ -963,7 +1017,7 @@ lemma lcs_dominates_of_notSpanned (M : GeneralSignalModel Y) (hdens : M.Density)
     hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
   exact (H.lcs_dominates_or_spanned hRE hRI hst).resolve_right hsp
 
-/-- In the residual (`¬ IntegratedTemptationBounded`) a stable profile does not vanish a.e. -/
+/-- In the residual (`¬ TemptationSlackBounded`) a stable profile does not vanish a.e. -/
 lemma lcs_profile_nonzero (M : GeneralSignalModel Y) (hdens : M.Density)
     (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -976,14 +1030,14 @@ lemma lcs_profile_nonzero (M : GeneralSignalModel Y) (hdens : M.Density)
     (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
     (hreg : M.DiffUnderIntegralAt s a)
     (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
-    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hTS : ¬ M.TemptationSlackBounded s a)
     {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q) :
     ¬ ∀ᵐ p ∂M.ν, q p = 0 := by
   obtain ⟨D, hDA, hDc, hAD⟩ :=
     (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
   have H : AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb, hinterior, hband, hG,
     hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
-  exact fun hq => hIT (H.lcs_integratedTemptationBounded_of_zero hst hq)
+  exact fun hq => hTS (H.lcs_temptationSlackBounded_of_zero hst hq)
 
 end GeneralSignalModel
 

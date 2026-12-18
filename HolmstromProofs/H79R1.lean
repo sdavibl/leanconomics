@@ -197,9 +197,10 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
 the temptation is **not** bounded by the slack (`¬ TemptationSlackBounded`): over some pay band,
 the integrated temptation `∫ |∂H/∂w (s, b)|·f_b` of the high actions is not `O(EU_s(a) − EU_s(b))`.
 Together with `hSS`, two situations remain: **wandering temptation** (no stable profile at all)
-and **aligned temptation** (stable profiles exist and all are spanned), in both cases growing
-faster than the utility slack of the high actions. See `notas/H79R1-gap-farActions.md`,
-sections 21 and 22. -/
+and **aligned temptation** (stable profiles exist and all are spanned, none vanishes a.e. by
+`lcs_profile_nonzero`), in both cases growing faster than the utility slack of the high actions.
+Since 18/12 a stable profile only needs a remainder of the order of the slack, so `hSS` covers
+more profiles. See `notas/H79R1-gap-farActions.md`, sections 21, 22 and 23. -/
 theorem gap_temptationOutrunsSlack
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -231,9 +232,9 @@ theorem gap_temptationOutrunsSlack
 bounded by the slack (`TemptationSlackBounded`) closes it through the reference's trichotomy
 (`lct_dominates`, `H79R1Slack.lean`); otherwise it rests on `gap_temptationOutrunsSlack`. Here every
 stable temptation profile `q` (`TemptationProfileStable`: on each pay band, along the high
-actions, `∂H/∂w (s, b)·f_b = T(b)·q + r_b` with `T(b) ≥ 0` and `∫ |r_b|` bounded) has `q/U'(s)`
-almost everywhere in the span of `f_a`, `f_a' + κ f_a` and `mrs·f_a` (`StableProfileSpanned`).
-See `notas/H79R1-gap-farActions.md`, sections 21 and 22. -/
+actions, `∂H/∂w (s, b)·f_b = T(b)·q + r_b` with `T(b) ≥ 0` and `∫ |r_b| ≤ C₀·(EU_s(a) − EU_s(b))`)
+has `q/U'(s)` almost everywhere in the span of `f_a`, `f_a' + κ f_a` and `mrs·f_a`
+(`StableProfileSpanned`). See `notas/H79R1-gap-farActions.md`, sections 21, 22 and 23. -/
 theorem gap_stableSpanned
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)

@@ -40,7 +40,8 @@ Expected:
   `lcs_real_bound`, `lcs_weight_integrable`, `lcs_weight_integrableOn`, `lcs_delta_le`,
   `lcs_far_excluded`, `lcs_dominates_caseA`, `lcs_direction_or_certificate`, `lcs_not_score`,
   `lcs_certificate_cases`, `lcs_borch_dominates_or_spanned`, `lcs_dominates_or_spanned`,
-  `lcs_spanned_payoffOnly`, `lcs_integratedTemptationBounded_of_zero`, `lcs_dominates`,
+  `lcs_spanned_payoffOnly`, `lcs_temptationSlackBounded_of_zero`, `lcs_dominates`,
+  `temptationProfileStable_of_bounded`,
   `lcs_dominates_of_notSpanned`,
   `lcs_profile_nonzero` and the corollary `valuable_of_informative_of_routeFacts_of_stableProfile`,
   the slack bound (`H79R1Slack.lean`) `temptationSlackBounded_of_integrated`, `lct_far_excluded`,
@@ -247,7 +248,8 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_dominates_or_spanned
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_spanned_payoffOnly
 #print axioms
-  Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_integratedTemptationBounded_of_zero
+  Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_temptationSlackBounded_of_zero
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.temptationProfileStable_of_bounded
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates_of_notSpanned
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_profile_nonzero

@@ -46,6 +46,9 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   ações altas é `O(EU_s(a) − EU_s(b))`, toda direção limitada exclui as ações distantes, e a
 >   tricotomia da referência fecha R1 [provado em Lean]. Generaliza a tentação integrada limitada
 >   (seção 15) e o passo 1 da seção 21.6. Sobra a tentação que cresce mais rápido que a folga.
+> - **Perfil estável com resto da ordem da folga** (seção 23, 00:22 de 18/12). O resto do perfil
+>   estável pode crescer como a folga, não só ficar limitado; o perfil nulo é a seção 22
+>   [provado em Lean].
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -1901,3 +1904,31 @@ limitado), a cota da seção 21 dá, ao longo de uma direção com `∫ η q̃ <
 
 que fica abaixo de `folga(b)/2` para `t` pequeno. O perfil nulo `q = 0` é então exatamente
 `TemptationSlackBounded`.
+
+> Atualização (00:22 de 18/12): feito na seção 23.
+
+## 23. Perfil estável com resto da ordem da folga [00:22 de 18/12; provado em Lean]
+
+A combinação da seção 22.6 foi feita mudando a definição de `TemptationProfileStable`, que é
+nossa (seção 21), não da referência. A cota do resto passou de `∫ |r_b| ≤ C₀` para
+`∫ |r_b| ≤ C₀·(EU_s(a) − EU_s(b))`.
+
+- A versão antiga ficou como `TemptationProfileStableBounded` e implica a nova
+  (`temptationProfileStable_of_bounded`), porque a folga é pelo menos `δ(ρ) > 0`. Logo, todo
+  perfil estável da seção 21 continua estável, e o caso fechado só cresceu.
+- `lcs_far_excluded` foi refeito como na seção 22.1. O termo `T(b)·q` é pago pela direção
+  (`∫ η q̃ < 0`), e o resto custa no máximo `2CKC₀·t·folga(b) ≤ folga(b)/2` para `t` pequeno.
+- `lcs_integratedTemptationBounded_of_zero` virou `lcs_temptationSlackBounded_of_zero`: um perfil
+  estável nulo dá `TemptationSlackBounded`. `lcs_profile_nonzero` passou a usar
+  `¬ TemptationSlackBounded`.
+- A árvore não mudou de forma: `gap_noConeCover` → `gap_stableSpanned` →
+  `gap_temptationOutrunsSlack`. Mas a hipótese `hSS` ("todo perfil estável é gerado") vale agora
+  para mais perfis, e a folha ficou menor.
+
+Checagens [verificado]: `lake build` passa (8603 jobs); em `Checks.lean`, os lemas novos e
+renomeados usam só os três axiomas padrão, e as 18 asserções de dependência continuam passando.
+
+O que sobra em `gap_temptationOutrunsSlack`, com a definição nova:
+
+- tentação errante: nenhum `q` com `w_b = T(b)·q + O(folga(b))`;
+- tentação alinhada: todos esses `q` existem e são gerados, e nenhum é nulo.

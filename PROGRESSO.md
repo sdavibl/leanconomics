@@ -648,3 +648,14 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   [verificado].
 - **Não feito:** a combinação de perfil estável com resto da ordem da folga (nota, seção 22.6);
   o exemplo multiplicativo da seção 22.2 só no papel.
+
+## 2026-12-18 00:22 — Perfil estável com resto da ordem da folga (nota, seção 23)
+
+- `TemptationProfileStable` (definição nossa) passou a pedir `∫ |r_b| ≤ C₀·(EU_s(a) − EU_s(b))`
+  em vez de `∫ |r_b| ≤ C₀`. A versão antiga virou `TemptationProfileStableBounded` e implica a
+  nova (`temptationProfileStable_of_bounded`) [verificado].
+- `lcs_far_excluded` refeito com a folga da própria ação [verificado].
+  `lcs_integratedTemptationBounded_of_zero` virou `lcs_temptationSlackBounded_of_zero`.
+- A folha `gap_temptationOutrunsSlack` ficou menor: a hipótese "todo perfil estável é gerado"
+  vale para mais perfis.
+- `lake build` passa (8603 jobs). `Checks.lean`: 18 asserções passam [verificado].
