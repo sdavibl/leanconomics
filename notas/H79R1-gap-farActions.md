@@ -2507,4 +2507,151 @@ o multiplicador da parede só-x, `μ` o do IC local e `p = (1 − r)P₀`:
    ações logo antes do penhasco ficam baratas de implementar e, com dois resultados, produtivas. É a
    tensão que derrubou as calibrações da seção 27 e a primeira tentativa de dois resultados.
 
-O teste com dois resultados está em `notas/h79r1_knife2o.py` (em andamento).
+O teste com dois resultados está em `notas/h79r1_knife2o.py`.
+
+### 28.4. Dois resultados: o que a estrutura força [08:50 de 18/12; papel + numérico]
+
+**O modelo** (`notas/h79r1_knife2o.py`):
+
+- `P₀(b) = L(k_L(b + sh))`, com `L` a logística decrescente;
+- `r(b)` como antes, com `c₃` pequeno (`c₃ = 1` deixa `y` muito informativo longe de `a = 0`, e `W_y`
+  ganha em `a' ≈ 0,78`; com `c₃ = 0,02` isso some);
+- `V'` sobe em torno de `0`, fica num platô até `b_hi` e cai (`vshape = 2`);
+- com `k_L ≤ 1`, `P₀(b) Φ(w₀, b)` não vai a zero, e a parede em `(0,1)` dissuade de verdade;
+- `H̄` é escolhido para que o contrato só-x na parede implemente `a = 0`.
+
+**Fatos de papel (dois resultados, `a' < t₀`):**
+
+1. **Só-x prende a ação.** Com `u₀` e `u_X` fixados pela participação e pela condição de primeira ordem,
+   `u₀ = φ(a') = H̄ + V(a') − P_X(a') s(a')`, com `s = V'/|P₀'|`.
+2. **A segunda ordem escolhe o lado da parede.** `s'(0) = −EU''(0)/|P₀'(0)|`. Logo `EU''(0) < 0` força
+   `s'(0) > 0` e `φ'(0) = −P_X s'(0) < 0`. A parede (`u₀ ≤ v̄`) impede o principal de implementar uma
+   ação **menor**: o ótimo relaxado está em `a_r < 0`.
+3. **`R_x` tem forma fechada.** `R_x` é viável em `a'` se e só se `V'(a')/(V_∞ − V(a')) ≤ |P₀'/P₀|(a')`
+   (sem `Φ_∞`); o nível dos salários não importa.
+4. **A fuga distante do mundo `y`.** `q = rP₀` some mais depressa que `P₀`. Com `σ(0,0)` baixo, a célula
+   `(0,0)` vira um sinal quase perfeito de "não longe": o principal implementa uma ação distante
+   `b* ≈ 18` quase pelo custo de primeiro-melhor. No só-x isso é impossível, porque `P₀` decai só
+   exponencialmente e o supremo não é atingido.
+5. **Para bloquear a fuga 4,** o valor de primeiro-melhor das ações distantes tem de ficar abaixo de
+   `Π*`. Com a parede real (`s_X > w_far`, em que `u(w_far) − V_∞ − Φ_∞(w_far) = H̄`), isso exige
+   `X < (w_far − w₀) − (P_X/P₀)(s_X − w_far)`: o produto tem de ser menor que o espalhamento salarial.
+
+**O melhor candidato até aqui:**
+
+- calibração: `k_L = 0,5`, `κ = 0,7`, `X = 1`, `A = 0,08`, `v̄ = −1,3`, `b_hi = 1,2`, `t₀ = 0,8`,
+  `c₃ = 0,02`;
+- fio: `β = 0,029`, Hessiana negativa, folga `0,0012`, margem distante `+0,18`;
+- primeira ordem: `W_y = Π*` só em `a' = 0`; `R_x = Π* − 0,037`; `R_y = Π* − 0,026`;
+- **força bruta global:** o só-x fecha, mas `y` ganha `+0,33` pela fuga 4 (`b* ≈ 18`, salários
+  `(−1,5; 0,25; 0,25)`).
+
+Nas varreduras, nenhuma calibração no fio bloqueia a fuga 4 com a parede real. A seção 28.5 mostra
+por quê, e a 28.6 mostra a saída: o piso salarial `c`.
+
+### 28.5. O fio força `X > s_X − w₀`, e então a fuga distante vence sem piso [08:50 de 18/12; papel]
+
+**A conta.** Na família da parede (`u₀₁ = v̄`, participação e condição de primeira ordem ativas),
+derive o valor em `a' = 0`. Com `c(v) = −ln(−v)` (o salário que entrega a utilidade `v`):
+
+- `Π_y'(0) = A₀ − B·θ`, em que:
+  - `A₀ = P_X'(0)·(X − (s_X − w₀))` é o ganho de subir a ação com os salários fixos;
+  - `B = P₀ P_X K D / P₀' > 0`, com `K = −EU''(0) > 0` (segunda ordem do agente) e
+    `D = c'(v̄) − c'(u_X) < 0` (`c` convexa e `v̄ < u_X`);
+  - `θ = P₀' / (P₀' + ρ P₀ P_X)`, com `ρ = (ln r)'(0) = −β(1 − r₀)`. Para `β > 0`, `θ ∈ (0, 1)`.
+- O só-x é o caso `θ = 1`: `Π_r'(0) = A₀ − B`.
+
+**Fato 1 (o fio).** O fio é `A₀ = B·θ > 0`. Logo `X > s_X − w₀`: o produto excede o espalhamento
+salarial do contrato vigente.
+
+**Fato 2 (duas paredes não têm fio).** Se a célula `(0,0)` também fosse parede, a família com
+`u₀₀ = v̄` teria `θ₀` com `ρ₁ = (ln(1 − r))'(0)` no lugar de `ρ`. As duas inclinações nulas pedem
+`ρ = ρ₁`, isto é, `r'(0) = 0`: `β = 0`, e `y` não informa nada em `a`.
+
+**Fato 3 (a fuga vence sem piso).** A parede real dá `s_X > w_far`. O primeiro-melhor distante vale
+`X − w_far`, e:
+
+- `Far − Π* = P₀ (X − (w_far − w₀)) + P_X (s_X − w_far)`;
+- com o fato 1, `Far − Π* > s_X − w_far > 0`.
+
+Isso explica a busca aleatória: das 448 calibrações no fio que chegaram ao teste da fuga, nenhuma
+passou. Também explica a primeira busca, sem fio: as calibrações que bloqueavam a fuga tinham `A₀ < 0`,
+e a inclinação `A₀ − Bθ` nunca zerava.
+
+### 28.6. O piso salarial bloqueia a fuga: um contraexemplo numérico a R1 [08:54 de 18/12; numérico]
+
+**A observação.** `InClass` (na referência, `NonseparableSignalModel.lean`) pede
+`σ(x, y) ∈ [c, d + x]` q.c. **também para o σ que domina**. A fuga 4 paga `σ(0,0)` bem abaixo de
+`w₀` (na força bruta, `−1,5` contra `w₀ = −0,26`). Com o piso `c = w₀ − cf` e `cf` pequeno, a célula
+`(0,0)` só pune as ações baixas com `q(b)·[u(w) − u(c) + Φ(c, b) − Φ(w, b)]`. Com `r₀` pequeno, a
+massa `q(0) = r₀ P₀(0)` também é pequena, e a punição não segura o agente longe das ações baixas.
+
+`¬CliffAtOrBelowMinPay` continua valendo: basta um `w ∈ (c, w₀]`, onde `H(w, ·)` é ilimitada
+inferiormente.
+
+**O candidato.**
+
+- calibração: a da seção 28.4 com `r₀ = 0,05` e `cf = 0,01` (`c = w₀ − 0,01`); `d` grande;
+- `ν` é a contagem nos três pontos `(0,0)`, `(0,1)` e `(X,0)`;
+- fio: `β = 0,0151`, `Π_y''(0) = −0,255`, `dΠ_y/du₀₁ = +0,0107` na parede;
+- contrato vigente: `s(0) = w₀ = −0,2624`, `s(X) = 0,4152`, `Π* = 0,423587`;
+- folga: `EU(0) − EU(b) ≥ 0,0085·b²` para `|b| ≤ 3`; `EU(−∞) = −1,30 < EU(0) = −1,1385`;
+  `EU(+∞) = −∞`; margem distante `+0,18` (a parede é real).
+
+**Testes globais** (`notas/h79r1_knife2o.py ... cf=0.01 r0=0.05`; a reavaliação contínua e os
+reinícios estão em `notas/h79r1_knife2o_check.py`):
+
+| teste | resultado |
+|---|---|
+| força bruta só-x (81 e 121 salários) | `Π*` exato, no contrato vigente |
+| força bruta com `y`, 81 salários | `Π*` exato, no contrato vigente |
+| força bruta com `y`, 121 salários até `s_X + 3` | `Π*` exato; ações `a' ≥ 0,5`: `−0,073` |
+| força bruta com `y`, 201 salários | `+3·10⁻⁶` em `a' = −0,0225`: artefato da grade de ações (abaixo) |
+| `W_y` convexo (passo `0,002` perto de `0`) | `Π*` só em `a' = 0` |
+| `R_x` e `R_y` convexos | `−0,037` e `−0,0355` |
+| 300 reinícios + Nelder–Mead em `(s₀₀, s₀₁, s_X)` | todos abaixo de `Π*` (o melhor, tipo `R_y`: `−0,035`) |
+
+O `+3·10⁻⁶` da grade de 201 salários: reavaliado com a melhor resposta contínua do agente, o mesmo
+contrato leva a `b* = −0,026` (não `−0,0225`) e o principal fica `1,5·10⁻⁴` **abaixo** de `Π*`.
+
+**Robustez** (força bruta com 81 salários até `s_X + 2`): para `r₀ ∈ {0,02; 0,05; 0,1; 0,2}` e
+`cf ∈ {0,01; 0,03; 0,1; 0,3}` (sete combinações), `y` nunca melhora, e as ações distantes perdem
+de `0,016` a `0,080`. Com `r₀ = 0,5` e `cf = 0,05`, a fuga ainda vence (`+0,197`).
+
+**As hipóteses de `valuable_of_informative`, conferidas no papel:**
+
+- `Density`, `DerivsWellDefined` (`A = ℝ`), `DiffUnderIntegralAt` e `ZeroFreeAlongActions` (`q`, `p` e
+  `P_X` positivos): resultados finitos e funções suaves;
+- `FaNonpos`: `P₀' < 0`;
+- `InFootnote21Class`: (16) falha em **toda** ação, porque `ℓ₀₀ − ℓ₀₁ = −(β + 3c₃b²) ≠ 0`;
+- `PrincipalConcave` e `PrincipalMarginalUtilityPos`: `G(z) = z`;
+- `AgentRiskAverse`: `u` é estritamente côncava e `Φ(·, b)` é convexa em `w`;
+- `MarginalDisutilityPos`: `H_b = −V' − Φ_b < 0`, com `V' > 0` em todo `b`;
+- `AgentMarginalUtilityPosAt` e `AgentMarginalUtilityDifferentiableAt`: `H_w = u' − Φ_w > 0`, e `H` é
+  suave;
+- `StrictlyInsideBand`: `c < w₀` e `d` grande;
+- `hsep`, `hquad`, `hquadlb` e `hunique`: pela folga acima;
+- `IsInformative`: `r(a)/(1 − r(a))` varia com `a`, então não há fatoração `g(x, y)·h(x, a)`;
+- `IsSecondBest`: força bruta só-x e as famílias fechadas da seção 28.4.
+
+**Em que folha da árvore o modelo cai** (consistência: se caísse num ramo provado, a numérica estaria
+errada):
+
+- `¬FarDistributionUnattractive` e `¬PayCeilingUnattractive`: `H(s_X, B) ↓ L > EU(0)` (margem `+0,18`);
+- `¬BelowCliffMass`: na faixa `[c, w₀ + ε]`, `H(w₀ + ε, b)` é finita, e `P₀(b) → 0`;
+- `¬IntegratedTemptationBounded`, `¬TemptationSlackBounded` e a falta de majorante: a tentação em
+  `w₀` cresce como `e^{(1+λ−k_L)b}`, e a folga só como `e^{(1−k_L)b}`;
+- ramos do cone e do perfil estável: para `Z` igual às células de `x = 0`, o certificado de Farkas
+  `ψ₂ = 0`, `ψ₃ = 1`, `ψ₁ = −mrs(X)` existe, porque `mrs(0) < mrs(X)`. Os outros `Z` e os perfis
+  estáveis não foram conferidos um a um. O fio é, por construção, o KKT com o IC no infinito, que é o
+  que esses certificados descrevem.
+
+**Conclusão (numérica, não é prova em Lean).** No fio da navalha, com piso salarial perto do
+penhasco e célula `(0,0)` rara, `y` é informativo e não tem valor: **R1, como está formalizado, é
+falso**, de forma não genérica (Chaigneau, Edmans e Gottlieb, com o IC no infinito). Então
+`gap_farDistributionAttractive` não pode ser provado sem hipótese extra.
+
+As versões corretas já provadas sem `sorry` continuam de pé, por exemplo com
+`FarDistributionUnattractive` (`valuable_of_informative_of_routeFacts_of_farDist`), que este modelo viola.
+Provar o contraexemplo em Lean pediria a otimalidade global (`IsSecondBest`) com funções
+transcendentes. Isso é caro.

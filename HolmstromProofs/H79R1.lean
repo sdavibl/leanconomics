@@ -177,7 +177,9 @@ The lemmas below carry **all** the hypotheses of R1 (the same as
 also carry `RouteE` and `RouteI` themselves. Until 17/12 they also carried a witness
 `hpay : RouteEIWitness` (bounded payoff, local likelihood-ratio bound, bounded utility or
 uniformly integrable upper tail, with an integrable principal); no proved lemma used it, so it was
-dropped and the open lemmas became more general. No open lemma is known to be false. -/
+dropped and the open lemmas became more general. Since 18/12 `gap_farDistributionAttractive` has a
+**numerical** counterexample (section 28.6 of `notas/H79R1-gap-farActions.md`: a two-outcome cliff
+model on the knife edge, with a pay floor just below the cliff); it is not formalized. -/
 
 /-- `RouteE` and `RouteI` from a bounded payoff (reference), from a local likelihood-ratio bound,
 or from a bounded utility near `a` with an integrable principal (`H79R1Unbounded.lean`). -/
@@ -205,7 +207,13 @@ moreover the far outcome distributions are **not** unattractive at any fixed act
 (`¬ FarDistributionUnattractive`, `hFD`): for every action `B ≥ a` and every `κ > 0` some action
 `b ≥ B` has `∫ H(s, B)·f_b > EU_s(a) − κ` (or that integral is not integrable). With
 `MarginalDisutilityPos` this is necessary for a far action to stay tempting under the
-perturbation, beyond first order (section 26 of `notas/H79R1-gap-farActions.md`). -/
+perturbation, beyond first order (section 26 of `notas/H79R1-gap-farActions.md`).
+
+**Numerically false** (section 28.6 of the note, 18/12): in a two-outcome cliff model on the
+knife edge, with a pay floor `c` just below the cliff and a rare cell `(0,0)`, no `(σ, a')`
+beats the payoff-only contract. So this leaf, and R1 as formalized, need an extra hypothesis; the
+proved corollaries (e.g. `valuable_of_informative_of_routeFacts_of_farDist`) are the correct
+versions. -/
 theorem gap_farDistributionAttractive
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)

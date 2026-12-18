@@ -785,3 +785,27 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - **Ressalva na 27.3:** "duas paredes não bastam" vale só para a forma do penhasco do Neon.
 - **Próximo:** dois resultados (proporções alinhadas), com `R_x` inviável perto do ótimo e `β`
   pequeno (`notas/h79r1_knife2o.py`, em andamento).
+
+## 2026-12-18 08:54 — Contraexemplo numérico a R1 (nota, seções 28.4 a 28.6; numérico)
+
+- **Dois resultados sem piso falham** (seção 28.4): `y` implementa uma ação distante (`b* ≈ 18`)
+  quase pelo custo de primeiro-melhor, porque a massa de `(0,0)` some mais depressa que `P₀`.
+- **Por quê, no papel** (seção 28.5):
+  - na família da parede, `Π_y'(0) = A₀ − Bθ`, com `A₀ = P_X'·(X − (s_X − w₀))`, `B > 0` e
+    `θ ∈ (0, 1)`;
+  - o fio força `X > s_X − w₀`, e com a parede real (`s_X > w_far`) a fuga distante vence por
+    mais de `s_X − w_far`;
+  - com duas paredes o fio pede `β = 0`.
+- **O piso salarial salva o modelo** (seção 28.6):
+  - `InClass` também restringe o `σ` que domina;
+  - com `c = w₀ − 0,01` e a célula `(0,0)` rara (`r₀ = 0,05`), a fuga fica bloqueada.
+- **Testes globais:**
+  - força bruta (81, 121 e 201 salários), programas convexos por ação e 300 reinícios de
+    Nelder–Mead: nada supera `Π*`;
+  - o `+3·10⁻⁶` da grade fina é artefato: com melhor resposta contínua, `−1,5·10⁻⁴`;
+  - robusto em sete combinações de `r₀` e `cf`.
+- **Hipóteses:** as de `valuable_of_informative` foram conferidas no papel. O modelo cai, no papel, em
+  `gap_farDistributionAttractive`.
+- **Conclusão:** R1, como está formalizado, é falso de forma não genérica (numérico, não está em Lean).
+  As versões com hipótese extra provadas sem `sorry` continuam valendo.
+- **Script novo:** `notas/h79r1_knife2o_check.py` (reavaliação contínua e reinícios). README atualizado.

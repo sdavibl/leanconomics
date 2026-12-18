@@ -17,7 +17,12 @@ Hbar is chosen so that the x-only contract on the wall (u0 = vbar) implements a 
   y: W_y adds u(0,1) <= vbar;  R_y adds L <= EU(a') (participation may be slack).
 The knife: beta is tuned so that the y-world family on the wall is stationary at a' = 0.
 
-Run: python -I notas/h79r1_knife2o.py [name=value ...]   (mode=conv | brute | dense)
+The minimum pay c = w0 - cf binds every contract, the dominating ones included (InClass); with cf small and
+r0 small the far escape of section 28.5 is blocked (section 28.6).
+
+Run: python -I notas/h79r1_knife2o.py [name=value ...]   (mode=conv | brute)
+Candidate of section 28.6: vshape=2 tau=0.15 t0=0.8 t1=1.1 b_hi=1.2 kL=0.5 kap=0.7 sh=0.0 X=1.0 A=0.08
+  vbar=-1.3 c3=0.02 a_lo=-6 cf=0.01 r0=0.05 mode=brute ngrid=121 wtop=3.0
 """
 import math
 import sys
@@ -26,7 +31,8 @@ import numpy as np
 from scipy.optimize import brentq, minimize, minimize_scalar
 
 P = dict(kL=1.0, sh=0.0, X=2.0, A=0.2, tau=0.15, b_lo=-1.0, b_hi=1.0, vbar=-1.5, r0=0.5, c3=1.0, beta=0.5,
-         g=6.0, lam=2.0, t0=1.0, t1=1.5, ngrid=81, mode=0)
+         g=6.0, lam=2.0, t0=1.0, t1=1.5, ngrid=81, mode=0, vshape=0, kap=1.5, a_lo=-2.0, cf=99.0)
+# cf: the minimum pay is c = w0 - cf (InClass: every contract pays in [c, d + x]; d is taken large)
 MODES = {"conv": 1, "brute": 2, "dense": 3}
 for arg in sys.argv[1:]:
     k_, v_ = arg.split("=")
@@ -35,6 +41,8 @@ for arg in sys.argv[1:]:
 u = lambda w: -np.exp(-w)
 uinv = lambda v: -np.log(-v)
 cst = lambda v: -np.log(-v)          # wage that delivers utility v (the principal's cost)
+cfloor = lambda: float(uinv(P["vbar"])) - P["cf"]          # the minimum pay c
+ufloor = lambda: max(float(u(cfloor())), -60.0)           # its utility (-60: no floor)
 
 
 def fns(b):
@@ -57,18 +65,44 @@ def _sp(t):
     return np.logaddexp(0.0, t)                      # softplus, the primitive of _S
 
 
+_VT = {}
+
+
+def _ramp_dV(b):
+    if P["vshape"] == 2:          # logistic rise through 0 (V'(0) = A), plateau 2A until b_hi, cut
+        return 2 * P["A"] * _S(P["kap"] * b) * _S((P["b_hi"] - b) / P["tau"])
+    return P["A"] * np.exp(P["kap"] * b) * _S((P["b_hi"] - b) / P["tau"])
+
+
+def _ramp_table():
+    key = (P["A"], P["kap"], P["b_hi"], P["tau"], P["vshape"])
+    if _VT.get("key") != key:
+        bb = np.linspace(-25.0, 45.0, 140001)
+        d = _ramp_dV(bb)
+        _VT.update(key=key, b=bb, V=np.concatenate([[0.0], np.cumsum(0.5 * (d[1:] + d[:-1]) * (bb[1] - bb[0]))]))
+    return _VT
+
+
 def dV(b):
-    """plateau: about A on [b_lo, b_hi], vanishing on both sides at scale tau."""
+    """vshape 0: plateau, about A on [b_lo, b_hi]; vshape 1: ramp A e^{kap b}, cut after b_hi;
+    vshape 2: logistic rise 2A S(kap b), cut after b_hi."""
     b = np.asarray(b, float)
+    if P["vshape"] in (1, 2):
+        return _ramp_dV(b)
     return P["A"] * (_S((b - P["b_lo"]) / P["tau"]) - _S((b - P["b_hi"]) / P["tau"]))
 
 
 def V(b):
     b = np.asarray(b, float)
+    if P["vshape"] in (1, 2):
+        t = _ramp_table()
+        return np.interp(b, t["b"], t["V"])
     return P["A"] * P["tau"] * (_sp((b - P["b_lo"]) / P["tau"]) - _sp((b - P["b_hi"]) / P["tau"]))
 
 
 def Vinf():
+    if P["vshape"] in (1, 2):
+        return float(_ramp_table()["V"][-1])
     return P["A"] * (P["b_hi"] - P["b_lo"])
 
 
@@ -83,7 +117,7 @@ def xonly(a):
     spread = dV(a) / np.abs(f["dP0"])
     u0 = Hbar() + V(a) - f["PX"] * spread
     uX = u0 + spread
-    ok = uX < 0
+    ok = (uX < 0) & (u0 >= ufloor())
     val = P["X"] * f["PX"] - (f["P0"] * cst(np.where(ok, u0, -1.0)) + f["PX"] * cst(np.where(ok, uX, -1.0)))
     Rfeas = dV(a) / (Vinf() - V(a)) <= np.abs(f["dP0"] / f["P0"])
     return np.where(ok, val, -np.inf), u0, uX, Rfeas
@@ -111,7 +145,7 @@ def knife():
         P["beta"] = beta
         return (y_wall(h, vb)[0] - y_wall(-h, vb)[0]) / (2 * h)
 
-    grid = np.linspace(0.001, 8, 400)
+    grid = np.geomspace(0.001, 40.0, 500)
     vals = [slope(b) for b in grid]
     roots = [brentq(slope, grid[i], grid[i + 1]) for i in range(len(grid) - 1)
              if np.isfinite(vals[i]) and np.isfinite(vals[i + 1]) and vals[i] * vals[i + 1] < 0]
@@ -135,15 +169,20 @@ def y_region(a, reg):
     Va, dVa, Hb, vb = float(V(a)), float(dV(a)), Hbar(), P["vbar"]
     cons = [dict(type="ineq", fun=lambda u: pr @ u - Va - Hb),
             dict(type="eq", fun=lambda u: dpr @ u - dVa)]
-    if reg == "W_y":
+    if reg.endswith("x"):
+        cons.append(dict(type="eq", fun=lambda u: u[0] - u[1]))
+    if reg.startswith("W"):
         cons.append(dict(type="ineq", fun=lambda u: vb - u[1]))
     else:
-        cons.append(dict(type="ineq", fun=lambda u: (pr @ u - Va) - (u[2] - Vinf())))
+        # the far limit when s(0,1) > w0: H(sX, inf) = u(sX) - V_inf - Phi(sX, inf)
+        cons.append(dict(type="ineq",
+                         fun=lambda u: (pr @ u - Va) - (u[2] - Vinf() - min(Phi_inf(float(cst(u[2]))), 1e6))))
+        cons.append(dict(type="ineq", fun=lambda u: u[1] - vb))    # R: s(0,1) above the cliff
     cost = lambda u: float(pr @ cst(u))
     best = (-np.inf, None)
     for u_init in ([vb, vb, -0.4], [vb - 0.5, vb + 0.3, -0.5], [vb - 1.5, -0.6, -0.7], [-0.5, -0.5, -0.3]):
         sol = minimize(cost, np.array(u_init, float), method="SLSQP", constraints=cons,
-                       bounds=[(-60, -1e-6)] * 3, options=dict(maxiter=600, ftol=1e-13))
+                       bounds=[(ufloor(), -1e-6)] * 3, options=dict(maxiter=600, ftol=1e-13))
         viol = max([0.0] + [-c_["fun"](sol.x) for c_ in cons if c_["type"] == "ineq"]
                    + [abs(c_["fun"](sol.x)) for c_ in cons if c_["type"] == "eq"])
         if viol > 1e-7:
@@ -162,6 +201,15 @@ DT = T[1] - T[0]
 def chi(t):
     z = np.clip((t - P["t0"]) / (P["t1"] - P["t0"]), 0, 1)
     return z * z * z * (10 - 15 * z + 6 * z * z)
+
+
+def Phi_inf(w):
+    """Phi(w, +inf): finite for w > w0, +inf for w <= w0."""
+    w0 = uinv(P["vbar"])
+    if w <= w0:
+        return np.inf
+    integ = P["g"] * chi(T) * np.exp(T) * np.logaddexp(0.0, -(w - w0) * np.exp(P["lam"] * T))
+    return float(np.sum(0.5 * (integ[1:] + integ[:-1])) * DT)
 
 
 def tables():
@@ -202,14 +250,21 @@ def main():
     PiStar = float(xonly(0.0)[0])
     print(f"Hbar={Hb:.5f}  Pi*={PiStar:.6f}  P0(0)={float(f0['P0']):.3f}  l0(0)={float(f0['dP0'] / f0['P0']):.3f}  "
           f"V'(0)/(V_inf-V(0))={float(dV(0.0) / (Vinf() - V(0.0))):.3f}")
-    a_g = np.round(np.arange(-2.0, 0.951, 0.005), 10)
+    # far first best: with y the far actions can be implemented at (almost) first-best cost, because
+    # q = r P0 dies faster than P0 (the cell (0,0) is an almost perfect signal of 'not far')
+    w0_ = uinv(vb)
+    gfar = lambda w: float(u(w)) - Vinf() - min(Phi_inf(w), 1e6) - Hb
+    w_far = brentq(gfar, w0_ + 1e-9, 20.0) if gfar(20.0) > 0 > gfar(w0_ + 1e-9) else np.nan
+    print(f"far first best: wage {w_far:.4f}, value {P['X'] - w_far:.6f} (excess {P['X'] - w_far - PiStar:+.4f})")
+    a_top = P["t0"] - 0.005          # the first-order families ignore Phi: only valid for a' < t0
+    a_g = np.round(np.arange(P["a_lo"], a_top, 0.005), 10)
     val, u0, uX, Rf = xonly(a_g)
     Wf = u0 <= vb + 1e-12
     ar = a_g[np.argmax(val)]
     print(f"x-only relaxed argmax a_r={ar:.3f} (value {val.max():.6f}); "
           f"W_x best {val[Wf].max():.6f} at a'={a_g[Wf][np.argmax(val[Wf])]:.3f}; "
           + (f"R_x best {val[Rf].max():.6f} at a'={a_g[Rf][np.argmax(val[Rf])]:.3f} "
-             f"(R_x feasible for a' <= {a_g[Rf].max():.3f})" if Rf.any() else "R_x infeasible on [-2, 0.95]"))
+             f"(R_x feasible for a' <= {a_g[Rf].max():.3f})" if Rf.any() else "R_x infeasible on [-2, t0)"))
     ks = knife()
     good = [k for k in ks if k[1] < 0 and k[2] > 0]
     for bt, Faa, Fv in ks:
@@ -232,9 +287,11 @@ def main():
           f"slack(|b|>=0.3)={EU[i0] - EU[far].max():.5f} EU(30)={EU[-1]:.4f}; "
           f"far limit with s01=w0+: margin {EUup[-1] - EU[i0]:+.4f}")
     if P["mode"] == 1:
-        for reg in ("W_y", "R_y"):
+        for reg in ("R_x", "W_y", "R_y"):
             best = (-np.inf, None, None)
-            for a in np.arange(-1.0, 0.951, 0.025):
+            a_list = np.unique(np.round(np.concatenate([np.arange(P["a_lo"], a_top, 0.025),
+                                                        np.arange(-0.1, 0.1, 0.002)]), 10))
+            for a in a_list:
                 v, x = y_region(a, reg)
                 if v > best[0]:
                     best = (v, a, x)
@@ -245,7 +302,10 @@ def main():
                       f"wages={np.round(cst(best[2]), 4)}")
     if P["mode"] == 2:
         n = int(P["ngrid"])
-        wg = np.unique(np.concatenate([np.linspace(-1.5, sX + 1.0, n), [w0, sX]]))
+        wlo = max(-1.5, cfloor())
+        whi = sX + P.get("wtop", 1.0)
+        wg = np.unique(np.concatenate([np.linspace(wlo, whi, n), [w0, sX]]))
+        print(f"minimum pay c={cfloor():.4f} (w0={w0:.4f}); wage grid [{wlo:.4f}, {whi:.4f}]")
         Hw = H_tab(wg)
         X = P["X"]
         best = (-1e9, None)
@@ -260,6 +320,7 @@ def main():
         print(f"x-only brute force: best {best[0]:.6f} at (s0,sX,a')={tuple(round(float(t), 4) for t in best[1])}; "
               f"excess {best[0] - PiStar:+.2e}")
         best = (-1e9, None)
+        bestfar = (-1e9, None)          # the best contract implementing a' >= 0.5 (away from the knife)
         for i in range(len(wg)):
             for j in range(len(wg)):
                 EUm = (f["q"] * Hw[i] + f["p"] * Hw[j])[None, :] + f["PX"][None, :] * Hw
@@ -269,8 +330,15 @@ def main():
                 l = np.argmax(v)
                 if v[l] > best[0]:
                     best = (v[l], (wg[i], wg[j], wg[l], Bs[k[l]]))
+                vf = np.where(Bs[k] >= 0.5, v, -1e9)
+                l = np.argmax(vf)
+                if vf[l] > bestfar[0]:
+                    bestfar = (vf[l], (wg[i], wg[j], wg[l], Bs[k[l]]))
         print(f"y brute force: best {best[0]:.6f} at (s00,s01,sX,a')="
               f"{tuple(round(float(t), 4) for t in best[1])}; excess {best[0] - PiStar:+.2e}")
+        if bestfar[1] is not None:
+            print(f"y brute force, a' >= 0.5: best {bestfar[0]:.6f} at (s00,s01,sX,a')="
+                  f"{tuple(round(float(t), 4) for t in bestfar[1])}; excess {bestfar[0] - PiStar:+.2e}")
 
 
 if __name__ == "__main__":

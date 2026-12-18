@@ -102,8 +102,9 @@ Os critérios foram menor árvore de dependências e menor risco técnico.
 
 ## Etapa 2 — Viabilidade de R1
 
-**Enunciado.** Não encontrei contraexemplo para `valuable_of_informative` sob as hipóteses exatas
-formalizadas. Ele continua sendo tratado como verdadeiro.
+**Enunciado.** Desde 18/12 08:54 há um **contraexemplo numérico** a `valuable_of_informative` sob as
+hipóteses exatas formalizadas (nota, seção 28.6). Ele é não genérico e não está provado em Lean. Ver
+"Contraexemplo numérico a R1", abaixo da tabela da etapa 3.
 
 **A rota da referência não fecha o caso geral.** Os três fatos usados pela prova do regime
 limitado **não** decorrem das hipóteses de R1:
@@ -142,7 +143,7 @@ geral exige argumentos novos:
 | `gap_temptationOutrunsSlack` | o anterior, e a tentação **não** é limitada pela folga (`¬ TemptationSlackBounded`): em alguma faixa de pagamento, `∫ \|H_w(s, b)\|·f_b` das ações altas não é `O(EU_s(a) − EU_s(b))`. Sobram a tentação errante e a alinhada, ambas crescendo mais rápido que a folga | provada por casos desde 18/12 01:09: um perfil estável gerado que **não** é fio da navalha fecha movendo a ação (`lcm_dominates_of_notKnife`, `H79R1Move.lean`); sem ele, vai para `gap_knifeEdge` (nota, seção 24) |
 | `gap_knifeEdge` | o anterior, e **todo** perfil estável é fio da navalha (`StableProfileKnife`): Borch global, ou `q/U'(s) = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a` com `γ₂` entre `min(R·c, R·B)·\|γ₃\|` e `max(R·c, R·B)·\|γ₃\|` (`c, B > 0` das cotas quadráticas da escolha do agente). Sobram a tentação errante e a alinhada no fio da navalha | provada por casos desde 18/12 ~01:40: aversão ao risco ordenada com um perfil estável plano fecha (`lco_dominates_of_flat`, `H79R1Ordered.lean`); sem isso, vai para `gap_knifeEdgeCore` |
 | `gap_knifeEdgeCore` | o anterior, e a aversão ao risco **não** é ordenada acima de `a` ou nenhum perfil estável é plano (`q/U'(s) = γ₁ f_a`) | provada por casos desde 18/12 05:47: distribuições distantes pouco atraentes fecham (`lcd_dominates`, `H79R1FarDist.lean`); sem isso, vai para `gap_farDistributionAttractive` |
-| `gap_farDistributionAttractive` | o anterior, e as distribuições de resultado das ações distantes **continuam atraentes** sob a utilidade de qualquer ação fixa `B ≥ a`: para todo `B` e `κ > 0`, alguma ação `b ≥ B` tem `∫ H(s, B)·f_b > EU_s(a) − κ` | **`sorry` — dívida aberta**; nota, seção 26 |
+| `gap_farDistributionAttractive` | o anterior, e as distribuições de resultado das ações distantes **continuam atraentes** sob a utilidade de qualquer ação fixa `B ≥ a`: para todo `B` e `κ > 0`, alguma ação `b ≥ B` tem `∫ H(s, B)·f_b > EU_s(a) − κ` | **`sorry` — dívida aberta**; nota, seção 26. **Numericamente falsa** desde 18/12 08:54 (nota, seção 28.6) |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteFacts` | `RouteE` ou `RouteI` falha. Substitui, desde 17/12 07:37, a antiga folha `gap_noRouteWitness` (nenhuma testemunha), que incluía modelos em que as duas rotas valem; a testemunha `hpay` saiu de toda a cadeia `gap_farActions` … `gap_knifeEdge`, cujas dívidas ficaram mais gerais | provada por casos (nota, seção 17) |
 | `gap_routeIDegenerate` | `RouteI` falha, o que força `R = 0`, utilidade esperada do principal `0` em `a` e payoff do principal não integrável em ações que acumulam em `a` (`not_routeI_iff`): caso degenerado da integral de Bochner, artefato de normalização de `G` | **`sorry` — dívida aberta**; nota, seção 17 |
@@ -175,6 +176,27 @@ preço-sombra. Aqui o segundo IC está "no infinito", porque a folga `δ₀` da 
 folgadas as ações distantes atingidas. Um fio da navalha local existe numericamente
 (`notas/h79r1_knife_local.py`). Se o modelo completo fechar, R1 como está formalizado é falso, mas
 só de forma não genérica. Os corolários sem `sorry` acima são as versões corretas.
+
+**Contraexemplo numérico a R1 (18/12 08:54; nota, seções 28.5 e 28.6; numérico, não formalizado).**
+O modelo completo fechou:
+
+- dois resultados, `x ∈ {0, X}`, e `y` divide só `x = 0`, na célula `(0,0)` (rara, `r₀ = 0,05`) e na
+  célula `(0,1)`;
+- `H(w, b) = −e^{−w} − V(b) − Φ(w, b)`, com um penhasco `Φ` que pune salários abaixo de `w₀` nas
+  ações altas;
+- piso salarial `c = w₀ − 0,01`, que vale também para o contrato que domina (`InClass`).
+
+No fio da navalha (`β = 0,0151`), o contrato só-x é ótimo também com `y`:
+
+- força bruta (até 201 salários) e programas convexos por ação;
+- 300 reinícios de Nelder–Mead;
+- robusto em `r₀ ∈ [0,02; 0,2]` e `cf ∈ [0,01; 0,3]`.
+
+As hipóteses de `valuable_of_informative` foram conferidas no papel. No papel, o modelo cai em
+`gap_farDistributionAttractive`, como esperado. Sem piso, o fio força `X > s_X − w₀`, e uma fuga
+para ações distantes sempre vence (seção 28.5). Conclusão: **R1, como está formalizado, é falso de forma
+não genérica**, e `gap_farDistributionAttractive` não pode ser provado sem hipótese extra. As
+versões com hipótese extra já provadas sem `sorry` (por exemplo, `…_of_farDist`) continuam valendo.
 
 ### O caso `gap_farActions` (`HolmstromProofs/H79R1FarActions.lean`)
 
