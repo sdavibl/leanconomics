@@ -111,8 +111,10 @@ no regime limitado da referência.
 - não dependem de `sorryAx` nem do resíduo `aux_gen_ce_integrable_residual_unconfined`;
 - controle: o P3 da referência depende do resíduo e de `sorryAx`.
 
-**Ainda aberto:** o resíduo em si, isto é, o P3 com cauda pesada. Ele é o próximo alvo, primeiro no
-papel, para saber se é verdadeiro.
+**Ainda aberto:** o resíduo em si, isto é, o P3 com cauda pesada. A análise no papel está em
+[notas/H79P3-residuo.md](notas/H79P3-residuo.md). Um exemplo mostra que a regra de
+equivalente-certeza pode perder a integrabilidade. Por isso o resíduo só se prova por contradição
+com o second-best. Se ele falhar, há um sinal não informativo com valor.
 
 ## Estrutura
 

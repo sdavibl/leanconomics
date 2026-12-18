@@ -854,3 +854,17 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - **`Checks.lean`:** só `propext`, `Classical.choice` e `Quot.sound`; nem `sorryAx` nem o resíduo.
   Controle: o P3 da referência depende dos dois.
 - **Próximo passo:** testar no papel se o resíduo (cauda pesada) é verdadeiro.
+
+## 2026-12-18 09:49 — H79-P3: o resíduo no papel (nota nova `notas/H79P3-residuo.md`)
+
+- **Mapa:** a árvore de casos de `aux_gen_ce_integrable` está numa tabela, com o lemma que fecha cada
+  ramo [lido no código].
+- **Exemplo** [papel]: a regra de equivalente-certeza pode perder a integrabilidade. Com `U = ln`,
+  `G(z) = z`, densidade `~x⁻²` e uma loteria em `y` com `p(x) = 1/(ln x)²`, o principal é
+  integrável sob `σ`, mas não sob `t`, porque `x − t ≈ x/ln x`.
+- **Consequência:** o resíduo só pode ser provado por contradição com o second-best. Ele vale por
+  vacuidade se P3 vale nesse ramo; caso contrário, há um sinal não informativo com valor.
+- **Plano:**
+  - (a) truncamento com bônus num conjunto intermediário;
+  - (b) configuração candidata a contraexemplo: ações distantes com cauda mais pesada, `U`
+    ilimitada, `V` limitado e IC "no infinito" ativo.
