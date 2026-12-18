@@ -48,26 +48,36 @@ Expected:
   `lct_dominates` and the corollary `valuable_of_informative_of_routeFacts_of_slack`, the moving
   action (`H79R1Move.lean`) `lcm_dominates_move`, `lcm_direction_or_certificate`,
   `lcm_rep_unique`, `lcm_dominates_or_knife`, `lcm_dominates_of_notKnife` and the corollary
-  `valuable_of_informative_of_routeFacts_of_notKnife`:
+  `valuable_of_informative_of_routeFacts_of_notKnife`, ordered risk aversion
+  (`H79R1Ordered.lean`) `lco_real_bound`, `lco_delta_le`, `lco_far_excluded`,
+  `lco_move_direction`, `lco_dominates_flat`, `lco_dominates_of_flat`,
+  `riskAversionOrderedAbove_of_separable` and the corollary
+  `valuable_of_informative_of_routeFacts_of_orderedFlat`, and unattractive far distributions
+  (`H79R1FarDist.lean`) `lcd_pointwise_le`, `lcd_far_excluded`, `lcd_dominates` and the corollary
+  `valuable_of_informative_of_routeFacts_of_farDist`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
   `gap_temptationUnbounded`, `gap_noConeDirection`, `gap_noConeFirstBest`, `gap_noConeCover`,
-  `gap_stableSpanned`, `gap_temptationOutrunsSlack` and `gap_noRouteFacts`: also `sorryAx`,
-  coming only from the three leaves `gap_knifeEdge` (no majorant condition, `¬ ConeFilterCovers`,
-  any sign of `R`, every stable temptation profile spanned by the three weights at `a` and
-  knife-edge, and the temptation not bounded by the utility slack), `gap_routeIDegenerate`
-  (`RouteI` fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
+  `gap_stableSpanned`, `gap_temptationOutrunsSlack`, `gap_knifeEdge`, `gap_knifeEdgeCore` and
+  `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves
+  `gap_farDistributionAttractive` (no majorant condition, `¬ ConeFilterCovers`, any sign of `R`,
+  every stable temptation profile spanned by the three weights at `a` and knife-edge, the
+  temptation not bounded by the utility slack, no ordered risk aversion with a flat profile, and
+  far distributions attractive under every fixed action), `gap_routeIDegenerate` (`RouteI`
+  fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
 * `valuable_of_informative_of_routeFacts` and `valuable_of_informative_of_payoffUI`: also
-  `sorryAx`, coming only from `gap_knifeEdge`.
+  `sorryAx`, coming only from `gap_farDistributionAttractive`.
 * Dependency checks (at the end of the file): the two corollaries above do **not** depend on
   `gap_noRouteFacts`, `gap_routeIDegenerate` or `gap_noRouteE`, and they do depend on
-  `gap_knifeEdge`; `valuable_of_informative_candidate` depends on all four (positive
+  `gap_farDistributionAttractive`; `valuable_of_informative_candidate` depends on all four (positive
   control); `gap_noConeCover` uses `lcs_dominates_of_notSpanned` and `gap_stableSpanned`;
   `gap_stableSpanned` uses `lct_dominates` and `gap_temptationOutrunsSlack`;
   `gap_temptationOutrunsSlack` uses `lcm_dominates_of_notKnife` and `gap_knifeEdge`; the
   corollaries `…_of_stableProfile`, `…_of_slack` and `…_of_notKnife` do not depend on
-  `gap_knifeEdge`.
+  `gap_knifeEdge`; `gap_knifeEdge` uses `lco_dominates_of_flat` and `gap_knifeEdgeCore`;
+  `gap_knifeEdgeCore` uses `lcd_dominates` and `gap_farDistributionAttractive`; the corollaries
+  `…_of_orderedFlat` and `…_of_farDist` do not depend on `gap_farDistributionAttractive`.
   Each `#assert_*` command walks the constants used, transitively, by the types and values of
   the declaration, and fails with an error if the expectation is wrong.
 -/
@@ -272,6 +282,20 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #print axioms Papers.Holmstrom1979.GeneralSignalModel.lcm_dominates_of_notKnife
 #print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_notKnife
 #print axioms HolmstromProofs.H79R1.gap_knifeEdge
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lco_real_bound
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lco_delta_le
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lco_far_excluded
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lco_move_direction
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lco_dominates_flat
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lco_dominates_of_flat
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.riskAversionOrderedAbove_of_separable
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_orderedFlat
+#print axioms HolmstromProofs.H79R1.gap_knifeEdgeCore
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcd_pointwise_le
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcd_far_excluded
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcd_dominates
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_farDist
+#print axioms HolmstromProofs.H79R1.gap_farDistributionAttractive
 
 /-! ### Dependency checks -/
 
@@ -282,7 +306,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
-  HolmstromProofs.H79R1.gap_knifeEdge
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
@@ -290,7 +314,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
-  HolmstromProofs.H79R1.gap_knifeEdge
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
@@ -298,7 +322,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
-  HolmstromProofs.H79R1.gap_knifeEdge
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
 #assert_depends HolmstromProofs.H79R1.gap_noConeCover on
   Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates_of_notSpanned
 #assert_depends HolmstromProofs.H79R1.gap_noConeCover on
@@ -317,3 +341,15 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
   HolmstromProofs.H79R1.gap_knifeEdge
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_notKnife on
   HolmstromProofs.H79R1.gap_knifeEdge
+#assert_depends HolmstromProofs.H79R1.gap_knifeEdge on
+  Papers.Holmstrom1979.GeneralSignalModel.lco_dominates_of_flat
+#assert_depends HolmstromProofs.H79R1.gap_knifeEdge on
+  HolmstromProofs.H79R1.gap_knifeEdgeCore
+#assert_depends HolmstromProofs.H79R1.gap_knifeEdgeCore on
+  Papers.Holmstrom1979.GeneralSignalModel.lcd_dominates
+#assert_depends HolmstromProofs.H79R1.gap_knifeEdgeCore on
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_orderedFlat on
+  HolmstromProofs.H79R1.gap_farDistributionAttractive
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_farDist on
+  HolmstromProofs.H79R1.gap_farDistributionAttractive

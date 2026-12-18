@@ -724,3 +724,22 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   `MarginalDisutilityPos` limita a razão tentação/folga. Esse mecanismo não refuta R1.
 - **Em aberto** (seção 25.5): uma `H` geral que fique íngreme em salários baixos nas ações altas.
   Pelo KKT, o escore teria de ser constante em `y` nos estados de `x` alto.
+
+## 2026-12-18 05:47 — Distribuições distantes pouco atraentes; `gap_knifeEdgeCore` cortado (nota, seção 26)
+
+- **Ideia:** com `MarginalDisutilityPos`, `H(w, b) ≤ H(w, B)` para `b ≥ B`. Então o ganho real de uma
+  ação distante sob qualquer contrato é limitado pela utilidade fixa `H(·, B)`, sem passar pela
+  derivada `∂H/∂w (s, b)`, que pode explodir.
+- **Novo `HolmstromProofs/H79R1FarDist.lean`**, sem `sorry`:
+  - `FarDistributionUnattractive` (sinalizada): há `B ≥ a` e `κ > 0` com
+    `∫ H(s, B)·f_b ≤ EU_s(a) − κ` para todo `b ≥ B`;
+  - `lcd_pointwise_le` e `lcd_far_excluded`: exclusão das ações distantes em toda direção;
+  - `lcd_dominates`: R1 com as rotas.
+- **Árvore:** `gap_knifeEdgeCore` agora é provado por casos. Nova folha:
+  `gap_farDistributionAttractive`.
+- **Novo corolário sem `sorry`:** `valuable_of_informative_of_routeFacts_of_farDist`.
+- **`Checks.lean` atualizado**, incluindo os 7 lemas de `H79R1Ordered.lean`, que estavam pendentes
+  desde ~01:40, e 6 asserts novos.
+- **Verificado:** `lake build` passa (8606 jobs). Os `#print axioms` mostram que os lemas novos usam
+  só `propext`, `Classical.choice` e `Quot.sound`. Os 27 asserts de dependência passam.
+- README e nota (seção 26) atualizados.

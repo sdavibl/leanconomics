@@ -2233,3 +2233,63 @@ estados. `y` precisa ser informativo só nos estados de `x` baixo, o que basta p
 
 Construir esse modelo e refazer a prova global é a próxima pergunta. A restrição no infinito agora
 vem de uma `H` não linear em `w`, e a prova não é mais a do passo 1.
+
+## 26. Distribuições distantes pouco atraentes [05:47 de 18/12; provado em Lean]
+
+### 26.1. A ideia: trocar a derivada por uma ação fixa
+
+Todas as exclusões das ações distantes até aqui eram de primeira ordem: o ganho de `b` sob a
+perturbação era controlado por `∂H/∂w (s, b)`, e o resíduo é justamente onde essa derivada cresce
+mais que a folga. A seção 25.5 mostrou que isso é possível com `MarginalDisutilityPos`: basta `H(·, b)`
+ficar íngreme em salários baixos.
+
+Mas o ganho **real** de uma perturbação de tamanho `t` não é o de primeira ordem. Com
+`MarginalDisutilityPos`, `H(w, b) ≤ H(w, B)` para todo `w` e todo `b ≥ B`. Logo, para **qualquer**
+contrato `σ`:
+
+`EU_σ(b) = ∫ H(σ, b)·f_b ≤ ∫ H(σ, B)·f_b`.
+
+O lado direito usa uma só função `H(·, B)`. No conjunto bom o salário fica numa faixa compacta,
+onde `H(·, B)` tem um único Lipschitz `L`. Então `∫ H(σ_t, B)·f_b ≤ ∫ H(s, B)·f_b + K·|t|·C·L`,
+uniformemente em `b`.
+
+### 26.2. O corte
+
+`FarDistributionUnattractive` (sinalizada): há `B ≥ a` e `κ > 0` com
+`∫ H(s, B)·f_b ≤ EU_s(a) − κ` para todo `b ≥ B`.
+
+- **Ações `b ≥ B`:** `EU_σ(b) ≤ EU_s(a) − κ + K C L |t| < EU_s(a) − C|t| ≤ EU_σ(a)` para `t`
+  pequeno.
+- **Ações em `[a + ρ, B]`:** compacto. `∂H/∂w` é limitada em (faixa de salários) × `[a, B]`
+  (`aux_r1_deriv_bounded` da referência). O ganho é `O(|t|)`, contra a folga `δ₀`.
+- **Ações abaixo de `a`:** `far_below` da referência.
+
+Isso exclui as ações distantes em **toda** direção limitada num conjunto bom. A tricotomia da
+referência (casos A e C) fecha R1 (`lcd_dominates`). O corte não usa nada do fio da navalha: vale
+sozinho, com as rotas. Também não pede payoff limitado nem `s` limitado.
+
+**Relação com o teto de pagamento.** `PayCeilingUnattractive` (seção 11) pede `H(w, B) < EU_s(a)`
+para todo pagamento `w` até um teto de `s`. No papel, isso implica `FarDistributionUnattractive`: a
+média sob `f_b` fica abaixo do máximo de `H(·, B)` no compacto `[c, teto]`. Não formalizado; falta,
+por exemplo, a mensurabilidade de `H(s, B)·f_b`. A versão nova só olha a média.
+
+### 26.3. O que sobra: `gap_farDistributionAttractive`
+
+Para todo `B ≥ a` e todo `κ > 0`, alguma ação `b ≥ B` tem `∫ H(s, B)·f_b > EU_s(a) − κ`.
+
+Leitura: as distribuições das ações muito altas são boas para o agente quando avaliadas com o custo
+de qualquer ação fixa. Mas, avaliadas com o próprio custo, ficam pelo menos `δ₀` abaixo:
+`∫ [H(s, B) − H(s, b)]·f_b ≥ δ₀ − κ`.
+
+Num contraexemplo, portanto:
+
+1. a produção melhora sem limite nas ações altas (`f_b` desloca massa para resultados cujo
+   pagamento `s` vale muito sob `H(·, B)`);
+2. o custo `H(·, B) − H(·, b)` cresce o bastante para compensar, nos resultados que `f_b`
+   carrega;
+3. e, pela seção 25.5, `H(·, b)` precisa ficar íngreme em algum salário de `s` (senão a tentação é
+   limitada pela folga e a seção 22 fecha).
+
+No modelo do Neon (seção 25), o item 1 valia com `α(b) → ∞`, mas à custa de violar
+`MarginalDisutilityPos`. Com a hipótese, o item 2 obriga o custo a crescer nos salários de `s`. A
+pergunta é se isso é compatível com o item 3 e com a otimalidade de `s`.

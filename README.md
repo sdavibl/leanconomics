@@ -140,19 +140,21 @@ geral exige argumentos novos:
 | `gap_noConeCover` | o anterior, **sem** a condição do majorante (falha `H_w ≥ 0` nas ações altas ou `TemptationRatioMajorized`) e `¬ ConeFilterCovers`: nenhuma sequência de conjuntos com tentação em cone limitada tem interseção nula. **Qualquer sinal de `R`**: desde 17/12 07:19 não pede mais `R ≠ 0`, e absorve o antigo `gap_coneRZero` (removido) no caso sem cobertura | provada por casos desde 17/12 23:56: um perfil de tentação estável **não gerado** fecha (`lcs_dominates_of_notSpanned`, `H79R1Stable.lean`); sem ele, vai para `gap_stableSpanned` (nota, seção 21) |
 | `gap_stableSpanned` | o anterior, e **todo** perfil de tentação estável `q` (`TemptationProfileStable`: nas faixas de pagamento, `H_w(s, b)·f_b = T(b)·q + r_b` com `T(b) ≥ 0` e `∫ \|r_b\| ≤ C₀·(EU_s(a) − EU_s(b))`) tem `q/U'(s)` gerado por `f_a`, `f_a' + κ f_a` e `mrs·f_a` (`StableProfileSpanned`). Cobre a tentação errante (nenhum perfil estável) e a tentação alinhada (todos gerados; para `q = φ(x) f_a` é uma regra de Borch modificada, `lcs_spanned_payoffOnly`) | provada por casos desde 18/12 00:09: tentação limitada pela folga fecha (`lct_dominates`, `H79R1Slack.lean`); sem ela, vai para `gap_temptationOutrunsSlack` (nota, seção 22) |
 | `gap_temptationOutrunsSlack` | o anterior, e a tentação **não** é limitada pela folga (`¬ TemptationSlackBounded`): em alguma faixa de pagamento, `∫ \|H_w(s, b)\|·f_b` das ações altas não é `O(EU_s(a) − EU_s(b))`. Sobram a tentação errante e a alinhada, ambas crescendo mais rápido que a folga | provada por casos desde 18/12 01:09: um perfil estável gerado que **não** é fio da navalha fecha movendo a ação (`lcm_dominates_of_notKnife`, `H79R1Move.lean`); sem ele, vai para `gap_knifeEdge` (nota, seção 24) |
-| `gap_knifeEdge` | o anterior, e **todo** perfil estável é fio da navalha (`StableProfileKnife`): Borch global, ou `q/U'(s) = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a` com `γ₂` entre `min(R·c, R·B)·\|γ₃\|` e `max(R·c, R·B)·\|γ₃\|` (`c, B > 0` das cotas quadráticas da escolha do agente). Sobram a tentação errante e a alinhada no fio da navalha | **`sorry` — dívida aberta**; nota, seção 24.6 |
+| `gap_knifeEdge` | o anterior, e **todo** perfil estável é fio da navalha (`StableProfileKnife`): Borch global, ou `q/U'(s) = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a` com `γ₂` entre `min(R·c, R·B)·\|γ₃\|` e `max(R·c, R·B)·\|γ₃\|` (`c, B > 0` das cotas quadráticas da escolha do agente). Sobram a tentação errante e a alinhada no fio da navalha | provada por casos desde 18/12 ~01:40: aversão ao risco ordenada com um perfil estável plano fecha (`lco_dominates_of_flat`, `H79R1Ordered.lean`); sem isso, vai para `gap_knifeEdgeCore` |
+| `gap_knifeEdgeCore` | o anterior, e a aversão ao risco **não** é ordenada acima de `a` ou nenhum perfil estável é plano (`q/U'(s) = γ₁ f_a`) | provada por casos desde 18/12 05:47: distribuições distantes pouco atraentes fecham (`lcd_dominates`, `H79R1FarDist.lean`); sem isso, vai para `gap_farDistributionAttractive` |
+| `gap_farDistributionAttractive` | o anterior, e as distribuições de resultado das ações distantes **continuam atraentes** sob a utilidade de qualquer ação fixa `B ≥ a`: para todo `B` e `κ > 0`, alguma ação `b ≥ B` tem `∫ H(s, B)·f_b > EU_s(a) − κ` | **`sorry` — dívida aberta**; nota, seção 26 |
 | `routeE_routeI_of_pay` | **novo**: `RouteE` e `RouteI` a partir de payoff limitado **ou** de razão de verossimilhança localmente limitada | provada, sem `sorry` |
 | `gap_noRouteFacts` | `RouteE` ou `RouteI` falha. Substitui, desde 17/12 07:37, a antiga folha `gap_noRouteWitness` (nenhuma testemunha), que incluía modelos em que as duas rotas valem; a testemunha `hpay` saiu de toda a cadeia `gap_farActions` … `gap_knifeEdge`, cujas dívidas ficaram mais gerais | provada por casos (nota, seção 17) |
 | `gap_routeIDegenerate` | `RouteI` falha, o que força `R = 0`, utilidade esperada do principal `0` em `a` e payoff do principal não integrável em ações que acumulam em `a` (`not_routeI_iff`): caso degenerado da integral de Bochner, artefato de normalização de `G` | **`sorry` — dívida aberta**; nota, seção 17 |
 | `gap_noRouteE` | `RouteI` vale e `RouteE` falha: a utilidade esperada do agente não é semicontínua superiormente em ações `b ≠ a` perto de `a`, embora seja integrável ali (`agentIntegrable_near_of_quad`); questão de regularidade (existência da melhor resposta) | **`sorry` — dívida aberta**; nota, seção 17 |
-| `valuable_of_informative_of_routeFacts` | **proposta alternativa sinalizada** (17/12 07:57): as hipóteses da referência **mais** `RouteE` e `RouteI` (as duas rotas locais perto de `a`), mais fraca que `PayoffUINear a` ou qualquer testemunha de `RouteEIWitness` | provada a partir dos lemas acima, com a dívida **só** em `gap_knifeEdge` (nota, seções 18, 21, 22 e 24) |
+| `valuable_of_informative_of_routeFacts` | **proposta alternativa sinalizada** (17/12 07:57): as hipóteses da referência **mais** `RouteE` e `RouteI` (as duas rotas locais perto de `a`), mais fraca que `PayoffUINear a` ou qualquer testemunha de `RouteEIWitness` | provada a partir dos lemas acima, com a dívida **só** em `gap_farDistributionAttractive` (nota, seções 18, 21, 22, 24 e 26) |
 | `valuable_of_informative_of_routeFacts_of_majorant` | **proposta alternativa sinalizada** (17/12 07:57): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` | **provada, sem `sorry`**: refaz a análise de casos e fecha a folha com `false_of_majorant_all` (nota, seção 18). Ganho real sobre `PayoffUINear` (exemplo `esModel`), mas sob as suas hipóteses `RouteE ∧ RouteI` já dá a quarta testemunha: `RouteI ⇔ PrincipalIntegrableNear` provado, `RouteE ⇒ UtilityUpperTailUI` só no papel (nota, seção 19) |
-| `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada como caso de `valuable_of_informative_of_routeFacts` (o payoff UI dá as duas rotas), com a dívida **só** em `gap_knifeEdge` |
+| `valuable_of_informative_of_payoffUI` | **proposta alternativa sinalizada**: as hipóteses da referência **mais** `PayoffUINear a` (payoff uniformemente integrável perto de `a`, mais fraco que o payoff limitado) | provada como caso de `valuable_of_informative_of_routeFacts` (o payoff UI dá as duas rotas), com a dívida **só** em `gap_farDistributionAttractive` |
 | `valuable_of_informative_of_payoffUI_of_majorant` | **proposta alternativa sinalizada**: as hipóteses da referência (sem `hunique`, que este ramo não usa) **mais** `PayoffUINear a`, `H_w ≥ 0` nas ações altas e `TemptationRatioMajorized s a` (até 17/12 07:19 pedia também `R ≠ 0`) | **provada, sem `sorry`**, como caso de `valuable_of_informative_of_routeFacts_of_majorant` (nota, seções 16.13, 16.15 e 18) |
 | `valuable_of_informative_of_routeFacts_of_stableProfile` | **proposta alternativa sinalizada** (17/12 23:56): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI` e um perfil de tentação estável não gerado (`TemptationProfileStable s a q ∧ ¬ StableProfileSpanned s a q`) | **provada, sem `sorry`**: é `lcs_dominates_of_notSpanned`, sem nenhum caso de `gap_farActions` (nota, seção 21) |
 | `valuable_of_informative_of_routeFacts_of_slack` | **proposta alternativa sinalizada** (18/12 00:09): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI` e `TemptationSlackBounded` (tentação integrada das ações altas `O(EU_s(a) − EU_s(b))` em cada faixa; implicada pela tentação integrada limitada) | **provada, sem `sorry`**: é `lct_dominates` (nota, seção 22) |
 | `valuable_of_informative_of_routeFacts_of_notKnife` | **proposta alternativa sinalizada** (18/12 01:09): as hipóteses da referência (sem `hunique`) **mais** `RouteE`, `RouteI` e um perfil estável que não é fio da navalha (`TemptationProfileStable s a q ∧ ¬ StableProfileKnife s a q`). Contém `…_of_stableProfile` | **provada, sem `sorry`**: `lcs_dominates_of_notSpanned` ou `lcm_dominates_of_notKnife` (nota, seção 24) |
-| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_knifeEdge`, `gap_routeIDegenerate` e `gap_noRouteE` |
+| `valuable_of_informative_candidate` | **mesmas hipóteses e conclusão** do `valuable_of_informative` da referência; prova por casos | provada a partir dos lemas acima, com a dívida só em `gap_farDistributionAttractive`, `gap_routeIDegenerate` e `gap_noRouteE` |
 
 Desde a seção 14 da nota, os lemas `gap_farActions` … `gap_payTouchesCliff` recebem `RouteE` e
 `RouteI` em vez do payoff limitado. Assim a mesma árvore de casos cobre também os regimes de
@@ -161,8 +163,8 @@ nenhum lema provado a usava, ela saiu (nota, seção 17).
 
 Resultado: o `sorry` monolítico da referência vira duas lacunas nomeadas e bem delimitadas
 ("ações distantes com pagamento encostando no penhasco" e "nenhuma testemunha de `RouteE` e
-`RouteI`"). Tudo o que está fora delas está provado. (Estado em 18/12 01:09: as folhas abertas são
-`gap_knifeEdge`, `gap_routeIDegenerate` e `gap_noRouteE`; ver a tabela acima.) Nenhuma
+`RouteI`"). Tudo o que está fora delas está provado. (Estado em 18/12 05:47: as folhas abertas são
+`gap_farDistributionAttractive`, `gap_routeIDegenerate` e `gap_noRouteE`; ver a tabela acima.) Nenhuma
 definição da referência foi alterada e nenhuma hipótese foi removida. As versões com
 hipóteses extras estão marcadas como **proposta alternativa**.
 
@@ -396,36 +398,73 @@ Com a curvatura exata `2k` da utilidade do agente em `a`, a faixa vira o valor �
 força `γ₂ = 0`; se `R = 0`, também. O resíduo é `gap_knifeEdge`: tentação errante, ou todo perfil
 estável no fio da navalha (nota, seção 24.6).
 
+### Aversão ao risco ordenada (`HolmstromProofs/H79R1Ordered.lean`, 18/12 ~01:40)
+
+Corta `gap_knifeEdge` (nota, seção 24.7). A hipótese nova, **sinalizada**, `RiskAversionOrderedAbove a`
+diz que o agente é pelo menos tão avesso ao risco nas ações `b > a` quanto em `a` (Arrow–Pratt:
+`H(·, b) = φ_b ∘ H(·, a)` com `φ_b` côncava). Com ela, o ganho de uma ação alta sob a perturbação
+sai sem erro de expansão, e `∫ η·q/U'(s) ≤ 0` (não estrito) já exclui as ações distantes.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `RiskAversionOrderedAbove`, `StableProfileFlat` | **definições de caso novas, sinalizadas** | definições |
+| `riskAversionOrderedAbove_of_separable` | `H(w, b) = g(b)·U(w) − V(b)` com `g(a) > 0` é ordenada (com igualdade) | provada, sem `sorry` |
+| `lco_real_bound`, `lco_delta_le`, `lco_far_excluded` | cota exata do ganho das ações altas e exclusão das distantes com `∫ η q/U'(s) ≤ 0` | provadas, sem `sorry` |
+| `lco_move_direction`, `lco_dominates_flat`, `lco_dominates_of_flat` | um perfil estável plano (`q/U'(s) = γ₁ f_a`) fecha R1 movendo a ação (sem Borch, ou com Borch, que dá `R > 0`) | provadas, sem `sorry` |
+| `valuable_of_informative_of_routeFacts_of_orderedFlat` | corolário: rotas + ordem + perfil plano dão R1 | provada, sem `sorry` |
+
+### Distribuições distantes pouco atraentes (`HolmstromProofs/H79R1FarDist.lean`, 18/12 05:47)
+
+Corta `gap_knifeEdgeCore` (nota, seção 26). As cotas anteriores controlavam o ganho de uma ação
+distante `b` em primeira ordem, por `∂H/∂w (s, b)`, que pode explodir. Aqui o argumento é global:
+com `MarginalDisutilityPos`, `H(w, b) ≤ H(w, B)` para todo salário e todo `b ≥ B`. Então a utilidade
+do agente em `b`, sob qualquer contrato, é no máximo a da distribuição `f_b` avaliada com a
+utilidade fixa `H(·, B)`. Um único Lipschitz de `H(·, B)` controla a perturbação de forma uniforme em
+`b`. As ações entre `a + ρ` e `B` formam um compacto, onde `∂H/∂w` é limitada.
+
+| Declaração | Papel | Status |
+|---|---|---|
+| `FarDistributionUnattractive` | **definição de caso nova, sinalizada**: há `B ≥ a` e `κ > 0` com `∫ H(s, B)·f_b ≤ EU_s(a) − κ` em toda ação `b ≥ B`. Versão integrada de `PayCeilingUnattractive`, sem exigir `s` limitado | definição |
+| `lcd_pointwise_le`, `lcd_far_excluded` | exclusão das ações distantes em **toda** direção limitada num conjunto bom | provadas, sem `sorry` |
+| `lcd_dominates`, `valuable_of_informative_of_routeFacts_of_farDist` | rotas + distribuições distantes pouco atraentes dão R1 pela tricotomia da referência (sem cota no payoff, em `s` ou na tentação) | provadas, sem `sorry` |
+
 ### Verificação
 
-`lake build` passa (8604 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
+`lake build` passa (8606 jobs; `Concave.lean` importa o Mathlib inteiro, cujos `.olean` vêm do
 cache). `lake env lean HolmstromProofs/Checks.lean` mostra que só
 `valuable_of_informative_candidate`, `valuable_of_informative_of_routeFacts`,
 `valuable_of_informative_of_payoffUI` e os `gap_*` provados
-por casos dependem de `sorryAx`, e isso vem apenas das três folhas `gap_knifeEdge`,
+por casos dependem de `sorryAx`, e isso vem apenas das três folhas `gap_farDistributionAttractive`,
 `gap_routeIDegenerate` e `gap_noRouteE` (os dois corolários com as rotas, só de
-`gap_knifeEdge`). Todas as outras declarações usam apenas `propext`,
+`gap_farDistributionAttractive`). Todas as outras declarações usam apenas `propext`,
 `Classical.choice` e `Quot.sound`; entre elas os corolários sem `sorry`
 `valuable_of_informative_of_routeFacts_of_majorant`,
 `valuable_of_informative_of_payoffUI_of_majorant`,
 `valuable_of_informative_of_routeFacts_of_stableProfile`,
-`valuable_of_informative_of_routeFacts_of_slack` e
-`valuable_of_informative_of_routeFacts_of_notKnife`, os 20 lemas de `H79R1Stable.lean`, os 3 de
-`H79R1Slack.lean` e os 5 de `H79R1Move.lean`. `gap_routeIDegenerate` e `gap_noRouteE` estão
+`valuable_of_informative_of_routeFacts_of_slack`,
+`valuable_of_informative_of_routeFacts_of_notKnife`,
+`valuable_of_informative_of_routeFacts_of_orderedFlat` e
+`valuable_of_informative_of_routeFacts_of_farDist`, os 20 lemas de `H79R1Stable.lean`, os 3 de
+`H79R1Slack.lean`, os 5 de `H79R1Move.lean`, os 7 de `H79R1Ordered.lean` e os 3 de
+`H79R1FarDist.lean`. `gap_routeIDegenerate` e `gap_noRouteE` estão
 **congeladas** desde 17/12 07:57 (nota, seções 17 e 18). A folha congelada `gap_noConeCover` foi
 substituída por `gap_stableSpanned` às 23:56 de 17/12, esta por `gap_temptationOutrunsSlack` às
-00:09 de 18/12, e esta por `gap_knifeEdge` às 01:09 de 18/12.
+00:09 de 18/12, esta por `gap_knifeEdge` às 01:09 de 18/12, esta por `gap_knifeEdgeCore` por volta
+de 01:40 e esta por `gap_farDistributionAttractive` às 05:47 de 18/12.
 
 `Checks.lean` também checa as dependências com os comandos `#assert_depends` e
 `#assert_not_depends`, que percorrem transitivamente as constantes usadas nos tipos e nos valores
 e dão erro se a expectativa falhar. Verificado: `valuable_of_informative_of_routeFacts` e
 `valuable_of_informative_of_payoffUI` **não** dependem de `gap_noRouteFacts`,
-`gap_routeIDegenerate` nem `gap_noRouteE`, e dependem de `gap_knifeEdge`. Controle
+`gap_routeIDegenerate` nem `gap_noRouteE`, e dependem de `gap_farDistributionAttractive`. Controle
 positivo: `valuable_of_informative_candidate` depende das quatro (nota, seção 19.4). Também:
 `gap_noConeCover` usa `lcs_dominates_of_notSpanned` e `gap_stableSpanned`; `gap_stableSpanned`
 usa `lct_dominates` e `gap_temptationOutrunsSlack`; `gap_temptationOutrunsSlack` usa
 `lcm_dominates_of_notKnife` e `gap_knifeEdge`; e os corolários `…_of_stableProfile`,
-`…_of_slack` e `…_of_notKnife` não dependem de `gap_knifeEdge` (nota, seções 21.4, 22.4 e 24.5).
+`…_of_slack` e `…_of_notKnife` não dependem de `gap_knifeEdge` (nota, seções 21.4, 22.4 e 24.5);
+`gap_knifeEdge` usa `lco_dominates_of_flat` e `gap_knifeEdgeCore`; `gap_knifeEdgeCore` usa
+`lcd_dominates` e `gap_farDistributionAttractive`; e os corolários `…_of_orderedFlat` e
+`…_of_farDist` não dependem de `gap_farDistributionAttractive` (nota, seção 26).
 
 ### Histórico: riscos previstos antes da primeira compilação
 
