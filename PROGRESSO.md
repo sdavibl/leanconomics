@@ -707,5 +707,20 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - Árvore: `gap_knifeEdge` agora é provado por casos. Nova folha: `gap_knifeEdgeCore`.
 - Novo corolário sem `sorry`: `valuable_of_informative_of_routeFacts_of_orderedFlat`.
 - `lake build` passa (8605 jobs) [verificado].
-- **Não feito (limite de uso):** atualizar `Checks.lean` com os lemas novos, o README e a nota
-  (seção 25).
+- **Não feito (limite de uso):** atualizar `Checks.lean` com os lemas novos, o README e a nota.
+
+## 2026-12-18 05:27 — Modelo candidato do fio da navalha confrontado com a referência (nota, seção 25)
+
+- Outro modelo (Neon) propôs um contraexemplo explícito para o resíduo da seção 24.8: quatro
+  estados e `H(w, b) = α(b)·2√w − V(b)`, com `α(b) → ∞` mais rápido que `b²`.
+- **Conferido** (papel + numérico): a identidade de KKT, os números do modelo, os quatro passos
+  da prova global de otimalidade de Pareto e o script de teste.
+- **Não refuta a referência** [verificado contra as definições do `formal-economics`]. Viola:
+  - `MarginalDisutilityPos`, em `b < 0` e em `b > 2`;
+  - `InFootnote21Class`, porque (16) vale em `b ≥ 2`;
+  - `AgentRiskAverse`, porque `√` não está definida em todo `ℝ`.
+  O pedido enviado omitia `H_b < 0` e a nota 21: erro nosso.
+- **Lema no papel** (seção 25.4): na família `H = α(b)u(w) − V(b)` com resultados finitos,
+  `MarginalDisutilityPos` limita a razão tentação/folga. Esse mecanismo não refuta R1.
+- **Em aberto** (seção 25.5): uma `H` geral que fique íngreme em salários baixos nas ações altas.
+  Pelo KKT, o escore teria de ser constante em `y` nos estados de `x` alto.

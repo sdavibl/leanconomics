@@ -2142,3 +2142,94 @@ Consequências:
 
    Com as duas, o resíduo de primeira ordem seria exatamente o conjunto de KKT com `ν > 0`, mais
    a tentação errante.
+
+## 25. Um modelo do fio da navalha e as hipóteses da referência [05:27 de 18/12; papel + numérico]
+
+Outro modelo (Neon) respondeu a um pedido de contraexemplo para o resíduo da seção 24.8. O pedido
+resumia as hipóteses e **omitia duas**: `MarginalDisutilityPos` (`H_b(w, b) < 0` para todo `w ∈ ℝ`
+e todo `b ∈ A`) e `InFootnote21Class`. A resposta é correta para o enunciado que recebeu, mas não
+para a referência.
+
+### 25.1. O modelo
+
+- `A = ℝ`, `a = 0`. Estados `(0,0), (0,1), (M,0), (M,1)` com `M = 8005` e `ν` de contagem.
+- `f₀ = (1/4, 1/4, 1/4, 1/4)`, `f_a = (−3/16, −1/16, 1/16, 3/16)` e
+  `f_∞ = (1/12, 3/12, 3/12, 5/12)`.
+- `f(·, b) = (1 − ψ(b))·(f₀ + φ(b)·f_a) + ψ(b)·f_∞`. Aqui `φ(b) = b` em `[−1/2, 1/2]` com
+  `|φ| ≤ 3/4`, e `ψ` vale `0` para `b ≤ 1` e `1` para `b ≥ 2`.
+- `G(z) = z`. Piso `c = 1`, `u(w) = 2√w` e custo em utilidade `C(v) = v²/4`.
+- `α(b) = 1` para `b ≤ 2` e `α(b) = 1 + e^{−1/(b−2)}·(b−2)⁴` para `b > 2`.
+- `H(w, b) = α(b)·u(w) − V(b)`, com `V(b) = α(b)·Σ v₀ f(·, b) − (5 − 500 b²)`.
+- O contrato é `s(0) = 4` e `s(M) = 9` (`v₀ = 4, 6`), logo `EU_s(b) = 5 − 500 b²` em todo `b`.
+- Na seção 24.8: `R = 2000`, `μ = R/(2k₀) = 2`, `λ = 4`, `ν = 3/2` e `q̃ = f_∞`. A identidade
+  `ν q̃ = (λ − mrs) f₀ + μ f_a` vale estado a estado.
+
+### 25.2. O que foi conferido
+
+- **Identidade de KKT e números:** os quatro estados, `R` e `EU_s(0) = 5` foram recalculados.
+- **Prova global de otimalidade de Pareto**, passo a passo, à mão:
+  - passo 1: restrição no infinito `Σ Δv f_∞ ≤ 0`, porque `n²/α(n) → 0`;
+  - passo 2: `â > 2` é inviável;
+  - passo 3: `|â| ≥ 1/2` com `â ≤ 2` perde por Jensen (`8005 − 129²/4 < 3996`);
+  - passo 4: `|â| < 1/2`, pela condição de primeira ordem do agente, pela identidade de KKT e por
+    Cauchy–Schwarz. Resulta `EP(σ, â) − EP(s, 0) ≤ −0,0386·‖Δv‖²`.
+- **Script do Neon, rodado aqui:**
+  - sem a cauda, `y` dá ganho de cerca de `0,499`;
+  - com restrição de incentivo numa ação finita `b_max`, o ganho cai: `0,30` em `50` e `0,019`
+    em `200`;
+  - com a restrição no infinito, o ganho máximo é `0` em 300 pontos de partida.
+
+### 25.3. Hipóteses da referência que o modelo viola
+
+1. **`MarginalDisutilityPos`, para `b < 0`.** Com `α = 1`, `H_b = −V'(b) = −(φ'(b)/2 + 1000 b)`.
+   Isso é positivo para `b < −1/2000`.
+   - **Diagnóstico:** com `H` decrescente em `b`, a folga das ações baixas é limitada pelo ganho
+     de produto: `S(b) < m(0) − m(b) ≤ max v₀ − min v₀`, com `m(b) := Σ v₀ f(·, b)`.
+   - **Conserto plausível:** folga pequena abaixo de `a`. Mas o passo 3 da prova tem de ser
+     refeito para `â < 0`. Não verificado.
+2. **`MarginalDisutilityPos`, para `b > 2`.** `H_b = α'(b)·(u(w) − 16/3) − 1000 b > 0` para `w`
+   e `b` grandes. O Neon apontou isso.
+   - **Não tem conserto nesta família** (seção 25.4).
+3. **`InFootnote21Class`.** Em `b ≥ 2`, `f = f_∞` não depende de `b`, `f_a = 0`, e (16) vale.
+   Em `a = 0` ela falha.
+   - **Conserto:** `1 − ψ = ε(b) > 0` e `φ` estritamente crescente.
+   - **Por que o passo 2 sobrevive:** um contrato que melhora o principal tem `Δv` limitado.
+     `Σ (v²/4) f_â ≤ M − 3996` e `f ≥ 1/12` dão `v ≲ 440`. Basta `α ε·440 < S`.
+   - Não verificado em detalhe.
+4. **`AgentRiskAverse`.** Pede `H(·, b)` de classe `C²`, estritamente côncava em todo `ℝ`. `2√w` só
+   está definida para `w ≥ 0`.
+   - **Conserto simples:** estender abaixo de `c`, onde nenhum contrato da classe vai.
+5. **Passam:** `Density`, `FaNonpos` (se `φ` for crescente com `φ ≤ 2/3` em `(1, 2)`),
+   `DerivsWellDefined`, `PrincipalConcave`, `PrincipalMarginalUtilityPos`, `IsSecondBest` (com
+   `H̄ = 5`), `StrictlyInsideBand` (com `d > 4`), `hsep`, as cotas quadráticas, `hreg`, `hzf`,
+   `IsInformative` e `hunique`.
+
+### 25.4. Lema (papel): na família multiplicativa, `MarginalDisutilityPos` impede o mecanismo
+
+Seja `H(w, b) = α(b)·u(w) − V(b)`, com `u` estritamente côncava em `ℝ`, `u'(s) > 0` e finitos
+resultados. Escreva `m(b) := Σ u(s) f(·, b) ≤ max u(s)`, `S(b) := EU_s(a) − EU_s(b)` e
+`Ū := sup u > max u(s)`.
+
+1. **Sinal de `α'`.** `u` é ilimitada abaixo. Então `H_b < 0` com `w → −∞` força `α' ≥ 0`.
+2. **Uma desigualdade diferencial.** `V = α m − EU_s(a) + S`. Com `w → +∞`, `H_b < 0` dá
+   `α'(Ū − m) − α m' ≤ S'`, isto é, `(α (Ū − m))' ≤ S'`.
+3. **Integrando**, `α(b) ≤ (S(b) + C)/(Ū − max u(s))`.
+4. **Conclusão.** A tentação `α(b)·Σ u'(s) f_b` é `O(S(b) + C)`, e a razão tentação/folga fica
+   limitada (a folga é `≥ δ₀`). Se `Ū = +∞`, já `α' ≡ 0` em toda parte.
+
+Logo o mecanismo do Neon (tentação que cresce por um fator multiplicativo `α(b) → ∞`) **não
+existe** sob a referência. Com resultados contínuos e `u` muito côncava (`u'(w)/(Ū − u(w))`
+ilimitada), o passo 3 pode falhar: em aberto.
+
+### 25.5. O que sobra: `H` geral, íngreme em salário baixo
+
+`MarginalDisutilityPos` não limita `H_w(s, b)` em salários baixos. Com `H(·, b)` muito inclinada
+em `s(0) = 4` e despencando abaixo de `4`, a tentação pode crescer mais que a folga. Isso fica
+concentrado nos estados de `x` baixo, porque a concavidade limita `H_w(9, b)` pela folga.
+
+Então `q̃` se anula nos estados de `x` alto, e o KKT pede `score(x, y)` constante em `y` nesses
+estados. `y` precisa ser informativo só nos estados de `x` baixo, o que basta para
+`IsInformative`.
+
+Construir esse modelo e refazer a prova global é a próxima pergunta. A restrição no infinito agora
+vem de uma `H` não linear em `w`, e a prova não é mais a do passo 1.
