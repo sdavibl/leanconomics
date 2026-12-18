@@ -682,3 +682,14 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
 - Análise no papel (nota, seções 24.6 e 24.7, não verificada em Lean): o fio da navalha é exato
   para o método de primeira ordem; uma ordem de Arrow–Pratt nas ações altas (válida nos modelos
   separáveis) eliminaria o erro `ε` e fecharia o caso `q/U'(s) = γ₁ f_a`.
+
+## 2026-12-18 01:20 — Leitura de KKT do fio da navalha (nota, seção 24.8) [hipótese]
+
+- No papel, pelo lema de Farkas: não há dominação de primeira ordem se e só se
+  `ν·q/U'(s) = λ f_a + μ (f_a' + κ f_a) − mrs·f_a` com `λ, ν ≥ 0` e `μ = R/(2k₀)`. Com `ν > 0`,
+  isso é exatamente o fio da navalha com `γ₃ < 0` e `γ₂ = R·|γ₃|/(2k₀)`.
+- Leitura: o contrato `s(x)` satisfaz as condições de primeira ordem do problema com `(x, y)`
+  quando há uma restrição de incentivo ativa contra ações arbitrariamente altas. Ali `y` tem
+  valor zero em primeira ordem. É o candidato a contraexemplo de R1 na versão formal; **nenhum
+  modelo foi construído**.
+- Resumo do topo da nota atualizado para a seção 24.

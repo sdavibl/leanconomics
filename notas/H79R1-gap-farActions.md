@@ -7,9 +7,10 @@ e os arquivos `H79R1*.lean` citados em cada seção; a árvore final está em `H
 Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no código]**,
 **[hipótese]** (argumento no papel, não formalizado).
 
-> **Estado atual (10:56 de 17/12; revisão integral).** A nota é um registro cronológico, e as
-> seções antigas descrevem a árvore como estava na hora indicada. Onde algo foi superado, há uma
-> nota de atualização no próprio lugar. Resumo do estado final:
+> **Estado atual (10:56 de 17/12; revisão integral; resumo atualizado às 01:09 de 18/12).** A
+> nota é um registro cronológico, e as seções antigas descrevem a árvore como estava na hora
+> indicada. Onde algo foi superado, há uma nota de atualização no próprio lugar. Resumo do
+> estado final:
 >
 > - **Escopo.** Começou com payoff limitado; desde a seção 14 cobre qualquer payoff, desde que
 >   `RouteE` e `RouteI` valham.
@@ -19,15 +20,16 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   `gap_payTouchesCliff` → `gap_temptationUnbounded` → `gap_noConeDirection` →
 >   `gap_noConeFirstBest`, toda provada por casos (seções 9–16). Sem uma das rotas:
 >   `gap_noRouteFacts`, provado por casos (seção 17).
-> - **Três folhas com `sorry`:** `gap_temptationOutrunsSlack` (seção 22; desde 00:09 de 18/12
->   substitui `gap_stableSpanned`, que às 23:56 de 17/12 substituíra `gap_noConeCover`; as duas
->   passaram a ser provadas por casos), `gap_routeIDegenerate` (artefato da convenção `∫ = 0` do
->   Mathlib; seções 17–18) e `gap_noRouteE` (seção 17).
+> - **Três folhas com `sorry`:** `gap_knifeEdge` (seção 24; desde 01:09 de 18/12 substitui
+>   `gap_temptationOutrunsSlack`, que às 00:09 substituíra `gap_stableSpanned`, que às 23:56 de
+>   17/12 substituíra `gap_noConeCover`; as três passaram a ser provadas por casos),
+>   `gap_routeIDegenerate` (artefato da convenção `∫ = 0` do Mathlib; seções 17–18) e
+>   `gap_noRouteE` (seção 17).
 > - **Corolários sem `sorry`** (propostas alternativas): `…_of_routeFacts_of_majorant`,
 >   `…_of_payoffUI_of_majorant` (seções 16.13, 18), `…_of_routeFacts_of_stableProfile`
->   (seção 21) e `…_of_routeFacts_of_slack` (seção 22). Com dívida só em
->   `gap_temptationOutrunsSlack`: `…_of_routeFacts` e `…_of_payoffUI`. As dependências foram
->   checadas mecanicamente (seções 19.4, 21.4 e 22.4).
+>   (seção 21), `…_of_routeFacts_of_slack` (seção 22) e `…_of_routeFacts_of_notKnife` (seção 24).
+>   Com dívida só em `gap_knifeEdge`: `…_of_routeFacts` e `…_of_payoffUI`. As dependências foram
+>   checadas mecanicamente (seções 19.4, 21.4, 22.4 e 24.5).
 > - **Equivalências** (seção 19): sob as hipóteses da referência, `RouteI ⇔
 >   PrincipalIntegrableNear` [provado em Lean]. Com `H_w ≥ 0`, `RouteE ⇒ UtilityUpperTailUI`
 >   [não verificado em Lean]. Logo o corolário do majorante equivale ao da quarta testemunha. O
@@ -49,6 +51,12 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 > - **Perfil estável com resto da ordem da folga** (seção 23, 00:22 de 18/12). O resto do perfil
 >   estável pode crescer como a folga, não só ficar limitado; o perfil nulo é a seção 22
 >   [provado em Lean].
+> - **Mover a ação sem Borch** (seção 24, 01:09 de 18/12). Um perfil estável gerado fecha
+>   movendo a ação para cima ou para baixo, salvo num fio da navalha em que o coeficiente de
+>   `f_a' + κ f_a` fica entre `min(Rc, RB)·|γ₃|` e `max(Rc, RB)·|γ₃|` [provado em Lean]. No
+>   papel, esse fio da navalha é exatamente o sistema de KKT do problema com `y` quando há uma
+>   restrição de incentivo ativa "no infinito" (seção 24.8): ali `y` tem valor zero em primeira
+>   ordem, e é onde R1 poderia falhar na versão formal.
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -2078,3 +2086,59 @@ ações distantes. Consequências:
 
 A condição vale com igualdade quando `H` é multiplicativamente separável,
 `H(w, b) = g(b)·U(w) − V(b)`. Nesse caso o ganho é exatamente linear em `t`.
+
+### 24.8. Leitura de KKT do fio da navalha [hipótese, só no papel]
+
+Seja `μ := R/(2k₀)`, com `2k₀` a curvatura da utilidade do agente em `a`. Em primeira ordem, uma
+direção `η` domina se:
+
+- `ℓ₁ ≥ 0`: restrição de participação, pois o agente não pode perder;
+- `∫ η q̃ ≤ 0`: restrição "no infinito". Quando `T(b)/folga(b) → ∞`, qualquer `∫ η q̃ > 0`
+  torna alguma ação alta melhor resposta, para todo `t > 0`;
+- `μ·ℓ₂ − ℓ₃ > 0`: o principal ganha. A ação anda `t·ℓ₂/(2k₀)`, o que vale `R·ℓ₂/(2k₀)`, e a
+  partilha de risco custa `ℓ₃`.
+
+Pelo lema de Farkas, o sistema não tem solução se e só se existem `λ, ν ≥ 0` com
+
+`ν·q̃ = λ·f_a + μ·(f_a' + κ f_a) − mrs·f_a` (q.c.).
+
+- **Caso `ν = 0`.** Fica `μ·f_a' = (mrs − λ − μκ)·f_a`. Com `R ≠ 0`, o escore é função de `x`,
+  o que contradiz `no16`. Com `R = 0`, sobra `mrs ≡ λ`, isto é, Borch.
+- **Caso `ν > 0`.** Fica `q̃ = γ₁ f_a + γ₂ w₂ + γ₃ m` com `γ₁ = λ/ν ≥ 0`, `γ₂ = μ/ν`,
+  `γ₃ = −1/ν < 0`. Logo `γ₂ = R·|γ₃|/(2k₀)`. **É exatamente o fio da navalha (iii) com
+  `γ₃ < 0`.**
+
+Reescrito, o fio da navalha diz:
+
+`mrs(x) = λ + μ·(f_a'/f_a + κ(x)) − ν·q̃/f_a`.
+
+É a condição de Holmström com um termo a mais, o da restrição ativa contra ações arbitrariamente
+altas. Como `mrs` só depende de `x`, esse termo cancela a dependência em `y` do escore:
+`q̃/f_a = (μ/ν)·f_a'/f_a + função de x`.
+
+Consequências:
+
+1. **O resíduo (iii) não é artefato técnico.** É o conjunto em que o contrato `s(x)` satisfaz as
+   condições de primeira ordem do problema com `(x, y)`. Ali, `y` tem valor marginal zero em
+   primeira ordem. Fora dele (formalmente, fora da faixa), mover a ação fecha, e isso está
+   provado.
+2. **Candidato a contraexemplo de R1 na versão formal.** Suponha um modelo do resíduo em que:
+   - o problema relaxado (em utilidade em `a`) seja côncavo: `G` côncava e `H(·, a)⁻¹`
+     convexa dão objetivo côncavo, e as restrições são lineares;
+   - a abordagem de primeira ordem valha, com a restrição no infinito.
+
+   Então `s` seria ótimo também entre os contratos em `(x, y)`, e o sinal `y` não teria valor.
+   **Não verificado:** nenhum modelo foi construído. Falta checar se um modelo de penhasco (seção
+   7) realiza `q̃` com essa dependência exata em `y` e satisfaz `IsSecondBest`, as cotas
+   quadráticas, `F_a ≤ 0` e o resto das hipóteses.
+3. **Relação com a seção 20.4, item 2.** Ali o candidato era `μ = 0` (`ψ₂ = 0`), e a pergunta era
+   se `R ≠ 0` fecharia movendo a ação. A resposta é não em geral: com `R ≠ 0`, o multiplicador
+   `μ = R/(2k₀)` é absorvido pela dependência de `q̃` em `y`, e o caso só fecha fora da faixa.
+4. **As duas folgas entre o resíduo formal e o conjunto de KKT.**
+   - A faixa `[min, max]` no lugar do valor `R|γ₃|/(2k₀)`. Vem das cotas quadráticas da
+     referência e sumiria com `EU_s` de classe `C²` em `a`.
+   - A desigualdade estrita `∫ η q̃ < 0` no lugar de `≤ 0`. Vem do erro `ε` da expansão e
+     sumiria com a ordem de Arrow–Pratt da seção 24.7.
+
+   Com as duas, o resíduo de primeira ordem seria exatamente o conjunto de KKT com `ν > 0`, mais
+   a tentação errante.
