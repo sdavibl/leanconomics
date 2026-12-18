@@ -693,3 +693,19 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   valor zero em primeira ordem. É o candidato a contraexemplo de R1 na versão formal; **nenhum
   modelo foi construído**.
 - Resumo do topo da nota atualizado para a seção 24.
+
+## 2026-12-18 ~01:40 — Aversão ao risco ordenada; `gap_knifeEdge` cortado (horário aproximado)
+
+- Novo `HolmstromProofs/H79R1Ordered.lean`, sem `sorry` (compilado; `#print axioms` **não**
+  rodado nesta rodada).
+  - `RiskAversionOrderedAbove`, hipótese de caso sinalizada: ordem de Arrow–Pratt nas ações acima
+    de `a`. `riskAversionOrderedAbove_of_separable` mostra que vale para utilidade separável.
+  - `lco_delta_le` e `lco_far_excluded`: com a ordem, `∫ η·q/U'(s) ≤ 0` (não estrito) já exclui
+    as ações distantes.
+  - `lco_move_direction` e `lco_dominates_flat`: um perfil estável plano (`q/U'(s) = γ₁ f_a`)
+    fecha R1 movendo a ação.
+- Árvore: `gap_knifeEdge` agora é provado por casos. Nova folha: `gap_knifeEdgeCore`.
+- Novo corolário sem `sorry`: `valuable_of_informative_of_routeFacts_of_orderedFlat`.
+- `lake build` passa (8605 jobs) [verificado].
+- **Não feito (limite de uso):** atualizar `Checks.lean` com os lemas novos, o README e a nota
+  (seção 25).
