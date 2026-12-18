@@ -372,3 +372,18 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
   HolmstromProofs.H79R1.gap_noRouteE
 -- Sanity check of the checker itself: the reference statement does use `sorryAx`.
 #assert_depends Papers.Holmstrom1979.GeneralSignalModel.valuable_of_informative on sorryAx
+
+-- H79-P3 (since 18/12): the corrected Proposition 3 with a light principal tail, and with a
+-- bounded payoff. No `sorry`, and not through the reference's open residual.
+#print axioms HolmstromProofs.H79P3.principalTopLight_of_boundedPayoff
+#print axioms HolmstromProofs.H79P3.not_dominates_of_noninformative_of_topLight
+#print axioms HolmstromProofs.H79P3.valuable_iff_informative_of_topLight
+#print axioms HolmstromProofs.H79P3.valuable_iff_informative_of_boundedPayoff
+#assert_not_depends HolmstromProofs.H79P3.valuable_iff_informative_of_topLight on sorryAx
+#assert_not_depends HolmstromProofs.H79P3.valuable_iff_informative_of_boundedPayoff on sorryAx
+#assert_not_depends HolmstromProofs.H79P3.valuable_iff_informative_of_topLight on
+  Papers.Holmstrom1979.SignalModel.aux_gen_ce_integrable_residual_unconfined
+-- Controls: the reference's Proposition 3 goes through the residual, and so uses `sorryAx`.
+#assert_depends Papers.Holmstrom1979.SignalModel.valuable_iff_informative on
+  Papers.Holmstrom1979.SignalModel.aux_gen_ce_integrable_residual_unconfined
+#assert_depends Papers.Holmstrom1979.SignalModel.valuable_iff_informative on sorryAx

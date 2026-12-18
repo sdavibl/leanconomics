@@ -82,6 +82,38 @@ Nele o sinal é informativo e não tem valor (o caso de Chaigneau, Edmans e Gott
 `FarDistributionUnattractive` falha exatamente lá. A hipótese 1 só fornece as rotas técnicas e vale
 no regime limitado da referência.
 
+## H79-P3 (Proposition 3, p. 84) — estado em 18/12
+
+**O que P3 diz:** com o sinal `y` observável, existe um contrato `s(x, y)` que domina estritamente
+(Pareto) o second-best `s(x)` **se e somente se** `y` é informativo.
+
+**Na referência:** está provado, menos um `sorry`, em `aux_gen_ce_integrable_residual_unconfined`
+(`CertaintyEquivalentRule.lean`). Ele fica na direção "não informativo ⇒ sem valor":
+
+- dado um contrato `σ` que domina, a referência troca `σ` pela regra de equivalente-certeza `t(x)`;
+- `t` dá ao agente o mesmo e ao principal pelo menos o mesmo, e contradiz o second-best;
+- falta provar que a utilidade do principal sob `t` é integrável quando a cauda do payoff é pesada.
+
+**P3 corrigido, provado em Lean sem `sorry`** (proposta alternativa, sinalizada;
+`HolmstromProofs/H79P3.lean`):
+
+| Declaração | Enunciado | Status |
+|---|---|---|
+| `PrincipalTopLight` | `G(x − c)·f(·, b)` integrável em toda ação `b`: cauda superior leve para o principal | definição |
+| `principalTopLight_of_boundedPayoff` | payoff limitado (`\|x\| ≤ X` q.c.) ⇒ `PrincipalTopLight` | provada |
+| `not_dominates_of_noninformative_of_topLight` | com `PrincipalTopLight`, sinal não informativo não tem valor | provada |
+| `valuable_iff_informative_of_topLight` | **P3 corrigido:** todas as hipóteses da referência **mais** `PrincipalTopLight` ⇒ "tem valor ⇔ é informativo" | **provada, sem `sorry`** |
+| `valuable_iff_informative_of_boundedPayoff` | o mesmo com payoff limitado no lugar de `PrincipalTopLight` | **provada, sem `sorry`** |
+
+`Checks.lean` confirma:
+
+- os teoremas usam só `propext`, `Classical.choice` e `Quot.sound`;
+- não dependem de `sorryAx` nem do resíduo `aux_gen_ce_integrable_residual_unconfined`;
+- controle: o P3 da referência depende do resíduo e de `sorryAx`.
+
+**Ainda aberto:** o resíduo em si, isto é, o P3 com cauda pesada. Ele é o próximo alvo, primeiro no
+papel, para saber se é verdadeiro.
+
 ## Estrutura
 
 | Arquivo | Conteúdo |
@@ -108,6 +140,7 @@ no regime limitado da referência.
 | `HolmstromProofs/H79R1Temptation.lean` | resíduo: ações distantes excluídas por cota na utilidade marginal integrada no contrato; provado |
 | `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de razão de verossimilhança limitada ou de utilidade limitada com principal integrável; provado |
 | `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
+| `HolmstromProofs/H79P3.lean` | ataque ao `H79-P3`: P3 corrigido com cauda leve do principal (`PrincipalTopLight`) e com payoff limitado; provado, sem `sorry` |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |

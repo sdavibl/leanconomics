@@ -836,3 +836,21 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   (numérico), e a versão corrigida provada em Lean, com as duas hipóteses a mais.
 - O push do branch está pendente: a regra `deny` de `git push` em `.claude/settings.local.json`
   bloqueia, e ela só pode ser mudada pelo usuário.
+
+## 2026-12-18 09:47 — H79-P3: novo branch e P3 corrigido (provado em Lean, sem `sorry`)
+
+- **Branch:** `holmstrom-p3`, criado a partir de `holmstrom-r1`.
+- **Mapa do `sorry`:** o único `sorry` do P3 na referência é
+  `aux_gen_ce_integrable_residual_unconfined`. Ele está na direção "não informativo ⇒ sem valor":
+  a integrabilidade da utilidade do principal sob a regra de equivalente-certeza `t` na ação `a'`,
+  quando `G(x − c)·f(·, a')` não é integrável. A referência fecha os outros ramos: utilidade
+  limitada com subnível compacto, `A` compacto, ações distantes contidas ou com folga, e as duas
+  implementações pesadas.
+- **`HolmstromProofs/H79P3.lean`** [verificado com `lake build`]:
+  - `PrincipalTopLight`: `G(x − c)·f(·, b)` integrável em toda ação;
+  - `valuable_iff_informative_of_topLight`: as hipóteses da referência mais `PrincipalTopLight`
+    ⇒ P3; prova pelo ramo `aux_gen_G_rule_integrable_of_top`, sem passar pelo resíduo;
+  - `valuable_iff_informative_of_boundedPayoff`: o mesmo com payoff limitado.
+- **`Checks.lean`:** só `propext`, `Classical.choice` e `Quot.sound`; nem `sorryAx` nem o resíduo.
+  Controle: o P3 da referência depende dos dois.
+- **Próximo passo:** testar no papel se o resíduo (cauda pesada) é verdadeiro.
