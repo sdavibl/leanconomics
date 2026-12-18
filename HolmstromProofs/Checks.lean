@@ -387,3 +387,20 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_depends Papers.Holmstrom1979.SignalModel.valuable_iff_informative on
   Papers.Holmstrom1979.SignalModel.aux_gen_ce_integrable_residual_unconfined
 #assert_depends Papers.Holmstrom1979.SignalModel.valuable_iff_informative on sorryAx
+
+-- H79-R4-P-conc (since 18/12): the corrected Remarks (4) with a light principal tail, and with a
+-- bounded payoff. No `sorry`, and not through the reference's open residual.
+#print axioms HolmstromProofs.H79R4.not_dominates_given_of_noninformativeGiven_of_topLight
+#print axioms HolmstromProofs.H79R4.valuable_given_iff_informative_given_of_topLight
+#print axioms HolmstromProofs.H79R4.valuable_given_iff_informative_given_of_boundedPayoff
+#assert_not_depends HolmstromProofs.H79R4.valuable_given_iff_informative_given_of_topLight on
+  sorryAx
+#assert_not_depends HolmstromProofs.H79R4.valuable_given_iff_informative_given_of_boundedPayoff on
+  sorryAx
+#assert_not_depends HolmstromProofs.H79R4.valuable_given_iff_informative_given_of_topLight on
+  Papers.Holmstrom1979.SignalModel.aux_r4_ce_integrable_residual_unconfined
+-- Controls: the reference's Remarks (4) goes through the residual, and so uses `sorryAx`.
+#assert_depends Papers.Holmstrom1979.SignalModel.valuable_given_iff_informative_given_of_riskAverse
+  on Papers.Holmstrom1979.SignalModel.aux_r4_ce_integrable_residual_unconfined
+#assert_depends Papers.Holmstrom1979.SignalModel.valuable_given_iff_informative_given_of_riskAverse
+  on sorryAx

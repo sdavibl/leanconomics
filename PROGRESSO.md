@@ -868,3 +868,17 @@ o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
   - (a) truncamento com bônus num conjunto intermediário;
   - (b) configuração candidata a contraexemplo: ações distantes com cauda mais pesada, `U`
     ilimitada, `V` limitado e IC "no infinito" ativo.
+
+## 2026-12-18 10:05 — H79-R4-P-conc: novo branch e R4 corrigido (provado em Lean, sem `sorry`)
+
+- **Branch:** `holmstrom-r4`, criado a partir de `holmstrom-p3`.
+- **Mapa** [lido no código]: o único `sorry` do R4 na referência é
+  `aux_r4_ce_integrable_residual_unconfined`, gêmeo do resíduo do P3. A direção "não informativo
+  dado `y₁` ⇒ sem valor" troca `σ(x, y₁, y₂)` pela regra de equivalente-certeza `t(x, y₁)`.
+- **`HolmstromProofs/H79R4.lean`** [verificado com `lake build`, compilou de primeira]:
+  - `valuable_given_iff_informative_given_of_topLight`: as hipóteses da referência mais
+    `PrincipalTopLight` ⇒ R4; prova pelo ramo `aux_r4_G_rule_integrable_of_top`;
+  - `valuable_given_iff_informative_given_of_boundedPayoff`: o mesmo com payoff limitado.
+- **`Checks.lean`:** nem `sorryAx` nem o resíduo. Controle: o R4 da referência depende dos dois.
+- **Placar de Holmström** (versões corrigidas, provadas sem `sorry`): R1, P3 e R4-P-conc. Falta o
+  R3-conc (contrato dicotômico), que a referência não prova em nenhum regime.

@@ -116,6 +116,32 @@ no regime limitado da referência.
 equivalente-certeza pode perder a integrabilidade. Por isso o resíduo só se prova por contradição
 com o second-best. Se ele falhar, há um sinal não informativo com valor.
 
+## H79-R4-P-conc (Remarks (4), p. 86) — estado em 18/12
+
+**O que R4 diz:** é o P3 para um sinal **adicional**. Se o principal já observa `y₁`, um segundo
+sinal `y₂` tem valor **se e somente se** é informativo dado `y₁`.
+
+**Na referência:** está provado, menos um `sorry`, em `aux_r4_ce_integrable_residual_unconfined`
+(`AdditionalSignalCertaintyEquivalent.lean`). É o gêmeo do resíduo do P3: a regra de
+equivalente-certeza `t(x, y₁)` precisa dar ao principal uma utilidade integrável quando a cauda é
+pesada.
+
+**R4 corrigido, provado em Lean sem `sorry`** (proposta alternativa, sinalizada;
+`HolmstromProofs/H79R4.lean`, branch `holmstrom-r4`):
+
+| Declaração | Enunciado | Status |
+|---|---|---|
+| `not_dominates_given_of_noninformativeGiven_of_topLight` | com `PrincipalTopLight`, um `y₂` não informativo dado `y₁` não tem valor | provada |
+| `valuable_given_iff_informative_given_of_topLight` | **R4 corrigido:** todas as hipóteses da referência **mais** `PrincipalTopLight` ⇒ "`y₂` tem valor ⇔ é informativo dado `y₁`" | **provada, sem `sorry`** |
+| `valuable_given_iff_informative_given_of_boundedPayoff` | o mesmo com payoff limitado | **provada, sem `sorry`** |
+
+`PrincipalTopLight` e `principalTopLight_of_boundedPayoff` são os do P3. `Checks.lean` confirma:
+
+- os teoremas não dependem de `sorryAx` nem do resíduo `aux_r4_ce_integrable_residual_unconfined`;
+- controle: o R4 da referência depende do resíduo e de `sorryAx`.
+
+**Ainda aberto:** o caso de cauda pesada, o mesmo do P3 (nota `notas/H79P3-residuo.md`).
+
 ## Estrutura
 
 | Arquivo | Conteúdo |
@@ -143,6 +169,8 @@ com o second-best. Se ele falhar, há um sinal não informativo com valor.
 | `HolmstromProofs/H79R1Unbounded.lean` | payoff ilimitado: `RouteE` e `RouteI` a partir de razão de verossimilhança limitada ou de utilidade limitada com principal integrável; provado |
 | `HolmstromProofs/H79R1BelowCliff.lean` | ações altas excluídas por massa abaixo do penhasco (generaliza o teto pouco atraente); provado, e o modelo do penhasco satisfaz a condição |
 | `HolmstromProofs/H79P3.lean` | ataque ao `H79-P3`: P3 corrigido com cauda leve do principal (`PrincipalTopLight`) e com payoff limitado; provado, sem `sorry` |
+| `HolmstromProofs/H79R4.lean` | ataque ao `H79-R4-P-conc` (sinal adicional): R4 corrigido com cauda leve do principal e com payoff limitado; provado, sem `sorry` |
+| `notas/H79P3-residuo.md` | o resíduo do P3 (e do R4) no papel: mapa dos casos, exemplo em que a regra de equivalente-certeza perde a integrabilidade, plano de ataque |
 | `HolmstromProofs/H79R1FarActions.lean` | análise do caso `gap_farActions`: lema do envelope e caracterização de `¬RouteF` |
 | `notas/H79R1-gap-farActions.md` | nota matemática do caso `gap_farActions` (o que está provado e o que é esboço) |
 | `HolmstromProofs/Checks.lean` | `#print axioms` (fora do build padrão) |
