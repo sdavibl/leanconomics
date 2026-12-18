@@ -25,17 +25,18 @@ Structure (each piece is a separate declaration):
   on an unattractive pay ceiling (`H79R1HighAction.lean`) and on mass below the cliff
   (`H79R1BelowCliff.lean`), then on the integrated temptation (`H79R1Temptation.lean`), then on
   the cone (`H79R1ConeFar.lean`, `H79R1ConeC.lean`, `H79R1ConeCover.lean`,
-  `H79R1ConeRZero.lean`), with the debt left in `gap_noConeCover` (the cone filter does not
-  cover, whatever the sign of `R`) — OPEN (`sorry`).
+  `H79R1ConeRZero.lean`), then on a stable temptation profile (`H79R1Stable.lean`), with the debt
+  left in `gap_stableSpanned` (the cone filter does not cover, whatever the sign of `R`, and every
+  stable temptation profile is spanned by the three weights at `a`) — OPEN (`sorry`).
 * `gap_noRouteFacts`         — `RouteE` or `RouteI` fails: proved by cases
   (`H79R1RouteFacts.lean`), with the debt left in `gap_routeIDegenerate` (`RouteI` fails, which
   forces `R = 0`, principal's utility `0` at `a` and non-integrability at actions accumulating at
   `a`) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails) — OPEN (`sorry`). It replaces, since
   17/12, the former leaf `gap_noRouteWitness`.
 * `valuable_of_informative_candidate` — the full statement, proved from the pieces above;
-  its only debt is `gap_noConeCover`, `gap_routeIDegenerate` and `gap_noRouteE`.
+  its only debt is `gap_stableSpanned`, `gap_routeIDegenerate` and `gap_noRouteE`.
 * `valuable_of_informative_of_routeFacts` — alternative proposal (the reference's hypotheses
-  plus `RouteE` and `RouteI` themselves); its only debt is `gap_noConeCover`.
+  plus `RouteE` and `RouteI` themselves); its only debt is `gap_stableSpanned`.
 * `valuable_of_informative_of_routeFacts_of_majorant` — alternative proposal (`RouteE`,
   `RouteI`, utility nondecreasing in the wage at the high actions and a measurable majorant of
   the temptation ratio), proved with no `sorry`.
@@ -55,6 +56,7 @@ import HolmstromProofs.H79R1ConeFar
 import HolmstromProofs.H79R1ConeC
 import HolmstromProofs.H79R1ConeCover
 import HolmstromProofs.H79R1ConeRZero
+import HolmstromProofs.H79R1Stable
 import HolmstromProofs.H79R1RouteFacts
 
 open MeasureTheory Set Filter Topology
@@ -188,16 +190,46 @@ theorem routeE_routeI_of_pay (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     hAD, hDc⟩
   exact H.lcu_routeE_routeI hpay
 
-/-- **OPEN — the cone filter does not cover.** Everything of `gap_noConeFirstBest`, and
-moreover no sequence of measurable sets with bounded cone temptation has a `ν`-null intersection
-(`¬ ConeFilterCovers`). **No hypothesis on the sign of `R`** (since 17/12; it used to ask
-`R ≠ 0`, with `R = 0` in a separate leaf `gap_coneRZero`, now removed): a cover closes the case
-for every `R` (`false_of_coneFilterCovers_all`; with `R = 0` through global Borch and `R_pos`),
-so what is left is a condition on temptation alone: a set of positive measure each of whose
-positive-measure subsets has unbounded cone temptation. The sufficient condition of
-`false_of_majorant_all` (a utility nondecreasing in the wage at the high actions and a measurable
-majorant of the temptation ratio, `TemptationRatioMajorized`) also fails here (`hmaj`). See
-`notas/H79R1-gap-farActions.md`, sections 16.10, 16.12, 16.13 and 16.15. -/
+/-- **OPEN — every stable temptation profile is spanned.** Everything of `gap_noConeCover`, and
+moreover every stable temptation profile `q` (`TemptationProfileStable`: on each pay band, along
+the high actions, `∂H/∂w (s, b)·f_b = T(b)·q + r_b` with `T(b) ≥ 0` and `∫ |r_b|` bounded) has
+`q/U'(s)` almost everywhere in the span of `f_a`, `f_a' + κ f_a` and `mrs·f_a`
+(`StableProfileSpanned`). Two situations remain: **wandering temptation** (no stable profile at
+all, `hSS` is vacuous) and **aligned temptation** (stable profiles exist and all are spanned; none
+vanishes a.e., by `lcs_profile_nonzero`). See `notas/H79R1-gap-farActions.md`, section 21. -/
+theorem gap_stableSpanned
+    (hdens : M.Density) (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ) (hsb : M.IsSecondBest s a)
+    (hunique : ∀ b, Rubinstein.Lecture03.IsArgmax (M.agentEU (payoffOnly s)) M.A b → b = a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a) (hzf : M.ZeroFreeAlongActions)
+    (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hRF : ¬ M.auxR1RouteF a) (hcl : ¬ CliffAtOrBelowMinPay M a)
+    (hSB : ¬ M.SafeInformativeBand s a) (hHU : ¬ M.PayCeilingUnattractive s a)
+    (hBC : ¬ M.BelowCliffMass s a)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    (hCD : ¬ M.ConeDirectionAvailable s a)
+    (hFB : ¬ M.ConeFirstBestAvailable s a)
+    (hmaj : ¬ ((∀ b ∈ M.A, a < b → ∀ w, 0 ≤ deriv (fun w => M.H w b) w) ∧
+      M.TemptationRatioMajorized s a))
+    (hcov : ¬ M.ConeFilterCovers s a)
+    (hSS : ∀ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q → M.StableProfileSpanned s a q) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  sorry
+
+/-- **The cone filter does not cover**, proved by cases (since 17/12, 23h40): a stable temptation
+profile that is not spanned closes it (`lcs_dominates_of_notSpanned`, `H79R1Stable.lean`: signed
+tangent, four-functional alternative, global Borch through case C); otherwise it rests on
+`gap_stableSpanned`. The context: no sequence of measurable sets with bounded cone temptation has
+a `ν`-null intersection (`¬ ConeFilterCovers`), **whatever the sign of `R`**
+(`false_of_coneFilterCovers_all`), and the sufficient condition of `false_of_majorant_all` fails
+(`hmaj`). See `notas/H79R1-gap-farActions.md`, sections 16.10, 16.12, 16.13, 16.15, 20 and 21. -/
 theorem gap_noConeCover
     (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -221,7 +253,14 @@ theorem gap_noConeCover
       M.TemptationRatioMajorized s a))
     (hcov : ¬ M.ConeFilterCovers s a) :
     ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
-  sorry
+  by_cases hS : ∃ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q ∧ ¬ M.StableProfileSpanned s a q
+  · obtain ⟨q, hq, hsp⟩ := hS
+    exact M.lcs_dominates_of_notSpanned hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hq hsp
+  · push Not at hS
+    exact gap_stableSpanned M hdens hderiv hFa h21 hGconc s a hsb hunique hinterior hband hG hA
+      hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hRF hcl hSB hHU hBC hIT
+      hCD hFB hmaj hcov hS
 
 /-- **No usable cone, no first-best sharing off a usable set**, proved by cases. An enumerable
 cover by sets with bounded cone temptation is contradictory whatever the sign of `R`
@@ -556,7 +595,7 @@ theorem valuable_of_informative_candidate (hdens : M.Density) (hderiv : M.Derivs
 `a`) and `hRI` (the principal's utility is integrable near `a` in the degenerate case `R = 0`,
 `principalEU(s, a) = 0`). It is weaker than asking `PayoffUINear a`, or any of the four witnesses
 of `RouteEIWitness`, which all give both routes. The two leaves of `gap_noRouteFacts` do not
-occur, so the only debt left is `gap_noConeCover`, through `gap_farActions`. -/
+occur, so the only debt left is `gap_stableSpanned`, through `gap_farActions`. -/
 theorem valuable_of_informative_of_routeFacts (hdens : M.Density)
     (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
@@ -638,10 +677,36 @@ theorem valuable_of_informative_of_routeFacts_of_majorant (hdens : M.Density)
       hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hFB
   exact (H.false_of_majorant_all hCD hFB hmono hM).elim
 
+/-- **`H79-R1` with the route facts and a stable temptation profile that is not spanned**
+(alternative proposal, extra hypotheses; no `sorry`). Besides the reference's hypotheses (minus
+`hunique`) it assumes `RouteE`, `RouteI` and a profile `q` with `TemptationProfileStable s a q`
+(the marginal temptation of the high actions is, over each pay band, `T(b)·q` up to a remainder of
+bounded integral) and `¬ StableProfileSpanned s a q` (`q/U'(s)` is not a combination of `f_a`,
+`f_a' + κ f_a` and `mrs·f_a`). It is `lcs_dominates_of_notSpanned` (`H79R1Stable.lean`); no case
+of `gap_farActions` is needed. -/
+theorem valuable_of_informative_of_routeFacts_of_stableProfile (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    (hq : ∃ q : ℝ × Y → ℝ, M.TemptationProfileStable s a q ∧ ¬ M.StableProfileSpanned s a q) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨q, hst, hsp⟩ := hq
+  exact M.lcs_dominates_of_notSpanned hdens hderiv hFa h21 hGconc s a hsb hinterior hband hG hA
+    hconc hH2 hH1 hH1d hsep hquad hquadlb hreg hzf hinf hRE hRI hst hsp
+
 /-- **`H79-R1` with a uniformly integrable payoff near `a`** (extra hypothesis, a weakening of the
 reference's bounded payoff). `PayoffUINear a` is a route witness (`routeEIWitness_of_payoffUI`),
 so both routes hold and this is a case of `valuable_of_informative_of_routeFacts`: the only debt
-left is `gap_noConeCover`. -/
+left is `gap_stableSpanned`. -/
 theorem valuable_of_informative_of_payoffUI (hdens : M.Density) (hderiv : M.DerivsWellDefined)
     (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
     (s : ℝ → ℝ) (a : ℝ)

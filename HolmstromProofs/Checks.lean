@@ -35,19 +35,28 @@ Expected:
   and the majorant condition) and `valuable_of_informative_of_payoffUI_of_majorant` (payoff UI and
   the majorant condition), and the normal example `nm_density`, `nm_mono`, `nm_majorized`,
   `nm_payoffUI`, `nm_R_pos`, `nmModel_principalConcave`,
-  `nmModel_principalMarginalUtilityPos` and `nmModel_majorantBranch`:
+  `nmModel_principalMarginalUtilityPos` and `nmModel_majorantBranch`, the stable profile
+  (`H79R1Stable.lean`) `four_alternative`, `aux_four_alternative`, `lcs_expand`,
+  `lcs_real_bound`, `lcs_weight_integrable`, `lcs_weight_integrableOn`, `lcs_delta_le`,
+  `lcs_far_excluded`, `lcs_dominates_caseA`, `lcs_direction_or_certificate`, `lcs_not_score`,
+  `lcs_certificate_cases`, `lcs_borch_dominates_or_spanned`, `lcs_dominates_or_spanned`,
+  `lcs_spanned_payoffOnly`, `lcs_integratedTemptationBounded_of_zero`, `lcs_dominates`,
+  `lcs_dominates_of_notSpanned`,
+  `lcs_profile_nonzero` and the corollary `valuable_of_informative_of_routeFacts_of_stableProfile`:
   only `propext`, `Classical.choice`, `Quot.sound` (no `sorryAx`).
 * `valuable_of_informative_candidate`, `gap_farActions`, `gap_cliffAboveMinPay`,
   `gap_noSafeBand`, `gap_highActionsAttractive`, `gap_payTouchesCliff`,
-  `gap_temptationUnbounded`, `gap_noConeDirection`, `gap_noConeFirstBest` and
-  `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves `gap_noConeCover` (no
-  majorant condition and `¬ ConeFilterCovers`, any sign of `R`), `gap_routeIDegenerate` (`RouteI`
-  fails) and `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
+  `gap_temptationUnbounded`, `gap_noConeDirection`, `gap_noConeFirstBest`, `gap_noConeCover` and
+  `gap_noRouteFacts`: also `sorryAx`, coming only from the three leaves `gap_stableSpanned` (no
+  majorant condition, `¬ ConeFilterCovers`, any sign of `R`, and every stable temptation profile
+  spanned by the three weights at `a`), `gap_routeIDegenerate` (`RouteI` fails) and
+  `gap_noRouteE` (`RouteI` holds, `RouteE` fails).
 * `valuable_of_informative_of_routeFacts` and `valuable_of_informative_of_payoffUI`: also
-  `sorryAx`, coming only from `gap_noConeCover`.
+  `sorryAx`, coming only from `gap_stableSpanned`.
 * Dependency checks (at the end of the file): the two corollaries above do **not** depend on
   `gap_noRouteFacts`, `gap_routeIDegenerate` or `gap_noRouteE`, and they do depend on
-  `gap_noConeCover`; `valuable_of_informative_candidate` depends on all four (positive control).
+  `gap_stableSpanned`; `valuable_of_informative_candidate` depends on all four (positive control);
+  `gap_noConeCover` uses `lcs_dominates_of_notSpanned` and `gap_stableSpanned`.
   Each `#assert_*` command walks the constants used, transitively, by the types and values of
   the declaration, and fails with an error if the expectation is wrong.
 -/
@@ -217,6 +226,28 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #print axioms HolmstromProofs.H79R1EscapeModel.esModel_density
 #print axioms HolmstromProofs.H79R1EscapeModel.esModel_not_payoffUI
 #print axioms HolmstromProofs.H79R1EscapeModel.esModel_routeFactsMajorantBranch
+#print axioms HolmstromProofs.H79R1.four_alternative
+#print axioms Papers.Holmstrom1979.aux_four_alternative
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_expand
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_real_bound
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_weight_integrable
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_weight_integrableOn
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_delta_le
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_far_excluded
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_dominates_caseA
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_direction_or_certificate
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_not_score
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_certificate_cases
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_borch_dominates_or_spanned
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_dominates_or_spanned
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_spanned_payoffOnly
+#print axioms
+  Papers.Holmstrom1979.GeneralSignalModel.AuxR1Setup.lcs_integratedTemptationBounded_of_zero
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates_of_notSpanned
+#print axioms Papers.Holmstrom1979.GeneralSignalModel.lcs_profile_nonzero
+#print axioms HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_stableProfile
+#print axioms HolmstromProofs.H79R1.gap_stableSpanned
 
 /-! ### Dependency checks -/
 
@@ -227,7 +258,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts on
-  HolmstromProofs.H79R1.gap_noConeCover
+  HolmstromProofs.H79R1.gap_stableSpanned
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
@@ -235,7 +266,7 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_of_payoffUI on
-  HolmstromProofs.H79R1.gap_noConeCover
+  HolmstromProofs.H79R1.gap_stableSpanned
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteFacts
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
@@ -243,4 +274,10 @@ elab "#assert_not_depends " a:ident " on " b:ident : command => do
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
   HolmstromProofs.H79R1.gap_noRouteE
 #assert_depends HolmstromProofs.H79R1.valuable_of_informative_candidate on
-  HolmstromProofs.H79R1.gap_noConeCover
+  HolmstromProofs.H79R1.gap_stableSpanned
+#assert_depends HolmstromProofs.H79R1.gap_noConeCover on
+  Papers.Holmstrom1979.GeneralSignalModel.lcs_dominates_of_notSpanned
+#assert_depends HolmstromProofs.H79R1.gap_noConeCover on
+  HolmstromProofs.H79R1.gap_stableSpanned
+#assert_not_depends HolmstromProofs.H79R1.valuable_of_informative_of_routeFacts_of_stableProfile on
+  HolmstromProofs.H79R1.gap_stableSpanned

@@ -256,6 +256,14 @@ def StableCertificate (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q 
       ψ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a) +
       ψ₄ * M.stableWeight s a q p = 0
 
+/-- **Spanned stable profile** (the residual of the stable case): `q/U'(s)` is a.e. a linear
+combination of the three weights at `a`, `f_a`, `f_a' + κ f_a` and `mrs·f_a`. -/
+def StableProfileSpanned (M : GeneralSignalModel Y) (s : ℝ → ℝ) (a : ℝ) (q : ℝ × Y → ℝ) :
+    Prop :=
+  ∃ γ₁ γ₂ γ₃ : ℝ, ∀ᵐ p ∂M.ν, M.stableWeight s a q p = γ₁ * M.f p.1 p.2 a +
+    γ₂ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+    γ₃ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a)
+
 namespace AuxR1Setup
 
 variable {M : GeneralSignalModel Y} {s : ℝ → ℝ} {a : ℝ} {D : Set ℝ} (H : AuxR1Setup M s a D)
@@ -684,6 +692,224 @@ lemma lcs_direction_or_certificate {q : ℝ × Y → ℝ} (hst : M.TemptationPro
     rw [e]; exact h3
   · exact Or.inr ⟨ψ₁, ψ₂, ψ₃, ψ₄, hψ₁, hψ₃, hψ₄, hψ, hid⟩
 
+/-- A score at `a` that is a function of `x` alone contradicts `no16`. -/
+lemma lcs_not_score {φ : ℝ → ℝ} (hφ : ∀ᵐ p ∂M.ν, M.fa p.1 p.2 a = φ p.1 * M.f p.1 p.2 a) :
+    False := by
+  apply H.no16
+  refine ⟨φ, ?_⟩
+  filter_upwards [hφ, H.support H.haA] with p hp hfp
+  rw [hp, mul_div_assoc, div_self hfp.ne', mul_one]
+
+/-- **Reading of the stable certificate.** With `ψ₄ = 0` it is a Farkas certificate on `Z = ∅`, so
+(`coneCertificate_cases`, `no16`) the sharing is first best: `mrs ≡ α` a.e. With `ψ₄ > 0`,
+`q/U'(s)` is spanned by `f_a`, `f_a' + κ f_a` and `mrs·f_a`. -/
+lemma lcs_certificate_cases {q : ℝ × Y → ℝ} (hc : M.StableCertificate s a q) :
+    (∃ α : ℝ, ∀ᵐ p ∂M.ν, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α) ∨
+    M.StableProfileSpanned s a q := by
+  obtain ⟨ψ₁, ψ₂, ψ₃, ψ₄, hψ₁, hψ₃, hψ₄, hψ, hid⟩ := hc
+  rcases hψ₄.lt_or_eq with h4 | h4
+  · right
+    refine ⟨-ψ₁ / ψ₄, -ψ₂ / ψ₄, -ψ₃ / ψ₄, ?_⟩
+    filter_upwards [hid] with p hp
+    have e1 : ψ₄ * (-ψ₁ / ψ₄) = -ψ₁ := by field_simp
+    have e2 : ψ₄ * (-ψ₂ / ψ₄) = -ψ₂ := by field_simp
+    have e3 : ψ₄ * (-ψ₃ / ψ₄) = -ψ₃ := by field_simp
+    have key : ψ₄ * (M.stableWeight s a q p - (-ψ₁ / ψ₄ * M.f p.1 p.2 a +
+        -ψ₂ / ψ₄ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+        -ψ₃ / ψ₄ * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a))) = 0 := by
+      linear_combination hp - M.f p.1 p.2 a * e1 -
+        (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) * e2 -
+        (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a) * e3
+    exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left h4.ne')
+  · left
+    subst h4
+    have hcone : M.ConeCertificate s a ∅ := by
+      refine ⟨ψ₁, ψ₂, ψ₃, hψ₁, hψ₃, ?_, ?_, ?_⟩
+      · rcases hψ with h | h | h
+        · exact Or.inl h
+        · exact Or.inr h
+        · exact absurd rfl h
+      · filter_upwards [hid] with p hp _
+        linarith
+      · exact Filter.Eventually.of_forall fun p hp => absurd hp (Set.notMem_empty p)
+    have hw₂Z : ¬ ∀ᵐ p ∂M.ν, p ∉ (∅ : Set (ℝ × Y)) →
+        M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a = 0 := by
+      intro h
+      refine H.lcs_not_score (φ := fun x => -auxR1Kappa M s a x) ?_
+      filter_upwards [h] with p hp
+      have := hp (Set.notMem_empty p)
+      linarith
+    rcases H.coneCertificate_cases hw₂Z hcone with ⟨φ, hφ⟩ | ⟨α, -, hα, -⟩
+    · exfalso
+      refine H.lcs_not_score (φ := φ) ?_
+      filter_upwards [hφ] with p hp
+      exact hp (Set.notMem_empty p)
+    · exact ⟨α, by filter_upwards [hα] with p hp; exact hp (Set.notMem_empty p)⟩
+
+/-- **Global Borch under a stable profile.** If `mrs ≡ α` a.e. (then `α > 0` and `R > 0` by the
+reference's `R_pos`), either a case-C direction (`∫ η f_a = 0`, `∫ η (f_a' + κ f_a) = 1`) with
+`∫ η·q/U'(s) < 0` gives the domination (`lcz_dominates_caseC`), or `q/U'(s)` is spanned by `f_a`
+and `f_a' + κ f_a`. -/
+lemma lcs_borch_dominates_or_spanned (hRE : auxR1RouteE M s a) (hRI : auxR1RouteI M s a)
+    {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q) {α : ℝ}
+    (hα : ∀ᵐ p ∂M.ν, SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α) :
+    (∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a) ∨
+    M.StableProfileSpanned s a q := by
+  classical
+  obtain ⟨hαpos, hRpos⟩ := H.R_pos hα
+  set E := auxR1Good M s a D with hEdef
+  have hE : Monotone E := H.good_mono
+  have hw₁ : ∀ n, IntegrableOn (fun p : ℝ × Y => M.f p.1 p.2 a) (E n) M.ν :=
+    fun n => (H.hdens a H.haA).1.integrableOn
+  have hw₂ : ∀ n, IntegrableOn
+      (fun p : ℝ × Y => M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) (E n) M.ν := by
+    intro n
+    refine H.hreg.1.integrableOn.add ?_
+    refine Integrable.bdd_mul (c := ((n : ℝ) + 1) ^ 2) (H.hdens a H.haA).1.restrict
+      H.aemeas_kappa.aestronglyMeasurable.restrict ?_
+    filter_upwards [ae_restrict_mem₀ (H.good_null n)] with p hp
+    rw [Real.norm_eq_abs]; exact H.good_kappa hp
+  have hw₄ : ∀ n, IntegrableOn (M.stableWeight s a q) (E n) M.ν :=
+    fun n => H.lcs_weight_integrableOn hst n
+  rcases aux_four_alternative hE H.good_null H.good_cover hw₂ hw₁ hw₄ hw₄ with
+    ⟨η, ⟨hm, ⟨C₁, hC₁⟩, ⟨n, hn⟩⟩, h1, h2, h3, -⟩ | ⟨ψ₁, ψ₂, ψ₃, ψ₄, hψ₁, hψ₃, hψ₄, hψ, hid⟩
+  · left
+    set C : ℝ := max C₁ 0 with hCdef
+    have hC0 : 0 ≤ C := le_max_right _ _
+    have hC : ∀ᵐ p ∂M.ν, |η p| ≤ C := by
+      filter_upwards [hC₁] with p hp
+      rw [← Real.norm_eq_abs]; exact hp.trans (le_max_left _ _)
+    set c : ℝ := (∫ p, η p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν)⁻¹
+      with hc
+    have hcpos : 0 < c := inv_pos.2 h1
+    set η' : ℝ × Y → ℝ := fun p => c * η p with hη'
+    have hm' : AEStronglyMeasurable η' M.ν := hm.const_mul c
+    have hC' : ∀ᵐ p ∂M.ν, |η' p| ≤ c * C := by
+      filter_upwards [hC] with p hp
+      simp only [hη', abs_mul, abs_of_pos hcpos]
+      exact mul_le_mul_of_nonneg_left hp hcpos.le
+    have hn' : ∀ᵐ p ∂M.ν, p ∉ auxR1Good M s a D n → η' p = 0 := by
+      filter_upwards [hn] with p hp hpg
+      simp only [hη', hp hpg, mul_zero]
+    have hint : ∀ w : ℝ × Y → ℝ, ∫ p, η' p * w p ∂M.ν = c * ∫ p, η p * w p ∂M.ν := by
+      intro w
+      rw [← integral_const_mul]
+      congr 1; funext p; simp only [hη']; ring
+    have h1' : ∫ p, η' p * M.f p.1 p.2 a ∂M.ν = 0 := by
+      rw [hint (fun p => M.f p.1 p.2 a), h2, mul_zero]
+    have h2' : ∫ p, η' p * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) ∂M.ν = 1 := by
+      rw [hint (fun p => M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a), hc,
+        inv_mul_cancel₀ h1.ne']
+    have h4' : ∫ p, η' p * M.stableWeight s a q p ∂M.ν < 0 := by
+      rw [hint]; exact mul_neg_of_pos_of_neg hcpos h3
+    have hαη : ∀ᵐ p ∂M.ν, η' p ≠ 0 → SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 = α := by
+      filter_upwards [hα] with p hp _; exact hp
+    have hcC : 0 ≤ c * C := by positivity
+    exact H.lcz_dominates_caseC hRE hRI hαpos hRpos hαη
+      (H.lcs_far_excluded hst hm' hcC hC' hn' h4') hm' hcC hC' hn' h1' h2'
+  · right
+    by_cases h34 : ψ₃ + ψ₄ = 0
+    · exfalso
+      have hψ₃0 : ψ₃ = 0 := by linarith
+      have hψ₄0 : ψ₄ = 0 := by linarith
+      have hψ₁0 : ψ₁ ≠ 0 := by
+        rcases hψ with h | h | h
+        · exact h
+        · exact absurd hψ₃0 h
+        · exact absurd hψ₄0 h
+      refine H.lcs_not_score (φ := fun x => -ψ₂ / ψ₁ - auxR1Kappa M s a x) ?_
+      filter_upwards [hid] with p hp
+      have hp' : ψ₁ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+          ψ₂ * M.f p.1 p.2 a + ψ₃ * M.stableWeight s a q p +
+          ψ₄ * M.stableWeight s a q p = 0 := hp
+      rw [hψ₃0, hψ₄0] at hp'
+      have e : ψ₁ * (-ψ₂ / ψ₁) = -ψ₂ := by field_simp
+      have key : ψ₁ * (M.fa p.1 p.2 a -
+          (-ψ₂ / ψ₁ - auxR1Kappa M s a p.1) * M.f p.1 p.2 a) = 0 := by
+        linear_combination hp' - M.f p.1 p.2 a * e
+      exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left hψ₁0)
+    · refine ⟨-ψ₂ / (ψ₃ + ψ₄), -ψ₁ / (ψ₃ + ψ₄), 0, ?_⟩
+      filter_upwards [hid] with p hp
+      have hp' : ψ₁ * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+          ψ₂ * M.f p.1 p.2 a + ψ₃ * M.stableWeight s a q p +
+          ψ₄ * M.stableWeight s a q p = 0 := hp
+      have e1 : (ψ₃ + ψ₄) * (-ψ₂ / (ψ₃ + ψ₄)) = -ψ₂ := by field_simp
+      have e2 : (ψ₃ + ψ₄) * (-ψ₁ / (ψ₃ + ψ₄)) = -ψ₁ := by field_simp
+      have key : (ψ₃ + ψ₄) * (M.stableWeight s a q p - (-ψ₂ / (ψ₃ + ψ₄) * M.f p.1 p.2 a +
+          -ψ₁ / (ψ₃ + ψ₄) * (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) +
+          0 * (SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 * M.f p.1 p.2 a))) = 0 := by
+        linear_combination hp' - M.f p.1 p.2 a * e1 -
+          (M.fa p.1 p.2 a + auxR1Kappa M s a p.1 * M.f p.1 p.2 a) * e2
+      exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left h34)
+
+/-- **Stable profile: domination or a spanned profile.** Case A of the four-functional
+alternative dominates; the certificate is either global Borch (case C under the stable profile, or
+a profile spanned by `f_a` and `f_a' + κ f_a`) or a spanned profile. -/
+lemma lcs_dominates_or_spanned (hRE : auxR1RouteE M s a) (hRI : auxR1RouteI M s a)
+    {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q) :
+    (∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a) ∨
+    M.StableProfileSpanned s a q := by
+  rcases H.lcs_direction_or_certificate hst with
+    ⟨η, C, n, hm, hC0, hC, hn, h1, h2, h3, h4⟩ | hc
+  · exact Or.inl (H.lcs_dominates_caseA hRE hRI hst hm hC0 hC hn h1 h2 h3 h4)
+  · rcases H.lcs_certificate_cases hc with ⟨α, hα⟩ | hsp
+    · exact H.lcs_borch_dominates_or_spanned hRE hRI hst hα
+    · exact Or.inr hsp
+
+/-- **Payoff-only profiles in the residual.** If `q = φ(x)·f_a` and `q/U'(s)` is spanned, the
+coefficient of `f_a' + κ f_a` vanishes (otherwise the score at `a` is a function of `x`, against
+`no16`): what is left is a **modified Borch rule** `φ(x)/U'(s(x)) = γ₁ + γ₃·mrs(x)` a.e. -/
+lemma lcs_spanned_payoffOnly {q : ℝ × Y → ℝ} {φ : ℝ → ℝ}
+    (hqφ : ∀ᵐ p ∂M.ν, q p = φ p.1 * M.f p.1 p.2 a) (hsp : M.StableProfileSpanned s a q) :
+    ∃ γ₁ γ₃ : ℝ, ∀ᵐ p ∂M.ν, φ p.1 / deriv (fun w => M.H w a) (s p.1) =
+      γ₁ + γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 := by
+  obtain ⟨γ₁, γ₂, γ₃, hγ⟩ := hsp
+  by_cases hγ₂ : γ₂ = 0
+  · refine ⟨γ₁, γ₃, ?_⟩
+    filter_upwards [hγ, hqφ, H.support H.haA] with p hp hqp hfp
+    simp only [stableWeight, hqp, hγ₂, zero_mul, add_zero] at hp
+    have key : φ p.1 / deriv (fun w => M.H w a) (s p.1) * M.f p.1 p.2 a =
+        (γ₁ + γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1) * M.f p.1 p.2 a := by
+      rw [div_mul_eq_mul_div, hp]; ring
+    exact mul_right_cancel₀ hfp.ne' key
+  · exfalso
+    refine H.lcs_not_score (φ := fun x => (φ x / deriv (fun w => M.H w a) (s x) - γ₁ -
+      γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s x) / γ₂ - auxR1Kappa M s a x) ?_
+    filter_upwards [hγ, hqφ] with p hp hqp
+    simp only [stableWeight, hqp] at hp
+    have e1 : γ₂ * ((φ p.1 / deriv (fun w => M.H w a) (s p.1) - γ₁ -
+        γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1) / γ₂) =
+        φ p.1 / deriv (fun w => M.H w a) (s p.1) - γ₁ -
+          γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1 := by
+      field_simp
+    have key : γ₂ * (M.fa p.1 p.2 a - ((φ p.1 / deriv (fun w => M.H w a) (s p.1) - γ₁ -
+        γ₃ * SignalModel.auxGenMrs (M.auxR1Shadow a) s p.1) / γ₂ - auxR1Kappa M s a p.1) *
+          M.f p.1 p.2 a) = 0 := by
+      linear_combination -hp - M.f p.1 p.2 a * e1
+    exact sub_eq_zero.1 ((mul_eq_zero.1 key).resolve_left hγ₂)
+
+/-- A stable profile that vanishes a.e. gives `IntegratedTemptationBounded`: in the residual
+(`¬ IntegratedTemptationBounded`) every stable profile is non-trivial. -/
+lemma lcs_integratedTemptationBounded_of_zero {q : ℝ × Y → ℝ}
+    (hst : M.TemptationProfileStable s a q) (hq : ∀ᵐ p ∂M.ν, q p = 0) :
+    M.IntegratedTemptationBounded s a := by
+  intro γ m ρ hγ hρ
+  obtain ⟨-, C₀, hC₀⟩ := hst.2.2 γ m ρ hγ hρ
+  refine ⟨C₀, fun b hb hab => ?_⟩
+  obtain ⟨T, -, hri, hrC⟩ := hC₀ b hb hab
+  set B : Set (ℝ × Y) := {p : ℝ × Y | s p.1 ∈ Icc (M.c + γ) m} with hB
+  have heq : B.indicator (fun p => |deriv (fun w => M.H w b) (s p.1)| * M.f p.1 p.2 b) =ᵐ[M.ν]
+      fun p => |B.indicator
+        (fun p => deriv (fun w => M.H w b) (s p.1) * M.f p.1 p.2 b - T * q p) p| := by
+    filter_upwards [hq, H.support hb] with p hqp hfp
+    by_cases hpB : p ∈ B
+    · rw [Set.indicator_of_mem hpB, Set.indicator_of_mem hpB, hqp, mul_zero, sub_zero, abs_mul,
+        abs_of_pos hfp]
+    · rw [Set.indicator_of_notMem hpB, Set.indicator_of_notMem hpB, abs_zero]
+  refine ⟨hri.abs.congr heq.symm, ?_⟩
+  rw [integral_congr_ae heq]
+  exact hrC
+
 end AuxR1Setup
 
 /-- **R1 from a stable temptation profile**: `RouteE`, `RouteI`, a stable profile `q` and no
@@ -712,6 +938,52 @@ lemma lcs_dominates (M : GeneralSignalModel Y) (hdens : M.Density)
     ⟨η, C, n, hm, hC0, hC, hn, h1, h2, h3, h4⟩ | hc
   · exact H.lcs_dominates_caseA hRE hRI hst hm hC0 hC hn h1 h2 h3 h4
   · exact absurd hc hcert
+
+/-- **R1 from a stable temptation profile that is not spanned**: `RouteE`, `RouteI` and a stable
+profile `q` whose `q/U'(s)` is not a.e. a combination of `f_a`, `f_a' + κ f_a` and `mrs·f_a`. -/
+lemma lcs_dominates_of_notSpanned (M : GeneralSignalModel Y) (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hRE : M.auxR1RouteE s a) (hRI : M.auxR1RouteI s a)
+    {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q)
+    (hsp : ¬ M.StableProfileSpanned s a q) :
+    ∃ (σ : ℝ → Y → ℝ) (a' : ℝ), M.StrictlyParetoDominates σ a' s a := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb, hinterior, hband, hG,
+    hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
+  exact (H.lcs_dominates_or_spanned hRE hRI hst).resolve_right hsp
+
+/-- In the residual (`¬ IntegratedTemptationBounded`) a stable profile does not vanish a.e. -/
+lemma lcs_profile_nonzero (M : GeneralSignalModel Y) (hdens : M.Density)
+    (hderiv : M.DerivsWellDefined)
+    (hFa : M.FaNonpos) (h21 : M.InFootnote21Class) (hGconc : M.PrincipalConcave)
+    (s : ℝ → ℝ) (a : ℝ)
+    (hsb : M.IsSecondBest s a)
+    (hinterior : a ∈ interior M.A) (hband : M.StrictlyInsideBand s)
+    (hG : M.PrincipalMarginalUtilityPos) (hA : IsPreconnected M.A) (hconc : M.AgentRiskAverse)
+    (hH2 : M.MarginalDisutilityPos) (hH1 : M.AgentMarginalUtilityPosAt s a)
+    (hH1d : M.AgentMarginalUtilityDifferentiableAt s a) (hsep : M.AgentChoiceWellSeparated s a)
+    (hquad : M.AgentChoiceQuadraticGrowth s a) (hquadlb : M.AgentChoiceQuadraticLowerBound s a)
+    (hreg : M.DiffUnderIntegralAt s a)
+    (hzf : M.ZeroFreeAlongActions) (hinf : IsInformative M.A M.ν M.f)
+    (hIT : ¬ M.IntegratedTemptationBounded s a)
+    {q : ℝ × Y → ℝ} (hst : M.TemptationProfileStable s a q) :
+    ¬ ∀ᵐ p ∂M.ν, q p = 0 := by
+  obtain ⟨D, hDA, hDc, hAD⟩ :=
+    (TopologicalSpace.IsSeparable.of_separableSpace M.A).exists_countable_dense_subset
+  have H : AuxR1Setup M s a D := ⟨hdens, hderiv, hFa, h21, hGconc, hsb, hinterior, hband, hG,
+    hA, hconc, hH2, hH1, hH1d, hsep, hquad, hquadlb, hreg, hzf, hinf, hDA, hAD, hDc⟩
+  exact fun hq => hIT (H.lcs_integratedTemptationBounded_of_zero hst hq)
 
 end GeneralSignalModel
 

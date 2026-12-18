@@ -19,13 +19,13 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   `gap_payTouchesCliff` → `gap_temptationUnbounded` → `gap_noConeDirection` →
 >   `gap_noConeFirstBest`, toda provada por casos (seções 9–16). Sem uma das rotas:
 >   `gap_noRouteFacts`, provado por casos (seção 17).
-> - **Três folhas com `sorry`, todas congeladas:** `gap_noConeCover` (seção 16.16),
->   `gap_routeIDegenerate` (artefato da convenção `∫ = 0` do Mathlib; seções 17–18) e
->   `gap_noRouteE` (seção 17).
-> - **Corolários sem `sorry`** (propostas alternativas): `…_of_routeFacts_of_majorant` e
->   `…_of_payoffUI_of_majorant` (seções 16.13, 18). Com dívida só em `gap_noConeCover`:
->   `…_of_routeFacts` e `…_of_payoffUI`. As dependências foram checadas mecanicamente (seção
->   19.4).
+> - **Três folhas com `sorry`:** `gap_stableSpanned` (seção 21; desde 23:56 de 17/12 substitui
+>   `gap_noConeCover`, que passou a ser provado por casos), `gap_routeIDegenerate` (artefato da
+>   convenção `∫ = 0` do Mathlib; seções 17–18) e `gap_noRouteE` (seção 17).
+> - **Corolários sem `sorry`** (propostas alternativas): `…_of_routeFacts_of_majorant`,
+>   `…_of_payoffUI_of_majorant` (seções 16.13, 18) e `…_of_routeFacts_of_stableProfile`
+>   (seção 21). Com dívida só em `gap_stableSpanned`: `…_of_routeFacts` e `…_of_payoffUI`. As
+>   dependências foram checadas mecanicamente (seções 19.4 e 21.4).
 > - **Equivalências** (seção 19): sob as hipóteses da referência, `RouteI ⇔
 >   PrincipalIntegrableNear` [provado em Lean]. Com `H_w ≥ 0`, `RouteE ⇒ UtilityUpperTailUI`
 >   [não verificado em Lean]. Logo o corolário do majorante equivale ao da quarta testemunha. O
@@ -35,6 +35,11 @@ Legenda de status: **[provado em Lean]** (compilado, sem `sorry`), **[lido no c�
 >   quando a tentação cresce com perfil estável e razão assintótica função de `x`, o que inclui o
 >   mecanismo da seção 15. Sobram dois candidatos a falha de R1 na versão formal, nenhum
 >   contraexemplo: a restrição ativa "no infinito" com `μ = 0`, e a tentação errante.
+> - **Perfil estável em Lean** (seção 21, 23:56). Expansão com sinal, alternativa de quatro
+>   funcionais e Borch global pelo caso C: um perfil de tentação estável **não gerado** por `f_a`,
+>   `f_a' + κ f_a` e `mrs·f_a` fecha R1 [provado em Lean]. Sobram a tentação errante e a tentação
+>   alinhada (todo perfil estável gerado); para perfis só de `x`, a alinhada é uma regra de Borch
+>   modificada.
 
 ## 1. Onde `RouteF` entra na prova da referência [lido no código]
 
@@ -1674,3 +1679,136 @@ uniforme falha exatamente.
 3. versão de `aux_cone_trichotomy` para um cone convexo geral de funções-teste;
 4. leitura do certificado sob `TemptationProfileStable` com `q = φ(x) f`, chegando a `Eq16At a`;
 5. novo corte na árvore: `gap_noConeCover` dividido em "perfil estável" (provado) e o resto.
+
+> **Atualização (23:56 de 17/12).** O plano foi executado por outro caminho, mais curto: ver a
+> seção 21. Não houve cone geral `K_θ` nem leitura do certificado por `1_C − λ 1_D`.
+
+## 21. Perfil de tentação estável em Lean [23:56 de 17/12; provado em Lean]
+
+Arquivo `HolmstromProofs/H79R1Stable.lean`. Tudo desta seção está compilado e sem `sorry`
+[verificado com `#print axioms`: 20 lemas novos só com `propext`, `Classical.choice` e
+`Quot.sound`], salvo a folha nova `gap_stableSpanned`.
+
+### 21.1. O que mudou em relação ao plano da seção 20
+
+- **Sem cone geral.** A hipótese de perfil estável já diz quais direções servem: as com
+  `∫ η q̃ < 0`, onde `q̃ := q/U'(s)` e `U = H(·, a)` (`stableWeight`). A exclusão das ações
+  distantes é provada direção a direção. A tricotomia vira uma **alternativa de quatro
+  funcionais** (Gordan na imagem em `ℝ³`; `four_alternative`, `aux_four_alternative`), com a mesma
+  prova de `cone_alternative` (Hahn–Banach aberto) e sem precisar de uma direção `η₀` com
+  `ℓ₂ η₀ = 1`: o certificado sai como identidade, com `ψ₂` lido da decomposição de `η`.
+- **Expansão com sinal sem valor médio** (`lcs_expand`). Pela concavidade de `U`, as tangentes em
+  `s` e em `σ` dão `(σ − s)·U'(σ) ≤ tη ≤ (σ − s)·U'(s)`. Logo
+  `0 ≤ (σ − s)·U'(s) − tη ≤ (σ − s)·(U'(s) − U'(σ)) ≤ ε·|t|·|η|`: a última desigualdade usa a
+  continuidade uniforme de `U'` no compacto `[c, d + K + 1]` e `|σ − s| ≤ K|t||η|`.
+- **Faixas de pagamento.** A hipótese é feita por faixas `{s ∈ [c + γ, m]}`, como
+  `IntegratedTemptationBounded`. O conjunto bom de nível `n` fica dentro da faixa
+  `[c + 1/K, d + K]`.
+
+### 21.2. A hipótese de caso (proposta, sinalizada)
+
+`TemptationProfileStable s a q`: `q` mensurável, `q ≥ 0` q.c., integrável em cada faixa. Para cada
+faixa e cada `ρ > 0` existe `C₀` tal que toda ação `b ≥ a + ρ` tem um `T(b) ≥ 0` com
+`∫_faixa |H_w(s, b)·f_b − T(b)·q| ≤ C₀`. A tentação pode explodir (`T(b) → ∞`), mas sempre com o
+mesmo perfil `q`, a menos de um resto de integral limitada.
+
+É uma hipótese de **caso**: entra num `by_cases` da árvore e não é hipótese nova de R1. Com
+`q = 0` ela dá `IntegratedTemptationBounded` (`lcs_integratedTemptationBounded_of_zero`). Logo, no
+resíduo (`¬ IntegratedTemptationBounded`), nenhum perfil estável se anula q.c.
+(`lcs_profile_nonzero`).
+
+### 21.3. Cadeia provada
+
+1. `lcs_expand`: expansão com sinal (21.1).
+2. `lcs_real_bound` (desigualdade pontual) e `lcs_delta_le`. Para `t ≥ 0`:
+   `EU_σ(b) − EU_s(b) ≤ t·(T(b)·(∫ η q̃ + ε ∫ |η| q̃) + 2CK ∫ |r_b|)`, com
+   `r_b = 1_faixa (H_w(s, b) f_b − T(b) q)`. Usa a tangente de `H(·, b)` em `s` e
+   `v_b = T q + r_b`.
+3. `lcs_far_excluded`: se `∫ η q̃ < 0`, escolha `ε = min(1, −∫ η q̃ / (|∫ |η| q̃| + 1))`. O termo
+   `T(b)·(…)` fica `≤ 0`, e a exclusão segue como em `lci_far_excluded` (`lcFarExclPos`, só
+   `t ≥ 0`). Abaixo de `a` vale `far_below`.
+4. `lcs_dominates_caseA`: direção com `ℓ₁ > 0`, `ℓ₂ = 0`, `ℓ₃ < 0` e `ℓ₄ := ∫ η q̃ < 0` domina,
+   por `lc_dominates_caseA'`.
+5. `lcs_direction_or_certificate`: ou essa direção existe, ou vale `StableCertificate`:
+   `ψ₁ f_a + ψ₂ (f_a' + κ f_a) + ψ₃ mrs·f_a + ψ₄ q̃ = 0` q.c., com `ψ₁ ≤ 0 ≤ ψ₃`, `ψ₄ ≥ 0` e
+   `(ψ₁, ψ₃, ψ₄) ≠ 0`.
+6. `lcs_certificate_cases`:
+   - `ψ₄ = 0`: é um certificado de Farkas com `Z = ∅`. `coneCertificate_cases` e `no16` dão
+     Borch global, `mrs ≡ α` q.c. (`f_a' + κ f_a ≡ 0` e escore função de `x` caem em `no16`;
+     `lcs_not_score`).
+   - `ψ₄ > 0`: `q̃` é gerado por `f_a`, `f_a' + κ f_a` e `mrs·f_a`.
+7. `lcs_borch_dominates_or_spanned`: com Borch global, `R_pos` dá `α > 0` e `R > 0`. A alternativa
+   de quatro funcionais com pesos `(f_a' + κ f_a, f_a, q̃, q̃)` dá uma de duas coisas:
+   - uma direção do caso C (`∫ η f_a = 0`, `∫ η (f_a' + κ f_a) = 1`, `∫ η q̃ < 0`), que domina
+     por `lcz_dominates_caseC` com a exclusão do item 3;
+   - ou `q̃ = β₁ f_a + β₂ (f_a' + κ f_a)` com `β₂ ≥ 0`.
+
+   Quando `f_a' + κ f_a` é múltiplo de `f_a`, vale `Eq16At`, contra `no16`. **Isso fecha, sob
+   perfil estável, o subcaso de Borch global**, inclusive com `R = 0` antes do `R_pos`; na seção
+   20.4 ele ficava em aberto.
+8. `lcs_dominates_or_spanned` e `lcs_dominates_of_notSpanned`: um perfil estável **não gerado**
+   dá R1.
+9. `lcs_spanned_payoffOnly`: se `q = φ(x)·f_a` e `q̃` é gerado, o coeficiente de
+   `f_a' + κ f_a` é zero (senão o escore é função de `x`). Sobra a **regra de Borch modificada**
+   `φ(x)/U'(s(x)) = γ₁ + γ₃·mrs(x)` q.c. É o item 2 da seção 20.4, agora provado.
+
+### 21.4. Novo corte da árvore
+
+`gap_noConeCover` deixa de ser folha e é provado por `by_cases` em
+`∃ q, TemptationProfileStable s a q ∧ ¬ StableProfileSpanned s a q`:
+
+- se vale, fecha por `lcs_dominates_of_notSpanned`;
+- se não, vai para `gap_stableSpanned`, a nova folha com `sorry`. Ela tem todas as hipóteses de
+  `gap_noConeCover` e mais `hSS : ∀ q, TemptationProfileStable s a q → StableProfileSpanned s a q`.
+
+Corolário novo, sem `sorry`: `valuable_of_informative_of_routeFacts_of_stableProfile`. É uma
+proposta alternativa sinalizada: `RouteE`, `RouteI` e um perfil estável não gerado, sem precisar de
+nenhum caso de `gap_farActions`.
+
+Checagens [verificado em `Checks.lean`]:
+
+- `gap_noConeCover` usa `lcs_dominates_of_notSpanned` e `gap_stableSpanned`;
+- `…_of_routeFacts` e `…_of_payoffUI` dependem de `gap_stableSpanned` e não das folhas de rota;
+- `…_of_stableProfile` não depende de `gap_stableSpanned`.
+
+`lake build` passa com 8602 jobs. Os únicos avisos de `sorry` são a referência (`:31`) e
+`H79R1.lean` nas linhas 200, 499 e 525 (`gap_stableSpanned`, `gap_routeIDegenerate`,
+`gap_noRouteE`).
+
+### 21.5. O que sobra em `gap_stableSpanned`
+
+- **(i) Tentação errante** (seção 20.5): não há perfil estável, e `hSS` é vacuosa. Nada mudou
+  aqui.
+- **(ii) Tentação alinhada**: há perfis estáveis, e todos são gerados:
+  `q̃ = γ₁ f_a + γ₂ (f_a' + κ f_a) + γ₃ mrs·f_a`.
+  - Sinais que a prova produz: `γ₁ ≥ 0 ≥ γ₃` (certificado com `ψ₄ > 0`), ou, com Borch global,
+    `γ₃ = 0` e `γ₂ ≥ 0`. `StableProfileSpanned` não guarda os sinais.
+  - Em ambos os casos, toda direção do caso A tem `∫ η q̃ ≥ 0`: subir a utilidade do agente em
+    `a` sem mexer na condição de primeira ordem também sobe a tentação no infinito.
+  - Para perfis só de `x`, o resíduo é a regra de Borch modificada do item 9.
+
+Leitura econômica de (ii), como hipótese: a restrição de incentivo que pesa é a contra ações
+arbitrariamente altas, e a forma limite das densidades dessas ações (dividida por `U'(s)`) cai no
+espaço gerado pelos três objetos locais em `a`. É não genérico, mas não está excluído.
+
+Por que o método local não fecha (ii): se a folga `EU_s(a) − EU_s(b)` não cresce com `T(b)`, a
+perturbação `t·T(b)·∫ η q̃` torna alguma ação distante melhor resposta para todo `t > 0`. Fechar
+pediria um argumento global, ou uma hipótese como `EU_s(a) − EU_s(b) ≥ c·T(b)` nas ações altas.
+Esta última **não foi formalizada**.
+
+### 21.6. Veredito desta rodada
+
+- **Fechado em Lean:**
+  - o núcleo com perfil estável não gerado, o que inclui o mecanismo da seção 15;
+  - o subcaso de Borch global sob perfil estável, exceto se `q̃` for gerado por `f_a` e
+    `f_a' + κ f_a`.
+- **Continua aberto:** tentação errante, e tentação alinhada (perfis estáveis todos gerados).
+- **Não é contraexemplo.** Nenhuma construção nova foi feita. As ressalvas da seção 20.6 valem.
+
+**Próximos passos possíveis:**
+
+1. Hipótese de folga proporcional (`EU_s(a) − EU_s(b) ≥ c·T(b)`). Fecharia (ii) com a mesma
+   cadeia: a exclusão não pede `∫ η q̃ < 0` se a folga cresce como a tentação.
+2. Guardar os sinais em `StableProfileSpanned`, para isolar o caso `γ₁ ≥ 0 ≥ γ₃`.
+3. Atacar a tentação errante com uma cota não linear e continuidade absoluta uniforme (seção
+   20.5).

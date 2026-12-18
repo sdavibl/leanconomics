@@ -594,3 +594,38 @@ Só análise; nenhuma linha de Lean mudou.
 
   Nenhum é contraexemplo: falta resolver o segundo ótimo com `y`.
 - Plano de formalização do caso que fecha registrado na nota (cinco etapas, custo alto).
+
+## 2026-12-17 23:56 — Perfil de tentação estável em Lean; `gap_noConeCover` cortado (nota, seção 21)
+
+Rodada autônoma. O caso "perfil estável" da seção 20 foi formalizado por um caminho mais curto que
+o plano: sem cone geral `K_θ`, com uma alternativa de quatro funcionais.
+
+- Novo `HolmstromProofs/H79R1Stable.lean`, com 20 lemas [verificado com `#print axioms`, sem
+  `sorryAx`]:
+  - `four_alternative`, `aux_four_alternative`: Gordan com quatro funcionais;
+  - `lcs_expand`: expansão com sinal da perturbação, por concavidade e continuidade uniforme de
+    `U'`, sem valor médio;
+  - `lcs_delta_le`, `lcs_far_excluded`, `lcs_dominates_caseA`: exclusão das ações distantes ao
+    longo de direções com `∫ η q/U'(s) < 0`, e R1 no caso A;
+  - `lcs_certificate_cases`, `lcs_borch_dominates_or_spanned`: leitura do certificado; o Borch
+    global fecha pelo caso C sob perfil estável, salvo perfil gerado;
+  - `lcs_dominates_of_notSpanned`: perfil estável não gerado dá R1;
+  - `lcs_spanned_payoffOnly`: com `q = φ(x) f_a`, o resíduo é uma regra de Borch modificada.
+- Hipóteses de caso novas, sinalizadas (entram só em `by_cases`): `TemptationProfileStable`,
+  `StableCertificate` e `StableProfileSpanned`.
+- Árvore: `gap_noConeCover` agora é provado por casos. Um perfil estável não gerado fecha; senão,
+  vai para a nova folha `gap_stableSpanned`, com a hipótese extra "todo perfil estável é gerado".
+- Folhas com `sorry`: `gap_stableSpanned`, `gap_routeIDegenerate` e `gap_noRouteE`.
+- Novo corolário sem `sorry`, proposta alternativa:
+  `valuable_of_informative_of_routeFacts_of_stableProfile` (`RouteE`, `RouteI` e um perfil estável
+  não gerado).
+- `Checks.lean`: 15 asserções de dependência passam [verificado].
+  - Os corolários com as rotas dependem de `gap_stableSpanned`.
+  - `gap_noConeCover` usa `lcs_dominates_of_notSpanned`.
+  - O corolário novo não depende de `gap_stableSpanned`.
+- `lake build` passa (8602 jobs).
+- **Não feito:**
+  - tentação errante e tentação alinhada continuam abertas;
+  - os sinais dos coeficientes não ficaram registrados em `StableProfileSpanned`;
+  - não há exemplo concreto que satisfaça `TemptationProfileStable` com um perfil não gerado;
+  - nenhum contraexemplo.
